@@ -1372,7 +1372,7 @@ function doAction(r){
       if(!t.c){GAME.fx({k:'work',dur:T});return {v:false,t:T}}
       if(!ripeOk(t.c)){
         GAME.fx({k:'work',dur:T});
-        if(t.c.t==='Rau'&&!rotten(t.c)){warnOnce('Rau ở đây chưa chín nên harvest() chưa gặt được. Rau mọc lại sau 1 giây, robot sẽ gặt ở vòng sau.');return {v:false,t:T}}
+        if(t.c.t==='Rau')return {v:false,t:T};
         if(!rotten(t.c))warnOnce(`${CROPS[t.c.t].name} chưa chín nên bị mất khi gặt. Dùng if can_harvest(): trước harvest().`);
         t.c=null;return {v:false,t:T}}
       const c=CROPS[t.c.t];let n=yieldOf(s.rx,s.ry,t),extra='';
