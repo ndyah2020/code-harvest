@@ -63,6 +63,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .lt{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:5px}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(16,15,13,.55);color:#fff;border-radius:8px;padding:2px 7px;font:600 11px/1.4 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;pointer-events:none;backdrop-filter:blur(4px)}
 .pill span{white-space:nowrap}.pill .dim{color:#cfc8bb;font-weight:400}
+.finv{position:absolute;top:8px;right:8px;display:flex;align-items:center;max-width:calc(100% - 150px)}
+.finvbtn{display:flex;align-items:center;gap:7px;height:24px;max-width:100%;padding:0 7px;border:0;border-radius:7px;background:rgba(16,15,13,.55);color:#fff;font:600 11px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px);overflow:hidden}
+.finvbtn>svg{flex:none;width:14px;height:14px}
+.finvbtn .fm{display:flex;gap:8px;overflow:hidden;white-space:nowrap}
+.finvbtn .fm span{display:flex;align-items:center;gap:2px}
+.finvbtn .fm svg{width:14px;height:14px}
+.finv.shut .fm{display:none}
 .gridbtn{position:relative;width:24px;height:24px;border-radius:7px;border:0;background:rgba(16,15,13,.6);color:#fff;display:grid;place-items:center}
 .gridbtn[aria-pressed=false]{opacity:.55}
 .gridbtn svg{width:14px;height:14px}
@@ -275,6 +282,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
         <canvas id="cv3" aria-label="3D farm and robot" hidden></canvas>
         <canvas id="cv" aria-label="Farm and robot"></canvas>
         <div class="fl" id="fl" aria-hidden="true"></div>
+        <div class="finv" id="finv"><button class="finvbtn" id="finvbtn" type="button" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="fm" id="fresc"></span></button></div>
         <div class="lt"><div class="pill" id="pill" aria-live="off"></div>
         <button class="gridbtn" id="cobtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button></div>
       </div>
@@ -1919,6 +1927,8 @@ function renderRes(){
   const lk={Thoc:'plow',Ot:'ot',Dua:'dua',Bi:'bi',Nl:'sun',Mat:'ov'};
   const ks=C.ITEMS.filter(k=>!lk[k]||C.lv(G.s,lk[k])>0),n=k=>Math.floor(G.s.res[k]||0);
   $('resc').innerHTML=ks.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('');
+  $('fresc').innerHTML=$('resc').innerHTML;
+  $('finvbtn').title=ks.map(k=>I.item(k)+' '+n(k)).join(', ');
   $('res').innerHTML=ks.map(k=>`<div class="row" role="listitem">${ICON[k]}<span>${esc(I.item(k))}</span><b>${n(k)}</b></div>`).join('');
 }
 
@@ -2948,6 +2958,8 @@ function start(){
   if(G.s.showCo===undefined)G.s.showCo=true;
   const inv=$('inv'),ib=$('invbtn'),invTxt=()=>{const open=G.s.invOpen===true;inv.classList.toggle('open',open);ib.setAttribute('aria-expanded',open);ib.title=t(open?'invHide':'invShow');ib.setAttribute('aria-label',t(open?'invHide':'invShow'))};
   ib.onclick=()=>{G.s.invOpen=G.s.invOpen!==true;invTxt();save()};invTxt();window.__invTxt=invTxt;
+  const fi=$('finv'),fb=$('finvbtn'),fTxt=()=>{const on=G.s.finvOpen!==false;fi.classList.toggle('shut',!on);fb.setAttribute('aria-expanded',on);fb.setAttribute('aria-label',t(on?'invHide':'invShow'))};
+  fb.onclick=()=>{G.s.finvOpen=G.s.finvOpen===false;fTxt();save()};fTxt();window.__invTxt=()=>{invTxt();fTxt()};
   const coBtn=$('cobtn');coTxt=()=>{const on=G.s.showCo!==false;coBtn.setAttribute('aria-pressed',on);coBtn.title=coBtn.ariaLabel=t(on?'hideCo':'showCo');coBtn.setAttribute('aria-label',t(on?'hideCo':'showCo'))};
   coBtn.onclick=()=>{G.s.showCo=!(G.s.showCo!==false);coTxt();save()};
   if(!/[?&#]2d\b/.test(location.href))R3=window.makeRenderer3D&&window.makeRenderer3D({cv:$('cv3'),overlay:$('fl'),G,C,anim,floats,isRunning:()=>!!run,showCoords:()=>G.s.showCo!==false});
