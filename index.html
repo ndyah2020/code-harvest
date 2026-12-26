@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
-  --bg:#f2ede0;--ink:#2b2a25;--mut:#6b685c;
+  --bg:#f2ede0;--ink:#1f1e1b;--mut:#4a4842;
   --panel:#faf7ee;--line:#ddd5c2;--chip:#ebe4d3;
   --acc:#4d7a57;--acc2:#3c6446;--leaf:#4d7a57;--bad:#a54a3c;
   --code:#1f2320;--codeink:#dcdccd;--sky1:#dde5d3}
@@ -38,12 +38,12 @@ header{border-bottom:1px solid var(--line);background:var(--panel)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .goal{max-width:1400px;margin:auto;padding:0 max(16px,3vw) 10px;font-size:14px}
 .goal .grow{display:flex;align-items:center;gap:10px}
-.ghow{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px;font-weight:600;color:var(--acc2);white-space:nowrap}
+.ghow{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
 .gtip{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,var(--chip));display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 14px}
 .gtip p{margin:0;flex:1 1 280px;color:var(--mut);line-height:1.5}
 .gtip pre{margin:0;flex:0 1 auto;font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--chip);border-radius:8px;padding:6px 10px;color:var(--ink)}
 .gtip button{align-self:center;min-height:34px;padding:0 12px;border-radius:8px;font-weight:600}
-.goal b{color:var(--acc2);white-space:nowrap;font-weight:600}
+.goal b{color:var(--ink);white-space:nowrap;font-weight:600}
 .goal .bar{flex:0 0 80px;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
 .goal .bar i{display:block;height:100%;background:var(--acc)}
 
@@ -187,14 +187,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .tp .ph{display:flex;gap:12px;align-items:center}
 .tp h3{font-size:17px;font-weight:700;margin:0 0 3px}
 .tp h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px}
-.pb{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--acc2)}
-.pb.own{color:var(--leaf)}.pb.lock{color:var(--mut)}.pb.av{color:var(--acc2)}
+.pb{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--ink)}
+.pb.own{color:var(--ink)}.pb.lock{color:var(--mut)}.pb.av{color:var(--ink)}
 .pdesc{margin:0;font-size:14px;line-height:1.5}
 .pcmd .cmd{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-top:1px dashed var(--line);font-size:13px}
 .ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:5px;font-size:12.5px;color:var(--mut)}
 .ex code{font-family:"JetBrains Mono",monospace;font-size:12px;white-space:pre;background:var(--chip);border-radius:6px;padding:2px 7px;color:var(--ink)!important}
 .cmd .ex code{display:inline-block}
-.pcmd code,.pcrop code{justify-self:start;align-self:start;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border-radius:6px;padding:1px 6px;color:var(--acc2);white-space:nowrap}
+.pcmd code,.pcrop code{justify-self:start;align-self:start;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--chip);border-radius:6px;padding:1px 6px;color:var(--ink);white-space:nowrap}
 .ex code.ml{white-space:pre;display:block;padding:4px 8px;line-height:1.5;max-width:100%;overflow-x:auto}
 .ex:has(code.ml){flex-direction:column;align-items:flex-start}
 @media(max-width:520px){.pcmd .cmd{grid-template-columns:1fr}}
@@ -204,7 +204,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .pact .cost{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:600}
 .pact .cost span{background:var(--chip);border-radius:8px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px}
 .pact .cost svg{width:16px;height:16px}
-.pact .cost span.no{color:var(--bad)}
+.pact .cost span.no{color:var(--ink);text-decoration:underline}
 .pact .btn{min-height:42px;min-width:120px}
 .pneed{margin:0;font-size:13px;color:var(--mut);width:100%}
 .ac{position:absolute;z-index:5;min-width:220px;max-width:min(420px,92%);background:#26231f;border:1px solid #3c3731;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:4px;font:13px "JetBrains Mono",ui-monospace,monospace;color:#eee6d8}
@@ -223,10 +223,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .item h3{font-size:15px;font-weight:600}
 .item p{margin:0;font-size:13px;color:var(--mut)}
-.item .lvl{font-size:12px;color:var(--acc2);font-weight:600}
+.item .lvl{font-size:12px;color:var(--ink);font-weight:600}
 .item .cost{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:600}
 .item .cost span{background:var(--chip);border-radius:6px;padding:1px 7px}
-.item .cost span.no{color:var(--bad)}
+.item .cost span.no{color:var(--ink);text-decoration:underline}
 .item .btn{min-height:36px;margin-top:auto}
 .item.done,.item.lock{opacity:.55}
 .doc h3{font-size:16px;margin:18px 0 6px}
@@ -236,7 +236,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .cmds{display:grid}
 .cmd{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cmd:last-child{border-bottom:0}
-.cmd code{font-weight:600;color:var(--acc2);overflow-wrap:anywhere}
+.cmd code{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .cmd.off code{color:var(--mut)}
 .cmd .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--mut)}
 @media(max-width:520px){.cmd{grid-template-columns:minmax(0,1fr)}}
@@ -246,13 +246,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .save p{margin:0;font-size:14px;color:var(--mut)}
 .save textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font:13px/1.4 "JetBrains Mono",monospace;resize:vertical}
 .save .note{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--chip)}
-.save .note.ok{color:var(--leaf)}.save .note.bad{color:var(--bad)}
+.save .note.ok{color:var(--ink)}.save .note.bad{color:var(--ink);font-weight:600}
 .save .note[hidden]{display:none}
 
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,6,.55);padding:16px;z-index:9}
 .win[hidden]{display:none}
 .win .card{max-width:420px;padding:22px;text-align:center}
-.win h2{font-size:26px;color:var(--acc2);margin-bottom:8px}
+.win h2{font-size:26px;color:var(--ink);margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
