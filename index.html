@@ -381,7 +381,7 @@ const UI={
   vhint:['Drag sideways to rotate','Kéo ngang để xoay'],hideCo:['Hide coordinates','Ẩn tọa độ'],showCo:['Show coordinates','Hiện tọa độ'],
   binfo:['Farm {0} plots ({1}×{2}) · Robot at x = {3}, y = {4}','Rẫy {0} ô ({1}×{2}) · Robot ở x = {3}, y = {4}'],
   tank:['Water tank {0}/{1}','Bồn nước {0}/{1}'],
-  goal:['Goal {0}/{1}','Mục tiêu {0}/{1}'],tipShow:['How?','Cách làm'],tipHide:['Hide','Ẩn'],tipTry:['Put this in my code','Điền vào code của tôi'],tipFilled:['The example is in main. Press Run to try it. Ctrl+Z brings your old code back.','Code mẫu đã nằm trong main. Bấm Chạy để thử. Ctrl+Z để lấy lại code cũ.'],goalsDone:['All {0} goals done','Hoàn thành {0}/{0}'],
+  goal:['Goal {0}/{1}','Mục tiêu {0}/{1}'],tipShow:['How?','Cách làm'],tipHide:['Hide','Ẩn'],goalsDone:['All {0} goals done','Hoàn thành {0}/{0}'],
   goalsDoneText:['Your farm runs itself. Try making your code even faster.','Rẫy của bạn đã tự động hoàn toàn. Thử tối ưu code cho nhanh hơn nữa.'],
   goalDone:['Goal done: {0}','Xong mục tiêu: {0}'],
   maxed:['Fully upgraded.','Đã nâng tối đa.'],
@@ -1948,14 +1948,8 @@ function renderGoal(){
   if(i<0){el.innerHTML=`<b>${esc(t('goalsDone',n))}</b><span>${esc(t('goalsDoneText'))}</span>`;return}
   const tip=GOAL_TIPS[i];
   el.innerHTML=`<div class="grow"><b>${esc(t('goal',i+1,n))}</b><span style="flex:1">${esc(I.goal(C.GOALS[i],i))}</span>${tip?`<button class="ghow" id="ghow" aria-expanded="${tipOpen}">${esc(t(tipOpen?'tipHide':'tipShow'))}</button>`:''}<span class="bar" aria-hidden="true"><i style="width:${Math.round(i/n*100)}%"></i></span></div>`+
-    (tip&&tipOpen?`<div class="gtip"><p>${esc(tip[0][L])}</p><pre>${esc(tip[1])}</pre><button class="btn pri" id="gtry">${esc(t('tipTry'))}</button></div>`:'');
+    (tip&&tipOpen?`<div class="gtip"><p>${esc(tip[0][L])}</p><pre>${esc(tip[1])}</pre></div>`:'');
   const h=$('ghow');if(h)h.onclick=()=>{tipOpen=!tipOpen;try{localStorage.setItem('ch-tip',tipOpen?'1':'0')}catch(e){}renderGoal()};
-  const tr=$('gtry');if(tr)tr.onclick=()=>{
-    if(cur!==0)showFile(0);
-    if(run)stopRun(t('editStop'));
-    ta.focus();ta.setSelectionRange(0,ta.value.length);insertText(tip[1]);ta.setSelectionRange(0,0);onEdit();
-    logMsg(t('tipFilled'),'info');
-  };
 }
 let lastGoal=-2;
 function checkGoal(){const i=goalIndex();if(i!==lastGoal){if(lastGoal>=0&&(i>lastGoal||i<0))logMsg(t('goalDone',I.goal(C.GOALS[lastGoal],lastGoal)),'info');lastGoal=i;renderGoal()}}
