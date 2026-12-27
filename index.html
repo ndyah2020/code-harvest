@@ -323,6 +323,8 @@ pre.cc{display:block;margin:0}
 .deflink{position:absolute;height:2px;background:#f0c94a;pointer-events:none;z-index:2}
 .area textarea.deflink-on{cursor:pointer}
 #pausebtn[hidden],.dbg[hidden],.deflink[hidden]{display:none!important}
+.deftip{position:absolute;z-index:3;pointer-events:none;background:#f3e6c4;color:#2a1a0c;border:2px solid #1a0f06;box-shadow:2px 2px 0 #1a0f06;padding:1px 7px;font:16px/1.25 VT323,monospace;white-space:nowrap}
+.deftip[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -444,7 +446,7 @@ const vi=()=>I.lang==='vi';
 /* ---------- Giao diện / UI strings ---------- */
 const UI={
   subtitle:['Code a robot, grow a pixel 3D farm','Viết code, robot làm rẫy pixel 3D'],
-  run:['▶ Run','▶ Chạy'],stop:['■ Stop','■ Dừng'],pause:['⏸ Pause','⏸ Tạm dừng'],resume:['▶ Continue','▶ Chạy tiếp'],step:['⤼ Step','⤼ Từng bước'],pausedAt:['Paused at line {0}','Tạm dừng ở dòng {0}'],dbgVars:['Variables:','Biến:'],dbgNone:['no variables yet','chưa có biến nào'],bpTip:['Click a line number to add or remove a breakpoint','Bấm vào số dòng để đặt hoặc bỏ điểm dừng'],stepTip:['Run one line, then pause','Chạy một dòng rồi tạm dừng'],
+  run:['▶ Run','▶ Chạy'],stop:['■ Stop','■ Dừng'],defTip:['Hold {0} + click to view the function','Giữ {0} + click để xem hàm'],pause:['⏸ Pause','⏸ Tạm dừng'],resume:['▶ Continue','▶ Chạy tiếp'],step:['⤼ Step','⤼ Từng bước'],pausedAt:['Paused at line {0}','Tạm dừng ở dòng {0}'],dbgVars:['Variables:','Biến:'],dbgNone:['no variables yet','chưa có biến nào'],bpTip:['Click a line number to add or remove a breakpoint','Bấm vào số dòng để đặt hoặc bỏ điểm dừng'],stepTip:['Run one line, then pause','Chạy một dòng rồi tạm dừng'],
   ready:['Ready','Sẵn sàng'],running:['Running','Đang chạy'],errAt:['Error on line {0}','Lỗi ở dòng {0}'],
   tabShop:['Shop','Cửa hàng'],tabGuide:['Guide','Hướng dẫn'],tabCmds:['Commands','Lệnh'],
   codeTitle:["Robot's code","Code của robot"],undo:['Undo','Hoàn tác'],redo:['Redo','Làm lại'],
@@ -2675,9 +2677,11 @@ const defLink=document.createElement('div');defLink.className='deflink';defLink.
 let lastMouse=null;
 function hasDef(w){if(!w||!/^[A-Za-z_]/.test(w)||C.KW.has(w)||FUNCS.has(w)||CONSTS.has(w))return false;const re=new RegExp('^[ \\t]*def[ \\t]+'+w+'[ \\t]*\\(','m');return files.some(f=>re.test(f.code))}
 function charW(){const c=charW.c||(charW.c=document.createElement('canvas').getContext('2d'));const cs=getComputedStyle(ta);c.font=cs.fontSize+' '+cs.fontFamily;return c.measureText('0000000000').width/10||8.4}
-function hideDefLink(){defLink.hidden=true;ta.classList.remove('deflink-on')}
+const defTip=document.createElement('div');defTip.className='deftip';defTip.hidden=true;ta.parentNode.appendChild(defTip);
+const IS_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
+function hideDefLink(){defLink.hidden=true;defTip.hidden=true;ta.classList.remove('deflink-on')}
 function updDefLink(){
-  if(!lastMouse||!lastMouse.mod){hideDefLink();return}
+  if(!lastMouse){hideDefLink();return}
   const r=ta.getBoundingClientRect(),cs=getComputedStyle(ta),pl=parseFloat(cs.paddingLeft)||12,pt=parseFloat(cs.paddingTop)||10,lh=parseFloat(cs.lineHeight)||22,cw=charW();
   const x=lastMouse.x-r.left-pl+ta.scrollLeft,y=lastMouse.y-r.top-pt+ta.scrollTop;
   const row=Math.floor(y/lh),lines=ta.value.split('\n');
@@ -2688,15 +2692,22 @@ function updDefLink(){
   const L=lines[row];let a=i,b=i;while(a>0&&/\w/.test(L[a-1]))a--;while(b<L.length&&/\w/.test(L[b]))b++;
   const w=L.slice(a,b);
   if(/^[ \t]*def[ \t]+$/.test(L.slice(0,a))||!hasDef(w)){hideDefLink();return}
-  defLink.style.left=(pl+cols[a]*cw-ta.scrollLeft)+'px';defLink.style.width=((cols[b]-cols[a])*cw)+'px';
-  defLink.style.top=(pt+row*lh-ta.scrollTop+lh*0.86)+'px';defLink.hidden=false;ta.classList.add('deflink-on');
+  const left=pl+cols[a]*cw-ta.scrollLeft,top=pt+row*lh-ta.scrollTop;
+  if(!lastMouse.mod){
+    defLink.hidden=true;ta.classList.remove('deflink-on');
+    defTip.textContent=t('defTip',IS_MAC?'Cmd':'Ctrl');defTip.hidden=false;
+    const below=top<lh*1.6;defTip.style.left=Math.max(4,Math.min(left,ta.clientWidth-defTip.offsetWidth-4))+'px';
+    defTip.style.top=(below?top+lh+4:top-defTip.offsetHeight-3)+'px';return}
+  defTip.hidden=true;
+  defLink.style.left=left+'px';defLink.style.width=((cols[b]-cols[a])*cw)+'px';
+  defLink.style.top=(top+lh*0.86)+'px';defLink.hidden=false;ta.classList.add('deflink-on');
 }
 ta.addEventListener('mousemove',e=>{lastMouse={x:e.clientX,y:e.clientY,mod:e.ctrlKey||e.metaKey};updDefLink()});
 ta.addEventListener('mouseleave',()=>{lastMouse=null;hideDefLink()});
 ta.addEventListener('input',hideDefLink);
 ta.addEventListener('scroll',()=>{if(!defLink.hidden)updDefLink()});
 window.addEventListener('keydown',e=>{if((e.key==='Control'||e.key==='Meta')&&lastMouse){lastMouse.mod=true;updDefLink()}});
-window.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta'){if(lastMouse)lastMouse.mod=false;hideDefLink()}});
+window.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta'){if(lastMouse)lastMouse.mod=false;updDefLink()}});
 window.addEventListener('blur',()=>{if(lastMouse)lastMouse.mod=false;hideDefLink()});
 ta.addEventListener('keydown',e=>{
   if($('ac').hidden)return;
