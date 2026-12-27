@@ -40,6 +40,12 @@ Spinach, Rice, Chili, Melon, Pumpkin, Sunflower and Lavender, plus:
 - `Treasure_Map` (20 Cactus + 5 Gold): the next maze gives 3 times the Gold.
 - `Fine_Seed` (2 Carrot + 1 Honey): used for late-game upgrades.
 
+## Fuel and late game
+
+- Helper robots use fuel for their actions: Fuel first (1 lasts 100 actions), then Power (20), then Pumpkin (10). Without any, they work at half speed. The main robot is always free.
+- After the Golden Robot, Gold buys new hats (`Crown`, `Wizard_Hat`, `Pirate_Hat`) and farm decorations (a scarecrow, a fence and a windmill).
+- Bumper harvest is a 30-level upgrade paid with Fine_Seed, Pumpkin and Power. Each level adds 5% to every harvest, and the price rises with each level.
+
 ## Files
 
 - `index.html`: the whole game in one file.

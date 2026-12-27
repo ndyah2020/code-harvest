@@ -25,6 +25,7 @@ window.CH_MODELS=(function(){
   const C={
     track:0x2e2219,trackL:0x4a3a2c,hub:0x8a7458,body:0xd2a024,bodyL:0xeec04a,bodyD:0x9c6f16,bodyDD:0x6e4c10,
     face:0x24160b,grill:0x5a3e1e,ant:0x3a2a1d,arm:0x4a3a2c,claw:0xd8cbb4,clawD:0x9a8c76,bolt:0x5a3e10,
+    wiz:0x4a4a8a,wizL:0x6060a8,wizD:0x33335e,pir:0x24160b,pirL:0x3a2a1d,bone:0xf2e3c0,ruby:0xc8452c,wood:0x8a5a2c,woodL:0xa8743a,woodD:0x5e3a1a,sail:0xf2e3c0,sailD:0xd8c8a0,roof:0xa8452c,roofD:0x7e3220,
     gold:0xf4d64e,goldL:0xfff0a0,goldD:0xc9a020,goldDD:0x96760e,
     leaf:0x3c9a3a,leafL:0x64be4e,leafD:0x2a7a2e,vein:0x9ad070,stem:0x3c7d2c,stemD:0x2d6024,
     stalk:0x8aa844,stalkL:0xa8bf58,grainG:0xb8c454,grainY:0xd8c850,grainGold:0xecb83a,grainGoldD:0xc8962a,
@@ -104,6 +105,27 @@ window.CH_MODELS=(function(){
       v.disc(0,0,0,5,C.top);
       for(let y=1;y<=7;y++)v.disc(0,y,0,3.2,(x,z)=>y<=2?C.goldB:((x+z)&1?C.top:C.topL));
       v.disc(0,7,0,3.2,C.topL);
+      return v.map;
+    },
+    Crown(){
+      const v=Vox();
+      for(let y=0;y<=2;y++)for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const r=Math.hypot(x,z);if(r>=2.6&&r<=3.9)v.set(x,y,z,y===0?C.goldD:C.gold)}
+      for(let i=0;i<6;i++){const a=i*TAU/6,x=Math.round(Math.cos(a)*3.4),z=Math.round(Math.sin(a)*3.4);v.set(x,3,z,C.gold).set(x,4,z,C.goldL)}
+      for(let i=0;i<4;i++){const a=i*TAU/4+0.4;v.set(Math.round(Math.cos(a)*3.6),1,Math.round(Math.sin(a)*3.6),C.ruby)}
+      return v.map;
+    },
+    Wizard_Hat(){
+      const v=Vox();
+      v.disc(0,0,0,5.4,(x,z)=>Math.hypot(x,z)>4.6?C.wizD:C.wiz);
+      for(let y=1;y<=9;y++){const r=3.4-y*0.33,ox=y>6?(y-6)*0.7:0;v.disc(ox,y,0,Math.max(0.6,r),(x,z)=>(x+y+z)%5===0?C.gold:((x+z)&1?C.wiz:C.wizL))}
+      v.set(3,10,0,C.goldL);
+      return v.map;
+    },
+    Pirate_Hat(){
+      const v=Vox();
+      for(let x=-6;x<=6;x++)for(let z=-3;z<=3;z++){const e=Math.abs(x)/6;if(Math.abs(z)<=3-e*2){const h=Math.round(1+e*3);for(let y=0;y<=h;y++)v.set(x,y,z,y===h?C.pirL:C.pir)}}
+      v.box(-3,1,-2,3,4,2,(x,y,z)=>y===4?C.pirL:C.pir);
+      v.set(0,3,-3,C.bone).set(-1,2,-3,C.bone).set(1,2,-3,C.bone).set(0,2,-3,C.pir);
       return v.map;
     },
     Flower_Crown(){
@@ -253,6 +275,38 @@ window.CH_MODELS=(function(){
     else if(st===2){v.box(-1,6,1,-1,7,1,C.husk)}
     return v.map;
   }
+  /* ---------- decorations around the farm ---------- */
+  function scarecrow(){
+    const v=Vox();
+    v.box(0,0,0,0,18,0,C.woodD);v.box(-6,12,0,6,12,0,C.woodD);
+    v.box(-2,8,-1,2,14,1,(x,y,z)=>(x+y)&1?C.band:C.cap);
+    for(let x=-5;x<=5;x++)v.set(x,13,0,(x&1)?C.cap:C.band);
+    v.set(-6,11,0,C.straw).set(6,11,0,C.straw).set(-6,13,0,C.strawL).set(6,13,0,C.strawL);
+    v.ell(0,17,0,2.2,2.2,2.2,C.sailD);v.set(-1,17,-2,C.face).set(1,17,-2,C.face);
+    v.disc(0,19,0,3.6,C.strawD);v.disc(0,20,0,2,C.straw);v.disc(0,21,0,1.2,C.strawL);
+    return v.map;
+  }
+  function fence(len){
+    const v=Vox();
+    for(let x=0;x<=len;x+=4)v.box(x,0,0,x,6,0,(xx,y)=>y===6?C.woodL:C.wood);
+    for(let x=0;x<=len;x++){v.set(x,4,0,(x&1)?C.wood:C.woodL);v.set(x,2,0,(x&1)?C.woodL:C.wood)}
+    return v.map;
+  }
+  function windmill(){
+    const v=Vox();
+    for(let y=0;y<=20;y++){const r=4-y*0.12;v.disc(0,y,0,r,(x,z)=>(y%4===0)?C.woodD:((x+z+y)&1?C.sail:C.sailD))}
+    for(let y=21;y<=25;y++)v.disc(0,y,0,Math.max(0.5,3.6-(y-21)*0.8),C.roof);
+    v.box(-1,0,-4,1,3,-4,C.woodD);
+    return v.map;
+  }
+  function blades(){
+    const v=Vox();
+    v.box(-1,-1,0,1,1,0,C.woodD);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      for(let i=2;i<=11;i++){const x=dx*i,y=dy*i;v.set(x,y,0,C.wood);if(i>3){v.set(x+dy,y+dx,0,i%3?C.sail:C.sailD);v.set(x+2*dy,y+2*dx,0,C.sail)}}
+    }
+    return v.map;
+  }
   function chest(){
     const v=Vox();
     v.box(-4,0,-3,4,4,3,(x,y,z)=>y===4?C.chestL:(Math.abs(x)===4||Math.abs(z)===3?C.chestD:C.chest));
@@ -316,5 +370,5 @@ window.CH_MODELS=(function(){
     }
     return Vox().map;
   }
-  return {chest,pest,robot,eyes,bulb,antenna,arm,HATS,crop,cropKey,spark,tuft,hash};
+  return {scarecrow,fence,windmill,blades,chest,pest,robot,eyes,bulb,antenna,arm,HATS,crop,cropKey,spark,tuft,hash};
 })();
