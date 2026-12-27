@@ -7,7 +7,7 @@
 <meta name="description" content="Code Harvest: a pixel-art farming programming game. Write Python-like code to drive a little robot that plows, plants, waters and harvests, and grow your farm from a single plot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
   --bg:#e8d9b0;--ink:#2a1a0c;--mut:#4e3a22;
@@ -17,7 +17,7 @@
   --px:#3b2412;--pxs:4px 4px 0 #3b2412}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.45 "Pixelify Sans",ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:21px/1.3 VT323,ui-monospace,monospace;font-size-adjust:ex-height .5;font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -78,7 +78,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .fl .cmp-N{background:#a54a3c}
 .fl .co{font:600 11px "JetBrains Mono",monospace;color:rgba(255,248,235,.85);text-shadow:0 1px 2px rgba(0,0,0,.9)}
 .fl .co.me{color:#e3cd84}
-.fl span{position:absolute;left:0;top:0;font:700 clamp(14px,2.2vw,18px) "Pixelify Sans",monospace;color:#f8f1dc;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
+.fl span{position:absolute;left:0;top:0;font:700 clamp(14px,2.2vw,18px) VT323,monospace;color:#f8f1dc;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px}
 .btn{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);padding:0 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -97,7 +97,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .ftab .nm{padding:8px 0}
 .ftab .ic{width:28px;height:28px;border:0;border-radius:6px;background:none;color:#a9a294;display:grid;place-items:center;font-size:14px;padding:0}
 .ftab .ic:hover{background:#2e2b26;color:#fff}
-.ftab .ic.arm{color:#dd9586;width:auto;padding:0 6px;font:600 12px "Pixelify Sans",monospace}
+.ftab .ic.arm{color:#dd9586;width:auto;padding:0 6px;font:600 12px VT323,monospace}
 .ftab input{width:9em;background:#2e2b26;border:1px solid var(--acc);border-radius:6px;color:#fff;padding:4px 6px;font:500 13px "JetBrains Mono",monospace}
 .fadd{flex:none;min-width:42px;border:0;background:none;color:#a9a294;font-size:20px}
 .fadd:hover{color:#fff}
@@ -143,7 +143,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .tedges .e-own{stroke:#5d8c63;stroke-width:3.5}.tedges .e-av{stroke:#a89357;stroke-width:3.5;stroke-dasharray:8 6}.tedges .e-lock{stroke:rgba(110,95,70,.35)}
 @keyframes flow{to{stroke-dashoffset:-32}}
 .tn{position:absolute;width:132px;height:64px;border:0;border-radius:14px;padding:8px 8px 8px 46px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;
-  font:500 14px/1.15 "Pixelify Sans",monospace;color:#2a1a0c;cursor:pointer;
+  font:500 14px/1.15 VT323,monospace;color:#2a1a0c;cursor:pointer;
   --a:#f6f1df;--b:#ddd0a0;--c:#8c7a3c;
   background:linear-gradient(170deg,var(--a),var(--b));
   box-shadow:0 6px 0 var(--c),0 9px 10px rgba(0,0,0,.2);
@@ -265,7 +265,7 @@ body{image-rendering:pixelated;background:var(--bg) repeating-linear-gradient(0d
 .brand p{font-size:15px}
 header{border-bottom:4px solid var(--px);background:var(--panel)}
 .card{border:3px solid var(--px);box-shadow:var(--pxs)}
-.btn{border:3px solid var(--px);background:var(--chip);box-shadow:3px 3px 0 var(--px);font-family:"Pixelify Sans",monospace;font-size:16px}
+.btn{border:3px solid var(--px);background:var(--chip);box-shadow:3px 3px 0 var(--px);font-family:VT323,monospace;font-size:16px}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--px)}
 .btn.pri{background:var(--acc);border-color:var(--px);color:#2a1a0c}
 .btn.run.stop{background:#a5432f;border-color:var(--px);color:#fff4df}
@@ -277,7 +277,7 @@ header{border-bottom:4px solid var(--px);background:var(--panel)}
 .gtip{background:var(--chip)}
 .invbtn,.inv .res,.tctl button{box-shadow:3px 3px 0 var(--px)}
 .tctl button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--px)}
-.pill,.finvbtn,.gridbtn{background:rgba(42,26,12,.82);border-color:#1a0f06;font-family:"Pixelify Sans",monospace;font-size:13px}
+.pill,.finvbtn,.gridbtn{background:rgba(42,26,12,.82);border-color:#1a0f06;font-family:VT323,monospace;font-size:16px}
 .view{background:#4a2f17;border-bottom:3px solid var(--px)}
 #cv,#cv3{image-rendering:pixelated;image-rendering:crisp-edges}
 .tv{background:#e3cf98 repeating-linear-gradient(90deg,transparent 0 15px,rgba(122,85,48,.08) 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,rgba(122,85,48,.08) 15px 16px);box-shadow:inset 0 0 0 3px rgba(59,36,18,.25)}
@@ -296,7 +296,7 @@ svg{shape-rendering:crispEdges}
 .ed{border-color:#1a0f06}
 .ftabs{border-bottom:3px solid #1a0f06}
 .ftab.on{box-shadow:inset 0 3px 0 var(--acc)}
-code.cc,pre.cc{display:inline-block;background:var(--code)!important;color:var(--codeink)!important;border:2px solid #1a0f06;padding:1px 6px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:400;white-space:pre}
+code.cc,pre.cc{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size-adjust:none;background:var(--code)!important;color:var(--codeink)!important;border:2px solid #1a0f06;padding:1px 6px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:400;white-space:pre-wrap}
 pre.cc{display:block;margin:0}
 .t-k{color:#e0a45c}.t-f{color:#b8c46a}.t-n{color:#e8c860}.t-s{color:#d99a7a}.t-d{color:#a9c0d8}.t-c{color:#8f7d62;font-style:italic}
 .ac{border:2px solid #1a0f06;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
@@ -304,7 +304,8 @@ pre.cc{display:block;margin:0}
 .cons .warn{color:#e8c860}.cons .err{color:#e8907a}.cons .info{color:#b8c46a}
 .area textarea::selection{background:rgba(201,150,26,.35)}
 .gut span.cur{background:#7a4a1e;color:#fff4df}
-.fl .co{font-family:"Pixelify Sans",monospace}
+.fl .co{font-family:VT323,monospace}
+.cmd>code.cc,.pcmd .cmd>code.cc{align-self:start;justify-self:start}
 </style>
 </head>
 <body>
@@ -2925,7 +2926,7 @@ function draw(){
   ctx.drawImage(lowCv,0,0,LW,LW,0,0,LW*P*dpr,LW*P*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(s.showCo!==false){
-    ctx.font=`${Math.max(10,Math.min(14,u*0.14))}px "Pixelify Sans","JetBrains Mono",monospace`;ctx.textAlign='left';ctx.textBaseline='bottom';
+    ctx.font=`${Math.max(10,Math.min(14,u*0.14))}px VT323,"JetBrains Mono",monospace`;ctx.textAlign='left';ctx.textBaseline='bottom';
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const me=x===s.rx&&y===s.ry;ctx.fillStyle=me?'#e3cd84':'rgba(255,245,225,.8)';
       ctx.fillText(`${x},${y}`,offX+gap+x*u+u*0.07,offY+gap+(h-1-y)*u+u-gap-u*0.05);
@@ -2937,7 +2938,7 @@ function draw(){
     const f=floats[i],k=(now-f.t0)/1200;
     if(k>=1){floats.splice(i,1);continue}
     const [a,b]=toPx(f.x,f.y);
-    ctx.globalAlpha=1-k;ctx.font=`700 ${Math.max(14,u*0.2)}px "Pixelify Sans",sans-serif`;ctx.textAlign='center';
+    ctx.globalAlpha=1-k;ctx.font=`700 ${Math.max(14,u*0.2)}px VT323,sans-serif`;ctx.textAlign='center';
     ctx.lineWidth=4;ctx.lineJoin='miter';ctx.strokeStyle='#2b1a0c';ctx.strokeText(f.text,a,b-u*0.35-k*u*0.4);
     ctx.fillStyle='#fff3c4';ctx.fillText(f.text,a,b-u*0.35-k*u*0.4);
     ctx.globalAlpha=1;
