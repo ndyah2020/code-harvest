@@ -2035,7 +2035,7 @@ let pillKey='';
 function renderInfo(){
   const s=G.s,water=C.lv(s,'water')?Math.floor(s.tank)+'/'+C.tankCap(s):'';
   const k=[s.rx,s.ry,s.w,s.h,water,I.lang,s.dir].join();if(k===pillKey)return;pillKey=k;
-  $('pill').innerHTML=`<span>${s.rx},${s.ry}</span><span class="dim">${esc(t('dirShort'+(s.dir||'East')))}</span><span class="dim">${s.w}×${s.h}</span>${water?`<span class="dim">${esc(t('waterShort'))} ${water}</span>`:''}`;$('pill').title=t('pillTitle',s.rx,s.ry,s.dir||'East',s.w,s.h);
+  $('pill').innerHTML=`<span>x = ${s.rx}</span><span>y = ${s.ry}</span><span class="dim">${esc(t('dirShort'+(s.dir||'East')))}</span><span class="dim">${s.w}×${s.h}</span>${water?`<span class="dim">${esc(t('waterShort'))} ${water}</span>`:''}`;$('pill').title=t('pillTitle',s.rx,s.ry,s.dir||'East',s.w,s.h);
 }
 
 /* ---------- Cửa hàng dạng cây mở khóa ---------- */
