@@ -456,6 +456,7 @@ const UI={
   lang:['Language','Ngôn ngữ'],
   tabSave:['Save','Lưu'],waterShort:['water','nước'],
   hideCo:['Hide plot coordinates','Ẩn tọa độ ô'],facing:['facing {0}','hướng {0}'],dirShortNorth:['N','N'],dirShortSouth:['S','S'],dirShortEast:['E','E'],dirShortWest:['W','W'],pillTitle:['Robot at x {0}, y {1}, facing {2}. Farm {3}×{4}.','Robot ở x {0}, y {1}, hướng {2}. Rẫy {3}×{4}.'],zoomFit:['Fit the whole tree','Xem cả cây'],selfGrow:['None, it grows by itself on plain soil','Không cần, tự mọc trên đất thường'],invHide:['Hide your items','Thu gọn kho nông sản'],invShow:['Show your items','Mở kho nông sản'],showCo:['Show plot coordinates','Hiện tọa độ ô'],
+  leaveStop:['You left the game, so the robot stopped. Press Run to start again.','Bạn đã rời game nên robot đã dừng. Bấm Chạy để chạy lại.'],
   editStop:['You edited the code, so the robot stopped. Press Run to start again.','Bạn vừa sửa code nên robot đã dừng. Bấm Chạy để chạy lại.'],
   renameFile:['Rename file','Đổi tên file'],deleteFile:['Delete file','Xóa file'],deleteSure:['Delete?','Xóa?'],newFile:['New code file','Tạo file code mới'],
   newFileCode:['# File "{0}": write your functions here.\n# Use them from main with: import {0}\n\n','# File "{0}": viết các hàm của bạn ở đây.\n# Dùng trong main bằng: import {0}\n\n'],
@@ -2942,10 +2943,10 @@ function frame(now){
 }
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();save()}
+  if(document.hidden){hiddenAt=Date.now();if(run)stopRun(t('leaveStop'));save()}
   else if(hiddenAt){const away=Math.min(8*3600,(Date.now()-hiddenAt)/1000);if(away>2)C.updateFarm(away);hiddenAt=0;last=0}
 });
-addEventListener('pagehide',()=>save());
+addEventListener('pagehide',()=>{if(run)stopRun(t('leaveStop'));save()});
 
 function renderAll(){renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal()}
 function applyLang(){
