@@ -315,7 +315,7 @@ pre.cc{display:block;margin:0}
         <rect x="4" y="6" width="8" height="3" fill="#2a1a0c"/><rect x="5" y="7" width="2" height="1" fill="#f6e7b0"/><rect x="9" y="7" width="2" height="1" fill="#f6e7b0"/>
         <rect x="2" y="12" width="12" height="3" fill="#3b2412"/><rect x="3" y="13" width="2" height="1" fill="#7a5530"/><rect x="7" y="13" width="2" height="1" fill="#7a5530"/><rect x="11" y="13" width="2" height="1" fill="#7a5530"/>
       </svg>
-      <div><h1>Code Harvest</h1><p id="sub">Code a robot, grow a pixel 3D farm</p></div>
+      <div><h1>Code Harvest</h1></div>
     </div>
     <div class="tools"><div class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="vi">VI</button></div></div>
   </div>
@@ -2951,7 +2951,7 @@ function renderAll(){renderRes();renderShop();renderGuide();renderInfo();renderS
 function applyLang(){
   document.documentElement.lang=I.lang;
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
-  set('sub','subtitle');set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');
+  set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');
   set('winT','winTitle');set('winP','winText');set('winok','winOk');
   set('svAcctT','svAcctT');set('svFileT','svFileT');set('svFileP','svFileP');set('svExport','svExport');set('svImport','svImport');
   set('svCodeT','svCodeT');set('svCodeP','svCodeP');set('svCopy','svCopy');set('svLoad','svLoad');set('svYes','svYes');set('svNo','svNo');
