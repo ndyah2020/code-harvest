@@ -207,6 +207,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .pact .cost svg{width:16px;height:16px}
 .pact .cost span.no{color:var(--ink);text-decoration:underline}
 .pact .btn{min-height:42px;min-width:120px}
+.pact .btn.flash{animation:pxflash .9s steps(2) 2}
+@keyframes pxflash{50%{box-shadow:0 0 0 4px var(--acc),3px 3px 0 var(--px)}}
 .pneed{margin:0;font-size:13px;color:var(--mut);width:100%}
 .ac{position:absolute;z-index:5;min-width:220px;max-width:min(420px,92%);background:#26231f;border:1px solid #3c3731;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:4px;font:13px "JetBrains Mono",ui-monospace,monospace;color:#eee6d8}
 .ac[hidden]{display:none}
@@ -2223,6 +2225,17 @@ function selectNode(id,focus){
   if(focus)treeFocus(id,true);
   if(innerWidth<900){const p=$('tp');if(p&&p.scrollIntoView)p.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
+/* Bấm đúp vào một ô trong cây: trượt xuống phần chi tiết, nút Mua hiện rõ */
+$('p-shop').addEventListener('dblclick',e=>{
+  const n=e.target.closest('.tn[data-n]');if(!n||Date.now()<noClick)return;
+  e.preventDefault();
+  if(tsel!==n.dataset.n)selectNode(n.dataset.n);
+  const p=$('tp');if(!p)return;
+  const act=p.querySelector('.pact')||p;
+  act.scrollIntoView({block:'center',behavior:'smooth'});
+  const b=p.querySelector('[data-buy]');
+  if(b){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');if(!b.disabled)b.focus({preventScroll:true})}
+});
 $('p-shop').addEventListener('click',e=>{
   const n=e.target.closest('[data-n]');
   if(n){if(Date.now()<noClick)return;selectNode(n.dataset.n);return}
