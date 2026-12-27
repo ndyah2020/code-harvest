@@ -11,4 +11,5 @@ Everything runs in the browser. Progress is saved in the browser, and you can ex
 ## Files
 
 - `index.html`: the whole game in one file.
+- `src/models.js`: the voxel models (robot, hats, every crop at each growth stage, scenery). The same code is built into `index.html`, so the site needs no extra files.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are.
