@@ -279,7 +279,7 @@ header{border-bottom:4px solid var(--px);background:var(--panel)}
 .tctl button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--px)}
 .pill,.finvbtn,.gridbtn{background:rgba(42,26,12,.82);border-color:#1a0f06;font-family:VT323,monospace;font-size:16px}
 .view{background:#4a2f17;border-bottom:3px solid var(--px)}
-#cv,#cv3{image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
+#cv{image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
 .tv{background:#e3cf98 repeating-linear-gradient(90deg,transparent 0 15px,rgba(122,85,48,.08) 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,rgba(122,85,48,.08) 15px 16px);box-shadow:inset 0 0 0 3px rgba(59,36,18,.25)}
 .tn{border:3px solid var(--px);background:var(--a);box-shadow:4px 4px 0 var(--px);transform:none;transition:none}
 .tn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--px)}
@@ -1899,9 +1899,9 @@ window.makeRenderer3D=function(opts){
   const T=window.THREE,MD=window.CH_MODELS;if(!T||!MD)return null;
   const {cv,overlay,G,C,anim,floats,isRunning}=opts;
   let rd;
-  try{rd=opts.renderer||new T.WebGLRenderer({canvas:cv,antialias:false});if(rd.getContext&&!rd.getContext())return null}catch(e){return null}
+  try{rd=opts.renderer||new T.WebGLRenderer({canvas:cv,antialias:true});if(rd.getContext&&!rd.getContext())return null}catch(e){return null}
   const PI=Math.PI,TAU=PI*2,VS=1/16;
-  if(rd.shadowMap){rd.shadowMap.enabled=true;rd.shadowMap.type=T.BasicShadowMap}
+  if(rd.shadowMap){rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFShadowMap}
   const scene=new T.Scene();
   const cam=new T.OrthographicCamera(-2,2,2,-2,0.1,120);
 
@@ -1909,7 +1909,7 @@ window.makeRenderer3D=function(opts){
   const hemi=new T.HemisphereLight(0xfff4e0,0x7a5a3a,0.62);scene.add(hemi);
   const sun=new T.DirectionalLight(0xfff0d2,0.6);
   sun.position.set(-5,10,-3);sun.castShadow=true;
-  if(sun.shadow){sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0012}
+  if(sun.shadow){sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0006;if('normalBias' in sun.shadow)sun.shadow.normalBias=0.012}
   scene.add(sun,sun.target);
 
   /* voxel map -> one mesh with flat faces and per-voxel colors */
@@ -1950,7 +1950,7 @@ window.makeRenderer3D=function(opts){
   function pixTex(size,paint,rep){
     const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
     if(!x)return null;paint(x,size);
-    const tx=new T.CanvasTexture(c);tx.magFilter=T.NearestFilter;tx.minFilter=T.NearestMipmapLinearFilter;
+    const tx=new T.CanvasTexture(c);tx.magFilter=T.NearestFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=rd.capabilities&&rd.capabilities.getMaxAnisotropy?Math.min(8,rd.capabilities.getMaxAnisotropy()):1;
     if(rep){tx.wrapS=tx.wrapT=T.RepeatWrapping}
     return tx;
   }
@@ -2010,7 +2010,7 @@ window.makeRenderer3D=function(opts){
     }
     if(base){scene.remove(base);scene.remove(rim);base.geometry.dispose();rim.geometry.dispose()}
     base=new T.Mesh(texBox(fw+0.5,0.34,fh+0.5),baseMat);base.position.set(0,-0.29,0);base.receiveShadow=true;scene.add(base);
-    rim=new T.Mesh(texBox(fw+0.75,0.12,fh+0.75),baseMat);rim.position.set(0,-0.42,0);rim.receiveShadow=true;scene.add(rim);
+    rim=new T.Mesh(texBox(fw+0.75,0.1,fh+0.75),baseMat);rim.position.set(0,-0.31,0);rim.receiveShadow=true;scene.add(rim);
     while(scen.children.length)scen.remove(scen.children[0]);
     const R=Math.max(fw,fh)/2;
     for(let i=0;i<46;i++){
@@ -2041,7 +2041,7 @@ window.makeRenderer3D=function(opts){
   const arrV=new Map();
   for(const [x,z] of [[4,0],[3,0],[3,-1],[3,1],[2,0],[2,-1],[2,1],[2,-2],[2,2],[1,0],[0,0],[-1,0],[1,-1],[1,1],[0,-1],[0,1],[-1,-1],[-1,1]])arrV.set(x+',0,'+z,0xe8c860);
   const arrow=new T.Mesh(voxGeo(arrV,1/14),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.92,depthWrite:false}));
-  const arrG=new T.Group();arrow.position.y=-0.5/14;arrG.add(arrow);scene.add(arrG);
+  const arrG=new T.Group();arrow.position.y=0;arrG.add(arrow);scene.add(arrG);
   /* compass: N E S W around the farm */
   const AXL={East:'x · width',North:'y · height'};
   const cmp=overlay?['North','East','South','West'].map(d=>{const e=document.createElement('span');e.className='cmp cmp-'+d[0];e.innerHTML=`<b>${d[0]}</b>`+(AXL[d]?`<small>${AXL[d]}</small>`:'');e.title=d+(AXL[d]?' ('+AXL[d]+')':'');overlay.appendChild(e);return {d,e}}):[];
@@ -2084,23 +2084,12 @@ window.makeRenderer3D=function(opts){
     grassMat.color.set(night?0x8a7a6a:0xffffff);
   }
 
-  /* draw small into a texture, then blow it up with square pixels (no smoothing in any browser) */
-  let cw=0,ch=0,pxScale=1,rt=null;
-  const postScene=new T.Scene(),postCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
-  const postMat=new T.MeshBasicMaterial({color:0xffffff});
-  postScene.add(new T.Mesh(new T.PlaneGeometry(2,2),postMat));
+  /* full-resolution drawing with smooth edges: blocks stay solid and still while you turn the view */
+  let cw=0,ch=0;const pxScale=1;
   function resize(){
     if(!cw||!rd.setSize)return;
-    const dpr=window.devicePixelRatio||1;
-    const target=Math.min(440,Math.max(260,260*fit/2.2));
-    pxScale=Math.max(1,Math.round(cw*dpr/target));
-    if(rd.setPixelRatio)rd.setPixelRatio(dpr);
+    if(rd.setPixelRatio)rd.setPixelRatio(Math.min(3,window.devicePixelRatio||1));
     rd.setSize(cw,ch,false);
-    const lw=Math.ceil(cw*dpr/pxScale),lh=Math.ceil(ch*dpr/pxScale);
-    if(pxScale>1&&T.WebGLRenderTarget){
-      if(!rt){rt=new T.WebGLRenderTarget(lw,lh,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});postMat.map=rt.texture;postMat.needsUpdate=true}
-      else rt.setSize(lw,lh);
-    }
   }
   const ro=window.ResizeObserver?new ResizeObserver(()=>{cw=cv.clientWidth;ch=cv.clientHeight||cw;resize()}):null;
   if(ro)ro.observe(cv);
@@ -2123,7 +2112,7 @@ window.makeRenderer3D=function(opts){
         if(k){t.crop.add(vmesh(model('c'+k,()=>MD.crop(k))));
           if(d.c.p>=1&&!d.c.r){const sp=vmesh(model('spark',MD.spark,1/22),null,false);sp.position.set(5*VS,13*VS,0);sp.userData.spark=1;t.crop.add(sp)}}
       }
-      for(const o of t.crop.children)if(o.userData.spark)o.rotation.y=Math.floor(now/300+t.x+t.y)%4*PI/4;
+      for(const o of t.crop.children)if(o.userData.spark)o.rotation.y=now/1400+t.x+t.y;
     }
     /* robot */
     const gold=C.lv(s,'gold')>0;
@@ -2147,10 +2136,10 @@ window.makeRenderer3D=function(opts){
     robot.position.set(bx,0.005,bz);
     const rs=Math.max(0.001,scl)*0.64;robot.scale.setScalar(rs);
     shadowDisk.position.set(bx,0.004,bz);shadowDisk.scale.setScalar(Math.max(0.001,scl)*0.8);
-    arrG.position.set(X+Math.cos(ang)*0.2,0.012,Z-Math.sin(ang)*0.2);arrG.rotation.y=ang;arrG.scale.setScalar(Math.max(0.001,scl));
+    arrG.position.set(X+Math.cos(ang)*0.2,0.003,Z-Math.sin(ang)*0.2);arrG.rotation.y=ang;arrG.scale.setScalar(Math.max(0.001,scl));
     let a=0;if(anim.work){const k=(G.t-anim.work.t0)/anim.work.dur;if(k>=0&&k<1)a=Math.sin(k*PI)}
     armP.rotation.z=-0.15-a*0.9;
-    bulb.material=run&&Math.floor(now/400)%2===0?bulbOn:bulbOff;
+    bulb.material=run&&Math.floor(now/700)%2===0?bulbOn:bulbOff;
     if((s.hat||null)!==hatKey){hatKey=s.hat||null;buildHat(hatKey)}
     bulb.visible=ant.visible=!hatKey||hatKey==='Flower_Crown';
     flipG.rotation.z=0;flipG.position.y=FP;
@@ -2163,8 +2152,7 @@ window.makeRenderer3D=function(opts){
     const D=40;
     cam.position.set(Math.cos(az)*Math.cos(el)*D,Math.sin(el)*D,-Math.sin(az)*Math.cos(el)*D);
     cam.lookAt(0,-0.12,0);
-    if(rt&&pxScale>1&&rd.setRenderTarget){rd.setRenderTarget(rt);rd.render(scene,cam);rd.setRenderTarget(null);rd.render(postScene,postCam)}
-    else rd.render(scene,cam);
+    rd.render(scene,cam);
     /* coordinates on each plot */
     const showCo=opts.showCoords?opts.showCoords():true;
     const pv=new T.Vector3();
