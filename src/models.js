@@ -34,6 +34,7 @@ window.CH_MODELS=(function(){
     petal:0xf2c23a,petalD:0xd89a1c,disc:0x5a3010,discL:0x7a4818,sunG:0x8cc850,
     lav:0x9a78e0,lavD:0x6a4fb8,lavL:0xbba0f0,
     spark:0xfff3c0,sparkD:0xf0c94a,
+    carrot:0xf0801c,carrotD:0xc85e10,carrotK:0x9a6a3a,carrotKD:0x6a4220,cact:0x3f8a34,cactD:0x2e6a28,cactL:0x5aa848,spine:0xe8e0b0,bloom:0xe07a9a,bloomD:0xf2c94a,
     grass:0x9ab04a,grassL:0xb8c860,grassD:0x6e8a34,rock:0x9a8c7a,rockD:0x6e6252,flowerA:0xf2e3c0,flowerB:0xe07a5a,
     straw:0xefd58a,strawL:0xf8e6a8,strawD:0xd2b062,band:0x8a2e1a,cap:0xb8452c,capD:0x7e3220,capL:0xd86040,
     top:0x2e2219,topL:0x46362a,goldB:0xd2a024,crown:0x5f7a2a,crownL:0x7e9a3a,fl1:0xf2c94a,fl2:0xe0735a,fl3:0xf6ead0,
@@ -213,6 +214,31 @@ window.CH_MODELS=(function(){
     });
     return v.map;
   }
+  function carrot(st,size,cracked){
+    const v=Vox();
+    const leafy=(n,h)=>{for(let i=0;i<n;i++){const a=i*TAU/n+0.4;for(let k=1;k<=h;k++){const r=k*0.45;v.set(Math.cos(a)*r,k,Math.sin(a)*r,k===h?C.leafL:(k&1?C.leaf:C.leafD))}}v.box(0,0,0,0,1,0,C.stem)};
+    if(st===0){leafy(3,2);return v.map}
+    if(st===1){leafy(5,4);return v.map}
+    // ripe: an orange shoulder pokes out of the ground, bigger when the root is bigger
+    const r=0.8+size*0.28,top=cracked?C.carrotK:C.carrot;
+    v.disc(0,0,0,r,(x,z)=>cracked&&((x+z)&1)?C.carrotKD:(Math.hypot(x,z)>r-0.8?C.carrotD:top));
+    if(size>=5)v.disc(0,1,0,r*0.55,top);
+    leafy(6,4+Math.min(3,Math.floor(size/3)));
+    for(let i=0;i<6;i++){const a=i*TAU/6+0.4,R=0.45*(4+Math.min(3,Math.floor(size/3)));v.set(Math.cos(a)*R,5+Math.min(3,Math.floor(size/3)),Math.sin(a)*R,C.vein)}
+    return v.map;
+  }
+  function cactus(st,size){
+    const v=Vox();
+    if(st===0){v.box(0,0,0,0,1,0,C.cact).set(0,2,0,C.cactL);return v.map}
+    if(st===1){v.box(0,0,0,0,3,0,C.cact).box(-1,0,0,-1,2,0,C.cactD).set(0,4,0,C.cactL);return v.map}
+    const h=2+size;
+    for(let y=0;y<h;y++)for(const [x,z] of [[0,0],[1,0],[0,1],[1,1]])v.set(x,y,z,(y+x+z)%3===0?C.cactD:C.cact);
+    if(size>=4){const ay=Math.floor(h*0.4);v.box(-1,ay,0,-2,ay,0,C.cact);v.box(-2,ay+1,0,-2,ay+3,0,C.cact)}
+    if(size>=7){const ay=Math.floor(h*0.55);v.box(2,ay,1,3,ay,1,C.cact);v.box(3,ay+1,1,3,ay+2,1,C.cact)}
+    for(let y=1;y<h;y+=2)v.set(-1,y,1,C.spine);
+    v.box(0,h,0,1,h,1,C.cactL).set(0,h+1,0,C.bloom).set(1,h+1,1,C.bloomD);
+    return v.map;
+  }
   function spark(){
     const v=Vox();v.set(0,0,0,C.spark).set(1,0,0,C.sparkD).set(-1,0,0,C.sparkD).set(0,1,0,C.sparkD).set(0,-1,0,C.sparkD).set(0,0,1,C.sparkD).set(0,0,-1,C.sparkD);
     return v.map;
@@ -239,6 +265,8 @@ window.CH_MODELS=(function(){
       case 'Bi':return 'Bi'+(ripe?(c.r?'r':'2'):p>=0.45?'1':'0');
       case 'Hd':return 'Hd'+(ripe?'2_'+Math.max(6,Math.min(16,c.s||10)):p>=0.4?'1':'0');
       case 'Ov':return 'Ov'+(ripe?2:p>=0.4?1:0);
+      case 'Cr':return 'Cr'+(ripe?'2_'+(c.s||1)+(c.k?'k':''):p>=0.45?'1':'0');
+      case 'Xr':return 'Xr'+(ripe?'2_'+(c.s||0):p>=0.45?'1':'0');
     }
     return c.t;
   }
@@ -252,6 +280,8 @@ window.CH_MODELS=(function(){
       case 'Bi':return st==='r'?pumpkin(2,true):pumpkin(+st);
       case 'Hd':{const [s,n]=st.split('_');return sunflower(+s,+n||10)}
       case 'Ov':return lavender(+st);
+      case 'Cr':{const [a,b]=st.split('_');return a==='2'?carrot(2,parseInt(b,10)||1,/k$/.test(b)):carrot(+a)}
+      case 'Xr':{const [a,b]=st.split('_');return a==='2'?cactus(2,+b||0):cactus(+a)}
     }
     return Vox().map;
   }

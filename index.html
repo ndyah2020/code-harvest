@@ -346,6 +346,11 @@ pre.cc{display:block;margin:0}
 .samp pre.cc{margin:0 0 6px;padding:6px 10px;white-space:pre;overflow-x:auto}
 .samp .btn{font-size:16px;padding:4px 10px}
 .pill{gap:0}.pill span{padding:0 7px}.pill span+span{border-left:2px solid #6b4a24}
+.ftabs{overflow:hidden!important}
+.ftlist{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.ftlist::-webkit-scrollbar{height:4px}.ftlist::-webkit-scrollbar-thumb{background:#5a3a1c}
+.ftools{position:static!important;flex:0 0 auto;margin-left:0!important;border-left:2px solid #1a0f06;box-shadow:-6px 0 8px -4px rgba(0,0,0,.5)}
+@media(max-width:600px){.ftools .sbtn{padding:0 6px;font-size:15px}.ftools button{width:32px}}
 </style>
 </head>
 <body>
@@ -531,8 +536,8 @@ const UI={
 I.t=(k,...a)=>{const e=UI[k];let s=e?e[vi()?1:0]:k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(String(v))});return s};
 
 /* ---------- Tên vật phẩm, cây trồng ---------- */
-const ITEM={Rau:['Spinach','Rau'],Thoc:['Grain','Thóc'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa'],Bi:['Pumpkin','Bí'],Nl:['Power','Năng lượng'],Mat:['Honey','Mật ong']};
-const CROP={Rau:['Water spinach','Rau muống'],Lua:['Rice','Lúa'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa hấu'],Bi:['Pumpkin','Bí ngô'],Hd:['Sunflower','Hướng dương'],Ov:['Lavender','Oải hương']};
+const ITEM={Rau:['Spinach','Rau'],Thoc:['Grain','Thóc'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa'],Bi:['Pumpkin','Bí'],Nl:['Power','Năng lượng'],Mat:['Honey','Mật ong'],Cr:['Carrot','Cà rốt'],Xr:['Cactus','Xương rồng']};
+const CROP={Rau:['Water spinach','Rau muống'],Lua:['Rice','Lúa'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa hấu'],Bi:['Pumpkin','Bí ngô'],Hd:['Sunflower','Hướng dương'],Ov:['Lavender','Oải hương'],Cr:['Carrot','Cà rốt'],Xr:['Cactus','Xương rồng']};
 I.item=k=>ITEM[k]?ITEM[k][vi()?1:0]:k;
 I.crop=k=>CROP[k]?CROP[k][vi()?1:0]:k;
 
@@ -585,6 +590,10 @@ const SHOP_EN={
   ov:['Lavender seeds: Lavender','Unlocks Lavender, which grows only on plain soil (Soil). Each seed costs 2 Power. When you harvest it, each different kind of crop on the 8 plots around it adds 1 Honey.'],
   yOv:['Lavender fertilizer',l=>`Each lavender harvest gives ×${l+2} instead of ×${l+1}.`],
   hive:['Beehive',l=>`Each lavender gives more base Honey: ${l+2} instead of ${l+1}, before the crops around it are added.`],
+  carrot:['Carrot seeds: Carrot','Unlocks Carrot, which grows underground on tilled soil. Each seed costs 2 Grain. A ripe carrot keeps growing up to size 9 but may crack (a cracked one gives 1). measure() tells its size, so you can choose when to pull it.'],
+  yCr:['Carrot fertilizer',l=>`Each carrot harvest gives ×${l+2} instead of ×${l+1}.`],
+  cactus:['Cactus: Cactus, swap','Unlocks Cactus on tilled soil (each seed costs 1 Carrot) and swap(direction), which swaps this plot\'s crop with the next plot. Each cactus has a size from 0 to 9, see measure(). If every ripe cactus is in rising order toward East and North, one harvest takes them all: n cacti give n × n.'],
+  yXr:['Cactus fertilizer',l=>`Each cactus harvest gives ×${l+2} instead of ×${l+1}.`],
   gold:['Golden Robot','The final prize: your robot gets a gold coat. You finish Code Harvest!'],
 };
 I.shopName=it=>vi()||!SHOP_EN[it.id]?it.name:SHOP_EN[it.id][0];
@@ -596,7 +605,7 @@ const VI2EN_SHOP={};
 I.bindShop=shop=>{shop.forEach(it=>{if(SHOP_EN[it.id])VI2EN_SHOP[it.name]=SHOP_EN[it.id][0]})};
 
 /* ---------- Mục tiêu ---------- */
-const GOALS_EN=['Press Run so the robot harvests its first spinach','Collect 5 Spinach and buy While loop','Buy "Conditions: if, elif, else" so you only harvest ripe spinach','Expand the farm to 2 plots','Use move(East) so the robot walks to the second plot and harvests both','Buy "Position: get_x, get_y" so the robot knows which plot it is on','Buy "Operators"','Expand both width and height to get 4 plots','Buy "Variables: x = 1"','Buy "Sensors: get_crop, get_ground"','Buy "For loop: for, range"','Expand the farm to 9 plots (3×3)','Buy "Plow: till, plant, Rice seeds"','Collect 30 Grain in total','Buy "Functions: def, return, import"','Buy "Watering: water, get_water"','Buy "Chili seeds: Chili"','Harvest 5 or more Chili from one plant','Buy "Melon seeds: Melon, measure"','Harvest a melon with sweetness 9','Buy "Pumpkin seeds: Pumpkin"','Harvest a pumpkin patch of 9 or more','Buy "Sunflower seeds: Sunflower"','Harvest the sunflower with the most petals on the farm for the bonus','Buy "Farm map: crop_at, measure_at"','Buy "Lavender seeds: Lavender"','Harvest a lavender that gives 5 Honey or more','Expand the farm to 12×12','Buy Golden Robot'];
+const GOALS_EN=["Press Run so the robot harvests its first spinach", "Collect 5 Spinach and buy While loop", "Buy \"Conditions: if, elif, else\" so you only harvest ripe spinach", "Expand the farm to 2 plots", "Use move(East) so the robot walks to the second plot and harvests both", "Buy \"Position: get_x, get_y\" so the robot knows which plot it is on", "Buy \"Operators\"", "Expand both width and height to get 4 plots", "Buy \"Variables: x = 1\"", "Buy \"Sensors: get_crop, get_ground\"", "Buy \"For loop: for, range\"", "Expand the farm to 9 plots (3×3)", "Buy \"Plow: till, plant, Rice seeds\"", "Collect 30 Grain in total", "Buy \"Functions: def, return, import\"", "Buy \"Watering: water, get_water\"", "Buy \"Chili seeds: Chili\"", "Harvest 5 or more Chili from one plant", "Buy \"Melon seeds: Melon, measure\"", "Harvest a melon with sweetness 9", "Buy \"Pumpkin seeds: Pumpkin\"", "Harvest a pumpkin patch of 9 or more", "Buy \"Carrot seeds: Carrot\"", "Pull a carrot of size 6 or more", "Buy \"Sunflower seeds: Sunflower\"", "Harvest the sunflower with the most petals on the farm for the bonus", "Buy \"Farm map: crop_at, measure_at\"", "Buy \"Lavender seeds: Lavender\"", "Harvest a lavender that gives 5 Honey or more", "Buy \"Cactus: Cactus, swap\"", "Harvest a whole field of sorted cacti at once, 4 or more", "Expand the farm to 12×12", "Buy Golden Robot"];
 I.goal=(g,i)=>vi()||!GOALS_EN[i]?g.text:GOALS_EN[i];
 
 /* ---------- Thông báo lỗi / error messages ---------- */
@@ -608,7 +617,7 @@ const P=[
   ["Chỉ nhân chuỗi/danh sách với số nguyên","Strings and lists can only be multiplied by an integer"],
   ["Kết quả quá lớn","Result is too large"],["Phép toán lạ ","Unknown operator "],
   ["abs() cần một số","abs() needs a number"],["len() cần một danh sách hoặc chuỗi","len() needs a list or a string"],
-  ["num_items() cần một loại: Spinach, Grain, Chili, Melon, Pumpkin, Power hoặc Honey","num_items() needs an item: Spinach, Grain, Chili, Melon, Pumpkin, Power or Honey"],
+  ["num_items() cần một loại: Spinach, Grain, Chili, Melon, Pumpkin, Power, Honey, Carrot hoặc Cactus","num_items() needs an item: Spinach, Grain, Chili, Melon, Pumpkin, Power, Honey, Carrot or Cactus"],
   ["range() cần 1 đến 3 số nguyên","range() needs 1 to 3 integers"],["range() quá dài (tối đa 100000)","range() is too long (100000 at most)"],
   ["round() cần một số","round() needs a number"],
   [/(\w+)\(\) cần ít nhất một giá trị/,"$1() needs at least one value"],
@@ -627,7 +636,7 @@ const P=[
   ["Thụt lề không khớp với các dòng phía trên","Indentation does not match the lines above"],
   ["append() cần đúng 1 giá trị","append() needs exactly 1 value"],
   [/(\w+)\(\) cần một hướng: North, South, East hoặc West/,"$1() needs a direction: North, South, East or West"],
-  ["plant() cần một loại hạt: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender","plant() needs a seed: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower or Lavender"],
+  ["plant() cần một loại hạt: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot hoặc Cactus","plant() needs a seed: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot or Cactus"],
   ["Thiếu dấu đóng ngoặc ), ] hoặc }","Missing a closing ), ] or }"],["Thiếu '}' để đóng từ điển","Missing '}' to close the dictionary"],["Thiếu ':' giữa khóa và giá trị","Missing ':' between a key and its value"],
   ["Chưa mở khóa từ điển { }.","Dictionaries { } are locked."],["Từ điển quá lớn","The dictionary is too big"],
   [/Từ điển không có khóa (.+)/,"The dictionary has no key $1"],[/Khóa của từ điển phải là số, chuỗi hoặc danh sách, không phải (\S+)/,"A dictionary key must be a number, a string or a list, not $1"],
@@ -1238,13 +1247,14 @@ const SPEEDS=[0.4];
 const OLD_SPEED_COST=[{Rau:30},{Rau:60,Thoc:30},{Thoc:120,Ot:40},{Ot:150,Dua:30},{Dua:200}];
 const MAXSIDE=16;
 const SIDE_COST=[{Rau:5},{Rau:15},{Rau:35},{Rau:70,Thoc:10},{Thoc:80,Ot:20},{Thoc:150,Ot:60},{Ot:200,Dua:40},{Ot:350,Dua:120},{Dua:400},{Dua:600,Bi:300},{Bi:1200,Nl:100},{Bi:3000,Nl:400},{Nl:1200,Mat:60},{Nl:3000,Mat:250},{Bi:12000,Mat:800}];
+const CARROT_STEP=2.5,CARROT_CRACK=0.12;
 const WDURS=[15,25,40], PUMP=[2,1.4,1,0.7], SWEETMIN=[1,3,5], ROT=[0.15,0.1,0.06,0.03], PETALS=[12,14,16];
 const wdur=s=>WDURS[Math.min(lv(s,'wlong'),2)];
-const ITEMS=['Rau','Thoc','Ot','Dua','Bi','Nl','Mat'];
+const ITEMS=['Rau','Thoc','Ot','Dua','Bi','Nl','Mat','Cr','Xr'];
 /* Tên dùng trong code luôn là tiếng Anh; bên trong game vẫn giữ mã cũ để bản lưu không hỏng */
-const CROP_EN={Rau:'Spinach',Lua:'Rice',Ot:'Chili',Dua:'Melon',Bi:'Pumpkin',Hd:'Sunflower',Ov:'Lavender'},EN_CROP={Spinach:'Rau',Rice:'Lua',Chili:'Ot',Melon:'Dua',Pumpkin:'Bi',Sunflower:'Hd',Lavender:'Ov'};
-const EN_ITEM={Spinach:'Rau',Grain:'Thoc',Rice:'Thoc',Chili:'Ot',Melon:'Dua',Pumpkin:'Bi',Power:'Nl',Honey:'Mat'};
-const ITEM_NAME={Rau:'Rau',Thoc:'Thóc',Ot:'Ớt',Dua:'Dưa',Bi:'Bí',Nl:'Năng lượng',Mat:'Mật ong'};
+const CROP_EN={Rau:'Spinach',Lua:'Rice',Ot:'Chili',Dua:'Melon',Bi:'Pumpkin',Hd:'Sunflower',Ov:'Lavender',Cr:'Carrot',Xr:'Cactus'},EN_CROP={Spinach:'Rau',Rice:'Lua',Chili:'Ot',Melon:'Dua',Pumpkin:'Bi',Sunflower:'Hd',Lavender:'Ov',Carrot:'Cr',Cactus:'Xr'};
+const EN_ITEM={Spinach:'Rau',Grain:'Thoc',Rice:'Thoc',Chili:'Ot',Melon:'Dua',Pumpkin:'Bi',Power:'Nl',Honey:'Mat',Carrot:'Cr',Cactus:'Xr'};
+const ITEM_NAME={Rau:'Rau',Thoc:'Thóc',Ot:'Ớt',Dua:'Dưa',Bi:'Bí',Nl:'Năng lượng',Mat:'Mật ong',Cr:'Cà rốt',Xr:'Xương rồng'};
 const CROPS={
   Rau:{name:'Rau muống',grow:1,needRuong:false,cost:null,item:'Rau',base:1,lv:'yRau'},
   Lua:{name:'Lúa',grow:3,needRuong:true,cost:{Rau:1},item:'Thoc',base:2,lv:'yLua',lock:'plow'},
@@ -1253,6 +1263,8 @@ const CROPS={
   Bi:{name:'Bí ngô',grow:10,needRuong:true,cost:{Thoc:3},item:'Bi',base:1,lv:'yBi',lock:'bi'},
   Hd:{name:'Hướng dương',grow:7,needRuong:false,cost:{Bi:1},item:'Nl',base:1,lv:'ySun',lock:'sun'},
   Ov:{name:'Oải hương',grow:12,needRuong:false,needSoil:true,cost:{Nl:2},item:'Mat',base:1,lv:'yOv',lock:'ov'},
+  Cr:{name:'Cà rốt',grow:6,needRuong:true,cost:{Thoc:2},item:'Cr',base:1,lv:'yCr',lock:'carrot'},
+  Xr:{name:'Xương rồng',grow:4,needRuong:true,cost:{Cr:1},item:'Xr',base:1,lv:'yXr',lock:'cactus'},
 };
 const SHOP=[
   {id:'while',name:'Vòng lặp while',desc:'Mở while: chạy đi chạy lại một khối lệnh, không phải bấm Chạy mỗi lần.',cost:{Rau:5}},
@@ -1301,6 +1313,10 @@ const SHOP=[
   {id:'ov',name:'Hạt Oải hương: Lavender',desc:'Mở hạt Lavender (oải hương), chỉ mọc trên đất thường (Soil), mỗi hạt tốn 2 Năng lượng. Khi hái, mỗi loại cây khác nhau trong 8 ô xung quanh cho thêm 1 Mật ong.',cost:{Nl:2000,Bi:5000},req:'sun'},
   {id:'yOv',name:'Phân bón oải hương',levels:[{Mat:250},{Mat:1000},{Mat:3500}],desc:l=>`Mỗi lần hái oải hương được ×${l+1} lên ×${l+2}.`,req:'ov'},
   {id:'hive',name:'Tổ ong',levels:[{Mat:400},{Mat:1800}],desc:l=>`Mỗi cây oải hương cho thêm Mật cơ bản: từ ${l+1} lên ${l+2} trước khi cộng các loại cây xung quanh.`,req:'ov'},
+  {id:'carrot',name:'Hạt Cà rốt: Carrot',desc:'Mở hạt Carrot (cà rốt), mọc dưới đất trên ruộng, mỗi hạt tốn 2 Thóc. Củ chín vẫn lớn tiếp tới cỡ 9 nhưng có thể bị nứt (nứt chỉ cho 1). measure() cho biết cỡ củ để chọn lúc nhổ.',cost:{Bi:150,Dua:80},req:'bi'},
+  {id:'yCr',name:'Phân bón cà rốt',levels:[{Cr:60},{Cr:250},{Cr:800}],desc:l=>`Mỗi lần nhổ cà rốt được ×${l+1} lên ×${l+2}.`,req:'carrot'},
+  {id:'cactus',name:'Xương rồng: Cactus, swap',desc:'Mở hạt Cactus (xương rồng) trên ruộng, mỗi hạt tốn 1 Cà rốt, và swap(direction) để đổi chỗ cây với ô bên cạnh. Mỗi cây có cỡ 0 đến 9, xem bằng measure(). Nếu mọi xương rồng chín đều xếp tăng dần về East và North thì một lần gặt lấy cả rẫy: n cây cho n × n.',cost:{Cr:120},req:'carrot'},
+  {id:'yXr',name:'Phân bón xương rồng',levels:[{Xr:300},{Xr:1500},{Xr:6000}],desc:l=>`Mỗi lần gặt xương rồng được ×${l+1} lên ×${l+2}.`,req:'cactus'},
   {id:'gold',name:'Robot Vàng',desc:'Phần thưởng cuối cùng: robot được mạ vàng. Hoàn thành Code Harvest!',cost:{Dua:6000,Bi:25000,Nl:8000,Mat:3000},req:'ov'},
 ];
 const SHOP_BY={};SHOP.forEach(s=>SHOP_BY[s.id]=s);
@@ -1329,11 +1345,15 @@ const GOALS=[
   {text:'Hái một quả dưa ngọt 9',done:s=>s.stats.bestDua>=9},
   {text:'Mua "Hạt Bí ngô: Pumpkin"',done:s=>lv(s,'bi')>0},
   {text:'Gặt một vạt bí ngô từ 9 quả trở lên',done:s=>s.stats.bestBi>=9},
+  {text:'Mua "Hạt Cà rốt: Carrot"',done:s=>lv(s,'carrot')>0},
+  {text:'Nhổ một củ cà rốt cỡ 6 trở lên',done:s=>(s.stats.bestCr||0)>=6},
   {text:'Mua "Hạt Hướng dương: Sunflower"',done:s=>lv(s,'sun')>0},
   {text:'Hái hoa hướng dương nhiều cánh nhất rẫy để nhận thưởng',done:s=>s.stats.sunBonus>=1},
   {text:'Mua "Bản đồ: crop_at, measure_at"',done:s=>lv(s,'map')>0},
   {text:'Mua "Hạt Oải hương: Lavender"',done:s=>lv(s,'ov')>0},
   {text:'Hái một cây oải hương được từ 5 Mật ong trở lên',done:s=>s.stats.bestOv>=5},
+  {text:'Mua "Xương rồng: Cactus, swap"',done:s=>lv(s,'cactus')>0},
+  {text:'Gặt một lần cả rẫy xương rồng đã xếp thứ tự, từ 4 cây trở lên',done:s=>(s.stats.bestXr||0)>=4},
   {text:'Mở rộng rẫy lên 12×12',done:s=>s.w>=12&&s.h>=12},
   {text:'Mua Robot Vàng',done:s=>lv(s,'gold')>0},
 ];
@@ -1363,7 +1383,7 @@ function fixState(s){
   if(s&&s.v===5){const L=Object.assign({},s.lv);if(L.land){L.wid=L.hei=L.land;delete L.land}s.lv=L;s.v=4}
   s=Object.assign(d,s||{});
   s.speed=1;
-  s.res=Object.assign({Rau:0,Thoc:0,Ot:0,Dua:0,Bi:0,Nl:0,Mat:0},s.res);
+  s.res=Object.assign({Rau:0,Thoc:0,Ot:0,Dua:0,Bi:0,Nl:0,Mat:0,Cr:0,Xr:0},s.res);
   s.stats=Object.assign({tot:{},bestOt:0,bestDua:0,bestBi:0,sunBonus:0,bestOv:0},s.stats);
   resizeFarm(s);
   return s;
@@ -1399,6 +1419,9 @@ function updateFarm(dt){
       const wet=Math.min(dt,t.w*WD);
       t.c.p=Math.min(1,t.c.p+(wet*2+(dt-wet))*gm/CROPS[t.c.t].grow);
       if(t.c.p>=1)ripen(t);
+    }else if(t.c&&t.c.t==='Cr'&&t.c.s<9){
+      t.c.g=(t.c.g||0)+dt*gm;
+      while(t.c.g>=CARROT_STEP&&t.c.s<9){t.c.g-=CARROT_STEP;t.c.s++;if(!t.c.k&&Math.random()<CARROT_CRACK)t.c.k=1}
     }
     if(t.w>0)t.w=Math.max(0,t.w-dt/WD);
   }
@@ -1409,7 +1432,14 @@ function ripen(t){if(t.c&&t.c.t==='Bi'&&t.c.p>=1&&t.c.r===undefined)t.c.r=Math.r
 const rotten=c=>!!(c&&c.t==='Bi'&&c.r);
 const cropName=c=>c?(rotten(c)?'Rotten':CROP_EN[c.t]):null;
 const ripeOk=c=>!!(c&&c.p>=1&&!rotten(c));
-function measureOf(c){if(!c||c.p<1)return null;if(c.t==='Dua'||c.t==='Hd')return c.s;return null}
+function measureOf(c){if(!c)return null;if(c.t==='Xr')return c.s;if(c.p<1)return null;if(c.t==='Dua'||c.t==='Hd'||c.t==='Cr')return c.s;return null}
+function cactusSorted(){
+  const s=GAME.s;let n=0;
+  for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const o=tile(x,y);if(!o.c||o.c.t!=='Xr')continue;if(o.c.p<1)return 0;n++;
+    if(x+1<s.w){const e=tile(x+1,y);if(e.c&&e.c.t==='Xr'&&e.c.s<o.c.s)return 0}
+    if(y+1<s.h){const u=tile(x,y+1);if(u.c&&u.c.t==='Xr'&&u.c.s<o.c.s)return 0}}
+  return n;
+}
 function pumpkinPatch(x0,y0){
   const s=GAME.s,seen=new Set([y0*s.w+x0]),st=[[x0,y0]],out=[];
   while(st.length){
@@ -1491,6 +1521,12 @@ function doAction(r){
         if(k>1)extra=` (${k})`;
       }else if(t.c.t==='Hd'){
         const top=sunIsMax(t);n=(top?t.c.s*3:1)*(1+lv(s,'ySun'));if(top){s.stats.sunBonus=(s.stats.sunBonus||0)+1;extra=' ★'}
+      }else if(t.c.t==='Cr'){
+        n=(t.c.k?1:t.c.s)*(1+lv(s,'yCr'));if(!t.c.k)s.stats.bestCr=Math.max(s.stats.bestCr||0,t.c.s);if(t.c.k)extra=' ✕';
+      }else if(t.c.t==='Xr'){
+        const k=cactusSorted();
+        if(k>=2){n=k*k*(1+lv(s,'yXr'));s.stats.bestXr=Math.max(s.stats.bestXr||0,k);extra=` (${k})`;for(const o of s.farm)if(o!==t&&o.c&&o.c.t==='Xr')o.c=null}
+        else n=1+lv(s,'yXr');
       }else if(t.c.t==='Ov'){
         const raw=1+lv(s,'hive')+lavenderTypes(s.rx,s.ry);n=raw*(1+lv(s,'yOv'));s.stats.bestOv=Math.max(s.stats.bestOv,raw);
       }
@@ -1504,7 +1540,7 @@ function doAction(r){
     }
     case 'plant':{
       const en=a[0],k=EN_CROP[en],c=CROPS[k];
-      if(a.length!==1||!c)throw new ScriptError('plant() cần một loại hạt: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender',r.line);
+      if(a.length!==1||!c)throw new ScriptError('plant() cần một loại hạt: Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot hoặc Cactus',r.line);
       if(c.lock&&!lv(s,c.lock))throw new ScriptError(`Hạt ${en} chưa mở khóa. Mua "${SHOP_BY[c.lock].name}" trong Cửa hàng.`,r.line);
       GAME.fx({k:'work',dur:T});
       if(t.c&&!(t.c.t==='Rau'&&k!=='Rau')){warnOnce(`Ô này đang có ${rotten(t.c)?'bí hỏng':CROPS[t.c.t].name} nên không gieo ${c.name} được. Gọi harvest() trước khi plant(${en}).`);return {v:false,t:T}}
@@ -1514,6 +1550,8 @@ function doAction(r){
       if(c.cost&&!(Math.random()<0.25*lv(s,'seed'))){pay(c.cost);GAME.onChange()}
       t.c={t:k,p:0};if(k==='Dua'){const mn=SWEETMIN[Math.min(lv(s,'sweet'),2)];t.c.s=mn+Math.floor(Math.random()*(10-mn))}
       if(k==='Hd')t.c.s=1+Math.floor(Math.random()*PETALS[Math.min(lv(s,'petals'),2)]);
+      if(k==='Cr'){t.c.s=1;t.c.g=0}
+      if(k==='Xr')t.c.s=Math.floor(Math.random()*10);
       return {v:true,t:T};
     }
     case 'till':noArgs(r);t.g=t.g?0:1;t.c=null;GAME.fx({k:'work',dur:T});return {v:true,t:T};
@@ -1531,6 +1569,14 @@ function doAction(r){
       if(!t.c||t.c.p>=1)return {v:false,t:T};
       if((s.res.Rau||0)<2){warnOnce('Không đủ 2 Rau để bón phân.');return {v:false,t:T}}
       s.res.Rau-=2;t.c.p=Math.min(1,t.c.p+0.5);ripen(t);GAME.onChange();return {v:true,t:T};
+    case 'swap':{
+      const d=DIRS[a[0]];
+      if(a.length!==1||!d)throw new ScriptError('swap() cần một hướng: North, South, East hoặc West',r.line);
+      const o=tile((s.rx+d[0]+s.w)%s.w,(s.ry+d[1]+s.h)%s.h);
+      GAME.fx({k:'work',dur:T});
+      if(o===t)return {v:false,t:T};
+      const c=t.c;t.c=o.c;o.c=c;GAME.onChange();return {v:true,t:T};
+    }
     case 'look':{
       const d=DIRS[a[0]];
       if(a.length!==1||!d)throw new ScriptError('look() cần một hướng: North, South, East hoặc West',r.line);
@@ -1576,10 +1622,10 @@ function makeBuiltins(){
   ['North','South','East','West'].forEach(d=>val(d,d));
   val('Spinach','Spinach');val('Rice','Rice','plow');val('Grain','Grain','plow');val('Chili','Chili','ot');val('Melon','Melon','dua');
   val('Soil','Soil');val('Tilled','Tilled','plow');
-  val('Pumpkin','Pumpkin','bi');val('Rotten','Rotten','bi');val('Sunflower','Sunflower','sun');val('Power','Power','sun');val('Lavender','Lavender','ov');val('Honey','Honey','ov');
+  val('Pumpkin','Pumpkin','bi');val('Rotten','Rotten','bi');val('Sunflower','Sunflower','sun');val('Power','Power','sun');val('Lavender','Lavender','ov');val('Honey','Honey','ov');val('Carrot','Carrot','carrot');val('Cactus','Cactus','cactus');
   ['move','harvest','can_harvest','wait','do_a_flip','change_hat'].forEach(n=>act(n));act('plant','plow');
   HATS.forEach(h=>val(h,h));
-  act('till','plow');act('water','water');act('get_water','water');act('get_crop','sense');act('get_ground','sense');act('measure','dua');act('fertilize','fert');act('look','look');act('get_growth','clock');
+  act('till','plow');act('water','water');act('get_water','water');act('get_crop','sense');act('get_ground','sense');act('measure','dua');act('swap','cactus');act('fertilize','fert');act('look','look');act('get_growth','clock');
   act('crop_at','map');act('measure_at','map');act('move_to','rail');act('sprinkle','sprinkler');
   const E=(m,l)=>new ScriptError(m,l);
   const n0=(name,a,l)=>{if(a.length)throw E(`${name}() không nhận tham số`,l)};
@@ -1590,7 +1636,7 @@ function makeBuiltins(){
   fn('get_size',(a,l)=>{n0('get_size',a,l);return GAME.s.w},'pos');
   fn('get_time',(a,l)=>{n0('get_time',a,l);return Math.round(GAME.t*100)/100},'clock');
   fn('get_tank',(a,l)=>{n0('get_tank',a,l);return Math.floor(GAME.s.tank)},'water');
-  fn('num_items',(a,l)=>{const k=EN_ITEM[a[0]];if(a.length!==1||!k)throw E('num_items() cần một loại: Spinach, Grain, Chili, Melon, Pumpkin, Power hoặc Honey',l);return GAME.s.res[k]||0},'sense');
+  fn('num_items',(a,l)=>{const k=EN_ITEM[a[0]];if(a.length!==1||!k)throw E('num_items() cần một loại: Spinach, Grain, Chili, Melon, Pumpkin, Power, Honey, Carrot hoặc Cactus',l);return GAME.s.res[k]||0},'sense');
   fn('print',(a,l)=>{GAME.log(a.map(x=>repr(x,true)).join(' '),'out');return null});
   fn('range',(a,l)=>{
     if(!a.length||a.length>3||!a.every(x=>typeof x==='number'&&Number.isInteger(x)))throw E('range() cần 1 đến 3 số nguyên',l);
@@ -1667,6 +1713,7 @@ window.CH_MODELS=(function(){
     petal:0xf2c23a,petalD:0xd89a1c,disc:0x5a3010,discL:0x7a4818,sunG:0x8cc850,
     lav:0x9a78e0,lavD:0x6a4fb8,lavL:0xbba0f0,
     spark:0xfff3c0,sparkD:0xf0c94a,
+    carrot:0xf0801c,carrotD:0xc85e10,carrotK:0x9a6a3a,carrotKD:0x6a4220,cact:0x3f8a34,cactD:0x2e6a28,cactL:0x5aa848,spine:0xe8e0b0,bloom:0xe07a9a,bloomD:0xf2c94a,
     grass:0x9ab04a,grassL:0xb8c860,grassD:0x6e8a34,rock:0x9a8c7a,rockD:0x6e6252,flowerA:0xf2e3c0,flowerB:0xe07a5a,
     straw:0xefd58a,strawL:0xf8e6a8,strawD:0xd2b062,band:0x8a2e1a,cap:0xb8452c,capD:0x7e3220,capL:0xd86040,
     top:0x2e2219,topL:0x46362a,goldB:0xd2a024,crown:0x5f7a2a,crownL:0x7e9a3a,fl1:0xf2c94a,fl2:0xe0735a,fl3:0xf6ead0,
@@ -1846,6 +1893,31 @@ window.CH_MODELS=(function(){
     });
     return v.map;
   }
+  function carrot(st,size,cracked){
+    const v=Vox();
+    const leafy=(n,h)=>{for(let i=0;i<n;i++){const a=i*TAU/n+0.4;for(let k=1;k<=h;k++){const r=k*0.45;v.set(Math.cos(a)*r,k,Math.sin(a)*r,k===h?C.leafL:(k&1?C.leaf:C.leafD))}}v.box(0,0,0,0,1,0,C.stem)};
+    if(st===0){leafy(3,2);return v.map}
+    if(st===1){leafy(5,4);return v.map}
+    // ripe: an orange shoulder pokes out of the ground, bigger when the root is bigger
+    const r=0.8+size*0.28,top=cracked?C.carrotK:C.carrot;
+    v.disc(0,0,0,r,(x,z)=>cracked&&((x+z)&1)?C.carrotKD:(Math.hypot(x,z)>r-0.8?C.carrotD:top));
+    if(size>=5)v.disc(0,1,0,r*0.55,top);
+    leafy(6,4+Math.min(3,Math.floor(size/3)));
+    for(let i=0;i<6;i++){const a=i*TAU/6+0.4,R=0.45*(4+Math.min(3,Math.floor(size/3)));v.set(Math.cos(a)*R,5+Math.min(3,Math.floor(size/3)),Math.sin(a)*R,C.vein)}
+    return v.map;
+  }
+  function cactus(st,size){
+    const v=Vox();
+    if(st===0){v.box(0,0,0,0,1,0,C.cact).set(0,2,0,C.cactL);return v.map}
+    if(st===1){v.box(0,0,0,0,3,0,C.cact).box(-1,0,0,-1,2,0,C.cactD).set(0,4,0,C.cactL);return v.map}
+    const h=2+size;
+    for(let y=0;y<h;y++)for(const [x,z] of [[0,0],[1,0],[0,1],[1,1]])v.set(x,y,z,(y+x+z)%3===0?C.cactD:C.cact);
+    if(size>=4){const ay=Math.floor(h*0.4);v.box(-1,ay,0,-2,ay,0,C.cact);v.box(-2,ay+1,0,-2,ay+3,0,C.cact)}
+    if(size>=7){const ay=Math.floor(h*0.55);v.box(2,ay,1,3,ay,1,C.cact);v.box(3,ay+1,1,3,ay+2,1,C.cact)}
+    for(let y=1;y<h;y+=2)v.set(-1,y,1,C.spine);
+    v.box(0,h,0,1,h,1,C.cactL).set(0,h+1,0,C.bloom).set(1,h+1,1,C.bloomD);
+    return v.map;
+  }
   function spark(){
     const v=Vox();v.set(0,0,0,C.spark).set(1,0,0,C.sparkD).set(-1,0,0,C.sparkD).set(0,1,0,C.sparkD).set(0,-1,0,C.sparkD).set(0,0,1,C.sparkD).set(0,0,-1,C.sparkD);
     return v.map;
@@ -1872,6 +1944,8 @@ window.CH_MODELS=(function(){
       case 'Bi':return 'Bi'+(ripe?(c.r?'r':'2'):p>=0.45?'1':'0');
       case 'Hd':return 'Hd'+(ripe?'2_'+Math.max(6,Math.min(16,c.s||10)):p>=0.4?'1':'0');
       case 'Ov':return 'Ov'+(ripe?2:p>=0.4?1:0);
+      case 'Cr':return 'Cr'+(ripe?'2_'+(c.s||1)+(c.k?'k':''):p>=0.45?'1':'0');
+      case 'Xr':return 'Xr'+(ripe?'2_'+(c.s||0):p>=0.45?'1':'0');
     }
     return c.t;
   }
@@ -1885,6 +1959,8 @@ window.CH_MODELS=(function(){
       case 'Bi':return st==='r'?pumpkin(2,true):pumpkin(+st);
       case 'Hd':{const [s,n]=st.split('_');return sunflower(+s,+n||10)}
       case 'Ov':return lavender(+st);
+      case 'Cr':{const [a,b]=st.split('_');return a==='2'?carrot(2,parseInt(b,10)||1,/k$/.test(b)):carrot(+a)}
+      case 'Xr':{const [a,b]=st.split('_');return a==='2'?cactus(2,+b||0):cactus(+a)}
     }
     return Vox().map;
   }
@@ -2073,7 +2149,7 @@ window.makeRenderer3D=function(opts){
       m.material.color.set(cols[i%cols.length]);m.position.set(x,y,z);m.visible=true;
       m.userData={t0:performance.now(),life,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,vy:up*(0.6+Math.random()*0.6),x,y,z};m.scale.setScalar(0.8+Math.random()*0.6)}
   }
-  const CROPC={Ra:[0x64be4e,0x3c9a3a],Lu:[0xecb83a,0xd8c850],Ot:[0xe0322b,0x48963e],Du:[0x3f8a34,0xe05050],Bi:[0xf08a24,0xffa640],Hd:[0xf2c23a,0x5a3010],Ov:[0x9a78e0,0xbba0f0]};
+  const CROPC={Ra:[0x64be4e,0x3c9a3a],Lu:[0xecb83a,0xd8c850],Ot:[0xe0322b,0x48963e],Du:[0x3f8a34,0xe05050],Bi:[0xf08a24,0xffa640],Hd:[0xf2c23a,0x5a3010],Ov:[0x9a78e0,0xbba0f0],Cr:[0xf0801c,0x64be4e],Xr:[0x3f8a34,0xe07a9a]};
   const seenF=new WeakSet();let lastMv=null;
   // wind: a soft breeze with gusts now and then
   const wind=t=>{const g=Math.max(0,Math.sin(t*0.21)*Math.sin(t*0.13+1)) ;return 0.35+g*g*1.6};
@@ -2387,12 +2463,14 @@ const ICON={
   Dua:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#dcefd2"/><ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#2e6b2a"/><path d="M6 12 q2 -4 0 -6 M10 7 q2 6 0 12 M14 7 q-2 6 0 12 M18 12 q-2 -4 0 -6" stroke="#18461a" stroke-width="1.4" fill="none"/><ellipse cx="9" cy="10" rx="2.2" ry="1.2" fill="#8fcf6a" opacity=".7"/></svg>',
   Bi:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fde4c8"/><ellipse cx="12" cy="14" rx="8" ry="6" fill="#e07818"/><ellipse cx="12" cy="14" rx="3" ry="6" fill="#f39a35"/><rect x="11" y="5" width="2" height="4" rx="1" fill="#3c7d2c"/></svg>',
   Nl:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff1c2"/><path d="M13 3 L6 13 h5 l-1 8 l7 -11 h-5z" fill="#f2b705"/></svg>',
+  Cr:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fde2c8"/><path d="M9 9 L15 9 L12.5 21 L11.5 21Z" fill="#e8741c"/><path d="M10 12h3M10.5 15h2" stroke="#b8540e" stroke-width="1"/><path d="M12 9 L9 4 M12 9 L12 3 M12 9 L15 4" stroke="#3c9a3a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  Xr:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e2f0d6"/><rect x="10" y="5" width="4" height="15" rx="2" fill="#3f8a34"/><path d="M10 13H7V9M14 11h3V7" stroke="#3f8a34" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="5" r="1.4" fill="#e07a9a"/></svg>',
   Mat:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#efe4ff"/><path d="M12 5 C9 10 7 12 7 15 a5 5 0 0 0 10 0 C17 12 15 10 12 5Z" fill="#e8a317"/><ellipse cx="10.5" cy="14" rx="1.3" ry="2" fill="#ffd56b"/></svg>',
 };
 
 /* ---------- HUD ---------- */
 function renderRes(){
-  const lk={Thoc:'plow',Ot:'ot',Dua:'dua',Bi:'bi',Nl:'sun',Mat:'ov'};
+  const lk={Thoc:'plow',Ot:'ot',Dua:'dua',Bi:'bi',Nl:'sun',Mat:'ov',Cr:'carrot',Xr:'cactus'};
   const ks=C.ITEMS.filter(k=>!lk[k]||C.lv(G.s,lk[k])>0),n=k=>Math.floor(G.s.res[k]||0);
   $('resc').innerHTML=ks.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('');
   $('fresc').innerHTML=$('resc').innerHTML;
@@ -2470,12 +2548,14 @@ const IP={
   lav:'M12 21V8M12 8c-1-1-1-3 0-4 1 1 1 3 0 4zM12 12c-2 0-3-1-3-3 2 0 3 1 3 3zM12 12c2 0 3-1 3-3-2 0-3 1-3 3zM12 16c-2 0-3-1-3-3 2 0 3 1 3 3zM12 16c2 0 3-1 3-3-2 0-3 1-3 3z',
   hive:'M12 3l7 4v10l-7 4-7-4V7zM9 10h6M9 14h6',
   trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4',
+  carrot:'M9 9h6l-2.5 12h-1zM12 9L9 4M12 9V3M12 9l3-5M10 13h2.5',
+  cactus:'M10 21V6a2 2 0 0 1 4 0v15M10 14H8a1.5 1.5 0 0 1-1.5-1.5V9M14 12h2a1.5 1.5 0 0 0 1.5-1.5V7M7 21h10',
 };
 const NI={motor:'wrench',while:'loop',if:'branch',pos:'pin',ops:'ops',var:'box',sense:'eye',util:'wrench',loop:'repeat',list:'list',listx:'sort',dict:'book',wid:'wid',hei:'hei',clock:'clock',look:'binoc',grow:'sprout',
   sickle:'sickle',plow:'hoe',def:'fn',water:'drop',wlong:'mulch',pump:'pump',fert:'flask',seed:'seed',tank:'barrel',ot:'chili',dua:'melon',trellis:'grid',sweet:'star',yRau:'bag',yLua:'bag',yOt:'bag',yDua:'bag',
-  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',gold:'trophy'};
+  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',carrot:'carrot',yCr:'bag',cactus:'cactus',yXr:'bag',gold:'trophy'};
 const nIcon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[NI[id]]||IP.box}"/></svg>`;
-const NCROP={plow:'Lua',ot:'Ot',dua:'Dua',bi:'Bi',sun:'Hd',ov:'Ov',yRau:'Rau',yLua:'Lua',yOt:'Ot',yDua:'Dua',yBi:'Bi',ySun:'Hd',yOv:'Ov',sweet:'Dua',trellis:'Ot',care:'Bi',petals:'Hd',hive:'Ov'};
+const NCROP={plow:'Lua',ot:'Ot',dua:'Dua',bi:'Bi',sun:'Hd',ov:'Ov',yRau:'Rau',yLua:'Lua',yOt:'Ot',yDua:'Dua',yBi:'Bi',ySun:'Hd',yOv:'Ov',sweet:'Dua',trellis:'Ot',care:'Bi',petals:'Hd',hive:'Ov',carrot:'Cr',yCr:'Cr',cactus:'Xr',yXr:'Xr'};
 const CROP_HARV={
   Rau:['1 Spinach. It grows back by itself on plain soil.','1 Rau. Rau tự mọc lại trên đất thường.'],Lua:['2 Grain.','2 Thóc.'],
   Ot:['1 Chili, plus 1 for each ripe chili right next to it.','1 Ớt, thêm 1 cho mỗi cây ớt chín nằm sát bên.'],
@@ -2483,6 +2563,8 @@ const CROP_HARV={
   Bi:['The whole touching patch of ripe pumpkins: n pumpkins give n × (1 + n // 3).','Cả vạt bí chín liền nhau: n quả cho n × (1 + n // 3) Bí.'],
   Hd:['petals × 3 Power if it has the most petals on the farm, otherwise 1.','số cánh × 3 Năng lượng nếu là hoa nhiều cánh nhất rẫy, nếu không thì 1.'],
   Ov:['Base Honey, plus 1 for each different crop on the 8 plots around it.','Mật cơ bản, cộng 1 cho mỗi loại cây khác nhau ở 8 ô xung quanh.'],
+  Cr:['As many Carrots as its size (1 to 9). A cracked one gives 1.','Số Cà rốt bằng cỡ củ (1 đến 9). Củ nứt chỉ cho 1.'],
+  Xr:['1 Cactus, or n × n for all n cacti at once when they are sorted.','1 Xương rồng, hoặc n × n cho cả n cây cùng lúc khi chúng đã xếp thứ tự.'],
 };
 const CROP_HOW={
   Rau:['Nothing to plant: on plain soil it grows by itself and grows back after each harvest. Just call harvest() when can_harvest() is True.','Không cần trồng: trên đất thường rau tự mọc và tự mọc lại sau khi gặt. Chỉ cần harvest() khi can_harvest() là True.'],
@@ -2492,6 +2574,8 @@ const CROP_HOW={
   Bi:['Fill a block of tilled plots with plant(Pumpkin). Replace any Rotten ones, wait until all are ripe, then one harvest() takes the whole patch.','Trồng kín một khối ruộng bằng plant(Pumpkin). Thay quả Rotten, đợi tất cả chín rồi gặt một lần harvest() là lấy cả vạt.'],
   Hd:['plant(Sunflower) on any plot. When all are ripe, harvest the one with the most petals first: measure() or measure_at(x, y) tells the petals.','plant(Sunflower) ở bất kỳ ô nào. Khi tất cả đã chín, gặt hoa nhiều cánh nhất trước: measure() hoặc measure_at(x, y) cho biết số cánh.'],
   Ov:['plant(Lavender) on plain soil and grow different crops on the 8 plots around it. Keep the neighbours there and only harvest the lavender.','plant(Lavender) trên đất thường và trồng nhiều loại cây khác nhau ở 8 ô xung quanh. Giữ nguyên các cây bên cạnh, chỉ gặt oải hương.'],
+  Cr:['On a tilled plot, plant(Carrot). Once ripe it keeps growing: check measure() and harvest() when the size is big enough for you.','Trên ô ruộng, plant(Carrot). Chín rồi củ vẫn lớn tiếp: xem measure() và harvest() khi cỡ củ đủ lớn theo ý bạn.'],
+  Xr:['Fill tilled plots with plant(Cactus). Use measure() and swap(direction) so sizes rise toward East and North, then harvest() once.','Trồng kín ruộng bằng plant(Cactus). Dùng measure() và swap(direction) để cỡ cây tăng dần về East và North, rồi harvest() một lần.'],
 };
 const KIDS={};C.SHOP.forEach(it=>{const p=it.req||'';(KIDS[p]=KIDS[p]||[]).push(it.id)});
 const NW=132,NH=64,HG=20,VG=36,PAD=28;
@@ -2726,7 +2810,7 @@ const CMDS=[
   ['move(direction)',['Moves the robot one plot. direction is North, South, East or West. Walking off an edge brings it in on the other side. Returns True.','Đưa robot đi một ô. direction là North, South, East hoặc West. Đi quá mép thì robot vòng sang mép bên kia. Trả về True.'],null,'move(East)',['the robot steps 1 plot East, so x grows by 1','robot đi 1 ô về East, x tăng thêm 1']],
   ['harvest()',['Harvests the crop on the robot\'s plot and adds it to your items. Returns True if it was ripe. Unripe Spinach is left to grow, any other unripe crop is lost, and it returns False.','Gặt cây ở ô robot đang đứng và cộng vào kho. Trả về True nếu cây đã chín. Rau chưa chín được để lại cho mọc tiếp, cây khác chưa chín sẽ mất, và trả về False.'],null,'harvest()',['+1 Spinach if the spinach was ripe','+1 Rau nếu rau đã chín']],
   ['can_harvest()',['Returns True if the crop on this plot is ripe. Returns False on an empty plot, an unripe crop or a rotten pumpkin.','Trả về True nếu cây ở ô này đã chín. Trả về False nếu ô trống, cây chưa chín hoặc bí bị hỏng.'],null,'can_harvest()',['True or False','True hoặc False']],
-  ['plant(seed)',['Plants a seed on this plot and pays its cost. seed is Rice, Chili, Melon, Pumpkin, Sunflower or Lavender (Spinach grows by itself on plain soil). Returns True if it was planted, False if the plot is taken or the ground is wrong.','Gieo hạt vào ô này và trả giá hạt. seed là Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender (rau tự mọc trên đất thường). Trả về True nếu gieo được, False nếu ô đã có cây hoặc sai loại đất.'],'plow','plant(Rice)',['a rice seed now grows on this plot','một hạt lúa bắt đầu mọc ở ô này']],
+  ['plant(seed)',['Plants a seed on this plot and pays its cost. seed is Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot or Cactus (Spinach grows by itself on plain soil). Returns True if it was planted, False if the plot is taken or the ground is wrong.','Gieo hạt vào ô này và trả giá hạt. seed là Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender (rau tự mọc trên đất thường). Trả về True nếu gieo được, False nếu ô đã có cây hoặc sai loại đất.'],'plow','plant(Rice)',['a rice seed now grows on this plot','một hạt lúa bắt đầu mọc ở ô này']],
   ['do_a_flip()',['Makes the robot do a flip. It is just for fun and changes nothing on the farm.','Robot nhào lộn một vòng. Chỉ để vui, không đổi gì trên rẫy.'],null,'do_a_flip()',['the robot flips once','robot nhào lộn một vòng']],
   ['change_hat(hat)',['Puts a hat on the robot. hat is No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown.','Đội nón cho robot. hat là No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown.'],null,'change_hat(Straw_Hat)',['the robot wears a straw hat','robot đội nón lá']],
   ['wait()',['Does nothing for one beat (0.4 seconds). Returns None.','Đứng yên một nhịp (0,4 giây). Trả về None.'],null,'wait()',['the robot stands still for a moment','robot đứng yên một chút']],
@@ -2751,7 +2835,7 @@ const CMDS=[
   ['name = value',['Stores a value under a name so you can use it later. A name uses letters, digits and _.','Lưu một giá trị vào một cái tên để dùng sau. Tên gồm chữ, số và dấu _.'],'var','count = 0',['count now holds 0','count giờ giữ số 0']],
   ['+=  -=  *=  /=',['Changes a variable using its old value: x += 1 is the same as x = x + 1.','Đổi biến dựa trên giá trị cũ: x += 1 giống x = x + 1.'],'var','count += 1',['count grows by 1','count tăng thêm 1']],
   ['global name',['Inside a function, lets you change a variable made outside it.','Dùng trong hàm để sửa một biến tạo ở bên ngoài hàm.'],'var','global count',['the function can change count','hàm sửa được biến count']],
-  ['get_crop()',['Returns the name of the crop on this plot (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender), Rotten for a bad pumpkin, or None on an empty plot.','Trả về tên cây ở ô này (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender), Rotten nếu bí hỏng, hoặc None nếu ô trống.'],'sense','get_crop()',['Spinach, or None on an empty plot','Spinach, hoặc None khi ô trống']],
+  ['get_crop()',['Returns the name of the crop on this plot (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot, Cactus), Rotten for a bad pumpkin, or None on an empty plot.','Trả về tên cây ở ô này (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot, Cactus), Rotten nếu bí hỏng, hoặc None nếu ô trống.'],'sense','get_crop()',['Spinach, or None on an empty plot','Spinach, hoặc None khi ô trống']],
   ['get_ground()',['Returns Soil for plain ground or Tilled for tilled ground.','Trả về Soil nếu là đất thường, Tilled nếu là ruộng đã cày.'],'sense','get_ground() == Tilled',['True on a tilled plot','True khi ô là ruộng']],
   ['num_items(item)',['Returns how much of an item you have. item is Spinach, Grain, Chili, Melon, Pumpkin, Power or Honey.','Trả về số lượng bạn đang có. item là Spinach, Grain, Chili, Melon, Pumpkin, Power hoặc Honey.'],'sense','num_items(Spinach)',['42 if you have 42 Spinach','42 nếu bạn có 42 Rau']],
   ['len(x)',['Returns how many items a list has, or how many letters a string has.','Trả về số phần tử của danh sách, hoặc số ký tự của chuỗi.'],'util','len([4, 5, 6])',['3','3']],
@@ -2801,6 +2885,8 @@ const CMDS=[
   ['Pumpkin, Rotten',['Pumpkin is the seed for plant(). get_crop() says Rotten when a ripe pumpkin went bad: harvest it away and plant again.','Pumpkin là hạt cho plant(). get_crop() trả về Rotten khi bí chín bị hỏng: gặt bỏ rồi trồng lại.'],'bi','get_crop() == Rotten',['True on a rotten pumpkin','True khi bí bị hỏng']],
   ['Sunflower, Power',['Sunflower is the seed for plant(). Power is what sunflowers give, for num_items() and for buying.','Sunflower là hạt cho plant(). Power (năng lượng) là thứ hoa cho, dùng với num_items() và để mua.'],'sun','num_items(Power)',['how much Power you have','bạn có bao nhiêu Năng lượng']],
   ['Lavender, Honey',['Lavender is the seed for plant(), on plain soil only. Honey is what lavender gives.','Lavender là hạt cho plant(), chỉ trên đất thường. Honey (mật ong) là thứ oải hương cho.'],'ov','plant(Lavender)',['a lavender on this plain soil plot','một cây oải hương trên ô đất thường']],
+  ['Carrot',['Carrot is the seed and the item. A ripe carrot keeps growing up to size 9 and may crack. measure() returns its size.','Carrot là hạt và cũng là tên vật phẩm. Củ chín vẫn lớn tới cỡ 9 và có thể nứt. measure() trả về cỡ củ.'],'carrot','plant(Carrot)',['a carrot on this tilled plot','một củ cà rốt trên ô ruộng này']],
+  ['Cactus, swap(direction)',['Cactus is the seed and the item. measure() returns its size (0 to 9). swap(direction) swaps the crop here with the crop on the next plot.','Cactus là hạt và cũng là tên vật phẩm. measure() trả về cỡ cây (0 đến 9). swap(direction) đổi cây ở ô này với cây ở ô bên cạnh.'],'cactus','swap(East)',['swaps this plot with the plot to the East','đổi cây ô này với ô bên East']],
   ['sprinkle()',['Waters the 9 plots around the robot (its own plot too) at once for 1 Power, without using the tank.','Tưới 9 ô quanh robot (cả ô đang đứng) cùng lúc, tốn 1 Năng lượng, không dùng nước trong bồn.'],'sprinkler','sprinkle()',['9 plots turn wet, -1 Power','9 ô ướt, -1 Năng lượng']],
   ['crop_at(x, y)',['Returns the crop on plot (x, y), Rotten or None, without walking there.','Trả về loại cây ở ô (x, y), Rotten hoặc None, không cần đi tới.'],'map','crop_at(0, 0)',['Spinach','Spinach']],
   ['measure_at(x, y)',['Like measure(), but for plot (x, y).','Giống measure() nhưng cho ô (x, y).'],'map','measure_at(2, 1)',['the petals of the sunflower at (2, 1)','số cánh của hoa ở ô (2, 1)']],
@@ -2814,8 +2900,8 @@ document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()
 
 /* ---------- Editor ---------- */
 const ta=$('ta'),hlEl=$('hl'),gut=$('gutin');
-const FUNCS=new Set(['do_a_flip','change_hat','crop_at','measure_at','move_to','sprinkle','sorted','sum','move','harvest','plant','can_harvest','get_x','get_y','get_size','get_width','get_height','wait','print','len','abs','min','max','int','str','round','random','range','get_crop','get_ground','num_items','till','water','get_water','get_tank','measure','get_growth','get_time','look','fertilize']);
-const CONSTS=new Set(['North','South','East','West','Spinach','Rice','Grain','Chili','Melon','Soil','Tilled','Pumpkin','Rotten','Sunflower','Power','Lavender','Honey','No_Hat','Straw_Hat','Cap','Top_Hat','Flower_Crown','True','False','None']);
+const FUNCS=new Set(['swap','do_a_flip','change_hat','crop_at','measure_at','move_to','sprinkle','sorted','sum','move','harvest','plant','can_harvest','get_x','get_y','get_size','get_width','get_height','wait','print','len','abs','min','max','int','str','round','random','range','get_crop','get_ground','num_items','till','water','get_water','get_tank','measure','get_growth','get_time','look','fertilize']);
+const CONSTS=new Set(['North','South','East','West','Spinach','Rice','Grain','Chili','Melon','Soil','Tilled','Pumpkin','Rotten','Sunflower','Power','Lavender','Honey','Carrot','Cactus','No_Hat','Straw_Hat','Cap','Top_Hat','Flower_Crown','True','False','None']);
 const hlc=src=>hl(src).replace(/\n$/,'');
 function hl(src){
   return src.split('\n').map(line=>{
@@ -2898,12 +2984,12 @@ const AC_FN=[['move','move(direction)'],['do_a_flip','do_a_flip()'],['change_hat
   ['get_crop','get_crop()','sense'],['get_ground','get_ground()','sense'],['num_items','num_items(item)','sense'],
   ['range','range(n)','loop'],['len','len(x)','util'],['abs','abs(x)','util'],['min','min(a, b)','util'],['max','max(a, b)','util'],['int','int(x)','util'],['str','str(x)','util'],['round','round(x)','util'],['random','random()','util'],
   ['measure','measure()','dua'],['fertilize','fertilize()','fert'],['look','look(direction)','look'],['get_growth','get_growth()','clock'],['get_time','get_time()','clock'],
-  ['crop_at','crop_at(x, y)','map'],['measure_at','measure_at(x, y)','map'],['move_to','move_to(x, y)','rail'],['sprinkle','sprinkle()','sprinkler'],
+  ['crop_at','crop_at(x, y)','map'],['measure_at','measure_at(x, y)','map'],['move_to','move_to(x, y)','rail'],['sprinkle','sprinkle()','sprinkler'],['swap','swap(direction)','cactus'],
   ['sorted','sorted(list)','listx'],['sum','sum(list)','listx']];
 const AC_KW=[['while','while'],['if','if'],['elif','if'],['else','if'],['for','loop'],['in','loop'],['def','def'],['return','def'],['import','def'],['from','def'],['global','def'],
   ['break','while'],['continue','while'],['pass',null],['and','ops'],['or','ops'],['not','ops'],['True',null],['False',null],['None',null]];
 const AC_CONST=[['North'],['South'],['East'],['West'],['Spinach'],['Rice','plow'],['Grain','plow'],['Soil'],['Tilled','plow'],['Chili','ot'],['Melon','dua'],
-  ['Pumpkin','bi'],['Rotten','bi'],['Sunflower','sun'],['Power','sun'],['Lavender','ov'],['Honey','ov'],['No_Hat'],['Straw_Hat'],['Cap'],['Top_Hat'],['Flower_Crown']];
+  ['Pumpkin','bi'],['Rotten','bi'],['Sunflower','sun'],['Power','sun'],['Lavender','ov'],['Honey','ov'],['Carrot','carrot'],['Cactus','cactus'],['No_Hat'],['Straw_Hat'],['Cap'],['Top_Hat'],['Flower_Crown']];
 const AC_METH=[['append','append(x)','list'],['pop','pop()','list'],['sort','sort()','listx'],['reverse','reverse()','listx'],['insert','insert(i, x)','listx'],['remove','remove(x)','listx'],
   ['index','index(x)','listx'],['count','count(x)','listx'],['keys','keys()','dict'],['values','values()','dict'],['items','items()','dict'],['get','get(key, default)','dict']];
 const AC_BLOCK=new Set(['while','if','elif','for','def']);
@@ -2924,7 +3010,7 @@ const AC_DOC={
   measure:['Melon sweetness or sunflower petals.','Độ ngọt của dưa hoặc số cánh hướng dương.'],fertilize:['Spend 2 Spinach to grow the crop here half way.','Tốn 2 Rau để cây ở đây lớn thêm nửa chặng.'],
   look:['The crop on the next plot in a direction.','Cây ở ô bên cạnh theo một hướng.'],get_growth:['How grown the crop here is, 0 to 1.','Cây ở đây đã lớn bao nhiêu, từ 0 đến 1.'],get_time:['Seconds passed in the game.','Số giây đã trôi qua trong game.'],
   crop_at:['The crop on plot (x, y).','Cây ở ô (x, y).'],measure_at:['measure() for plot (x, y).','measure() cho ô (x, y).'],move_to:['Walk the shortest way to (x, y).','Đi đường ngắn nhất tới (x, y).'],
-  sprinkle:['Water the 9 plots around the robot for 1 Power.','Tưới 9 ô quanh robot, tốn 1 Năng lượng.'],sorted:['A sorted copy of a list.','Bản sao đã sắp xếp của danh sách.'],sum:['The total of a list of numbers.','Tổng một danh sách số.'],
+  sprinkle:['Water the 9 plots around the robot for 1 Power.','Tưới 9 ô quanh robot, tốn 1 Năng lượng.'],swap:['Swap the crop here with the next plot.','Đổi cây ở đây với ô bên cạnh.'],sorted:['A sorted copy of a list.','Bản sao đã sắp xếp của danh sách.'],sum:['The total of a list of numbers.','Tổng một danh sách số.'],
   while:['Repeat a block while a condition is True.','Lặp lại khối lệnh khi điều kiện còn True.'],if:['Run a block only when a condition is True.','Chỉ chạy khối lệnh khi điều kiện True.'],
   elif:['Another check after an if.','Kiểm tra thêm sau if.'],else:['Runs when no condition above was True.','Chạy khi các điều kiện trên đều sai.'],
   for:['Repeat a block once for each item.','Lặp khối lệnh một lần cho mỗi phần tử.'],in:['Used in for loops and to check membership.','Dùng trong vòng for và để kiểm tra có trong danh sách.'],
@@ -2937,7 +3023,7 @@ const AC_DOC={
   Spinach:['Starter crop and item. Grows by itself on plain soil.','Cây và nông sản đầu tiên, tự mọc trên đất thường.'],Rice:['Rice seed, for tilled soil.','Hạt lúa, trồng trên ruộng.'],Grain:['What rice gives when harvested.','Thứ lúa cho khi gặt.'],
   Soil:['Plain ground.','Đất thường.'],Tilled:['Tilled ground.','Ruộng đã cày.'],Chili:['Chili seed, for tilled soil.','Hạt ớt, trồng trên ruộng.'],Melon:['Melon seed, for tilled soil.','Hạt dưa, trồng trên ruộng.'],
   Pumpkin:['Pumpkin seed and item.','Hạt bí ngô và nông sản bí.'],Rotten:['What get_crop() says for a bad pumpkin.','get_crop() trả về khi bí bị hỏng.'],Sunflower:['Sunflower seed.','Hạt hướng dương.'],
-  Power:['What sunflowers give.','Năng lượng mà hướng dương cho.'],Lavender:['Lavender seed, for plain soil.','Hạt oải hương, trồng trên đất thường.'],Honey:['What lavender gives.','Mật ong mà oải hương cho.'],
+  Power:['What sunflowers give.','Năng lượng mà hướng dương cho.'],Lavender:['Lavender seed, for plain soil.','Hạt oải hương, trồng trên đất thường.'],Honey:['What lavender gives.','Mật ong mà oải hương cho.'],Carrot:['Carrot seed and item.','Hạt và vật phẩm cà rốt.'],Cactus:['Cactus seed and item.','Hạt và vật phẩm xương rồng.'],
   append:['Add an item to the end.','Thêm phần tử vào cuối.'],pop:['Remove and return an item.','Xóa và trả về một phần tử.'],sort:['Sort this list in place.','Sắp xếp chính danh sách này.'],reverse:['Turn this list back to front.','Đảo ngược danh sách này.'],
   insert:['Put an item at a position.','Chèn phần tử vào một vị trí.'],remove:['Remove the first matching item.','Xóa phần tử đầu tiên khớp.'],index:['Position of the first matching item.','Vị trí của phần tử khớp đầu tiên.'],count:['How many items match.','Có bao nhiêu phần tử khớp.'],
   keys:['A list of the keys.','Danh sách các khóa.'],values:['A list of the values.','Danh sách các giá trị.'],items:['A list of [key, value] pairs.','Danh sách các cặp [khóa, giá trị].'],get:['A value, or a default if the key is missing.','Giá trị, hoặc mặc định nếu chưa có khóa.'],
@@ -3116,6 +3202,10 @@ const SAMPLES=[
    c:'while True:\n    if get_ground() == Soil:\n        till()\n    if can_harvest():\n        harvest()\n    if get_crop() == None:\n        plant(Pumpkin)\n    move(East)'},
   {id:'sun',req:['while','if','sun'],t:['Grow sunflowers','Trồng hướng dương'],d:['Sunflowers grow on any plot. Each seed costs 1 Pumpkin.','Hướng dương mọc trên mọi ô. Mỗi hạt tốn 1 Bí ngô.'],
    c:'while True:\n    if can_harvest():\n        harvest()\n    if get_crop() == None:\n        plant(Sunflower)\n    move(East)'},
+  {id:'carrot',req:['while','if','ops','plow','carrot'],t:['Pull big carrots','Nhổ cà rốt to'],d:['A ripe carrot keeps growing. Pull it when measure() says it is big enough.','Cà rốt chín vẫn lớn tiếp. Nhổ khi measure() cho thấy củ đủ to.'],
+   c:'while True:\n    if get_ground() == Soil:\n        till()\n    if can_harvest() and measure() >= 5:\n        harvest()\n    if get_crop() == None:\n        plant(Carrot)'},
+  {id:'cactus',req:['if','ops','sense','cactus'],t:['Swap a cactus','Đổi chỗ xương rồng'],d:['If the cactus here is big, swap it with the plot to the East.','Nếu cây xương rồng ở đây to thì đổi chỗ nó với ô bên East.'],
+   c:'if get_crop() == Cactus and measure() > 5:\n    swap(East)'},
   {id:'rail',req:['rail'],t:['Jump to a plot','Đi thẳng tới một ô'],d:['move_to takes the robot straight to the plot at x, y.','move_to đưa robot đi thẳng tới ô ở x, y.'],
    c:'move_to(0, 0)\nharvest()'},
 ];
@@ -3147,13 +3237,14 @@ function pasteSamp(id){
 $('samp').addEventListener('click',e=>{const p=e.target.closest('[data-sp]');if(p){pasteSamp(p.dataset.sp);return}if(e.target.closest('#sx'))$('samp').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('samp').hidden)$('samp').hidden=true});
 function renderTabs(){
-  ftabs.innerHTML=files.map((f,i)=>{
+  ftabs.innerHTML='<div class="ftlist" id="ftlist">'+files.map((f,i)=>{
     const on=i===cur;
     if(i===renaming)return `<div class="ftab on"><input id="rn" value="${esc(f.name)}" maxlength="24" spellcheck="false" autocapitalize="off" aria-label="${esc(t('renameFile'))}"></div>`;
     const tools=on&&i>0?`<button class="ic" data-rn="${i}" title="${esc(t('renameFile'))}" aria-label="${esc(t('renameFile'))}">✎</button><button class="ic ${delArm===i?'arm':''}" data-del="${i}" title="${esc(t('deleteFile'))}" aria-label="${esc(t('deleteFile'))}">${delArm===i?esc(t('deleteSure')):'×'}</button>`:'';
     return `<div class="ftab ${on?'on':''}" role="tab" aria-selected="${on}"><span class="nm" data-f="${i}">${esc(f.name)}.ch</span>${tools}</div>`;
-  }).join('')+`<button class="fadd" id="fadd" title="${esc(t('newFile'))}" aria-label="${esc(t('newFile'))}">+</button><div class="ftools"><button class="sbtn" id="sbtn" type="button"></button><button id="undo" title="${esc(t('undo'))}" aria-label="${esc(t('undo'))}">↶</button><button id="redo" title="${esc(t('redo'))}" aria-label="${esc(t('redo'))}">↷</button></div>`;
+  }).join('')+`<button class="fadd" id="fadd" title="${esc(t('newFile'))}" aria-label="${esc(t('newFile'))}">+</button></div><div class="ftools"><button class="sbtn" id="sbtn" type="button"></button><button id="undo" title="${esc(t('undo'))}" aria-label="${esc(t('undo'))}">↶</button><button id="redo" title="${esc(t('redo'))}" aria-label="${esc(t('redo'))}">↷</button></div>`;
   updSampBtn();
+  {const on=ftabs.querySelector('.ftab.on'),L=$('ftlist');if(on&&L){const a=on.offsetLeft,b=a+on.offsetWidth;if(a<L.scrollLeft)L.scrollLeft=a-8;else if(b>L.scrollLeft+L.clientWidth)L.scrollLeft=b-L.clientWidth+8}}
   const rn=$('rn');
   if(rn){rn.focus();rn.select();
     const done=ok=>{if(renaming<0)return;const i=renaming;renaming=-1;
@@ -3384,6 +3475,16 @@ function drawCrop(c,cx,cy,u,x,y){
     const n=ripe?Math.min(16,c.s||10):10,R=u*0.2*s;
     for(let i=0;i<n;i++){const a=i*Math.PI*2/n;ell(cx+Math.cos(a)*R*0.8,cy-u*0.1+Math.sin(a)*R*0.8,R*0.38,R*0.16,a,'#e8c24a')}
     ell(cx,cy-u*0.1,R*0.45,R*0.45,0,'#6b3d14');
+  }else if(c.t==='Cr'){
+    const sz=ripe?(c.s||1)/9:0,r=u*(0.06+0.1*sz);
+    if(ripe)ell(cx,cy+u*0.2,r*1.1,r*0.7,0,c.k?'#9a6a3a':'#e8741c');
+    for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*0.35;ctx.strokeStyle=i%2?'#3c9a3a':'#64be4e';ctx.lineWidth=Math.max(1,u*0.03);ctx.beginPath();ctx.moveTo(cx,cy+u*0.18);ctx.lineTo(cx+Math.cos(a)*u*0.3*s,cy+u*0.18+Math.sin(a)*u*0.3*s);ctx.stroke()}
+  }else if(c.t==='Xr'){
+    const h=u*(0.12+0.05*(c.s||0))*(ripe?1:s),w=u*0.12;
+    ctx.fillStyle='#3f8a34';ctx.fillRect(cx-w/2,cy+u*0.3-h,w,h);
+    if((c.s||0)>=4){ctx.fillRect(cx-w*1.6,cy+u*0.3-h*0.6,w*1.1,w*0.6);ctx.fillRect(cx-w*1.6,cy+u*0.3-h*0.85,w*0.6,h*0.3)}
+    if((c.s||0)>=7){ctx.fillRect(cx+w*0.5,cy+u*0.3-h*0.75,w*1.1,w*0.6);ctx.fillRect(cx+w*1.0,cy+u*0.3-h,w*0.6,h*0.3)}
+    if(ripe){ctx.fillStyle='#e07a9a';ctx.fillRect(cx-w*0.3,cy+u*0.3-h-w*0.4,w*0.6,w*0.5)}
   }else if(c.t==='Ov'){
     for(let i=0;i<5;i++){const ox=cx+(i-2)*u*0.08,h=u*(0.34+0.06*hash(x,y,i))*s;
       ctx.strokeStyle='#7fae4a';ctx.lineWidth=Math.max(1,u*0.02);ctx.beginPath();ctx.moveTo(ox,cy+u*0.3);ctx.lineTo(ox,cy+u*0.3-h);ctx.stroke();
