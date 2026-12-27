@@ -31,6 +31,15 @@ Spinach, Rice, Chili, Melon, Pumpkin, Sunflower and Lavender, plus:
 
 `trade(item, amount, want)` sells items at the market for another item, and `price(item)` shows the current price. The market keeps 20%, and selling a lot of one item lowers its price for a while.
 
+## Workshop
+
+`craft(recipe)` turns ingredients into useful items:
+
+- `Fertilizer` (10 Spinach + 2 Grain): `fertilize()` uses it to ripen a crop at once.
+- `Fuel` (3 Pumpkin + 2 Power): fuel for helper robots.
+- `Treasure_Map` (20 Cactus + 5 Gold): the next maze gives 3 times the Gold.
+- `Fine_Seed` (2 Carrot + 1 Honey): used for late-game upgrades.
+
 ## Files
 
 - `index.html`: the whole game in one file.
