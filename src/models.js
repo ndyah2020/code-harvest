@@ -34,6 +34,7 @@ window.CH_MODELS=(function(){
     petal:0xf2c23a,petalD:0xd89a1c,disc:0x5a3010,discL:0x7a4818,sunG:0x8cc850,
     lav:0x9a78e0,lavD:0x6a4fb8,lavL:0xbba0f0,
     spark:0xfff3c0,sparkD:0xf0c94a,
+    cop:0xc0743a,copL:0xe0945a,copD:0x8a4e22,copDD:0x5e3214,corn:0xf2c94a,cornD:0xd8a22a,husk:0x9ab858,tassel:0xe8d090,
     carrot:0xf0801c,carrotD:0xc85e10,carrotK:0x9a6a3a,carrotKD:0x6a4220,cact:0x3f8a34,cactD:0x2e6a28,cactL:0x5aa848,spine:0xe8e0b0,bloom:0xe07a9a,bloomD:0xf2c94a,
     grass:0x9ab04a,grassL:0xb8c860,grassD:0x6e8a34,rock:0x9a8c7a,rockD:0x6e6252,flowerA:0xf2e3c0,flowerB:0xe07a5a,
     straw:0xefd58a,strawL:0xf8e6a8,strawD:0xd2b062,band:0x8a2e1a,cap:0xb8452c,capD:0x7e3220,capL:0xd86040,
@@ -43,7 +44,8 @@ window.CH_MODELS=(function(){
 
   /* ---------- robot ---------- */
   function robot(gold){
-    const v=Vox(),B=gold?C.gold:C.body,BL=gold?C.goldL:C.bodyL,BD=gold?C.goldD:C.bodyD,BDD=gold?C.goldDD:C.bodyDD;
+    const hp=gold==='helper';if(hp)gold=false;
+    const v=Vox(),B=hp?C.cop:gold?C.gold:C.body,BL=hp?C.copL:gold?C.goldL:C.bodyL,BD=hp?C.copD:gold?C.goldD:C.bodyD,BDD=hp?C.copDD:gold?C.goldDD:C.bodyDD;
     // tracks with treads
     for(const zs of [[-5,-4],[4,5]]){
       v.box(-5,0,zs[0],5,1,zs[1],(x,y)=>y===1&&(x&1)?C.trackL:C.track);
@@ -239,6 +241,17 @@ window.CH_MODELS=(function(){
     v.box(0,h,0,1,h,1,C.cactL).set(0,h+1,0,C.bloom).set(1,h+1,1,C.bloomD);
     return v.map;
   }
+  function corn(st){
+    const v=Vox();
+    if(st===0){v.box(0,0,0,0,2,0,C.stem).set(1,2,0,C.leafL).set(-1,3,0,C.leaf);return v.map}
+    const h=st===1?7:st===2?12:14;
+    v.box(0,0,0,0,h,0,C.stemD).box(1,0,0,1,h-1,0,C.stem);
+    for(let y=2;y<h-1;y+=3){const sd=(y/3)&1?1:-1;v.set(sd*2,y,0,C.leaf).set(sd*3,y+1,0,C.leafL).set(sd*4,y+1,sd,C.leafL);v.set(0,y+1,sd*2,C.leafD).set(0,y+2,sd*3,C.leaf)}
+    if(st>=2){v.box(0,h+1,0,0,h+2,0,C.tassel).set(1,h+2,0,C.tassel).set(-1,h+2,0,C.tassel)}
+    if(st===3){for(const [x,z,y] of [[-1,1,6],[2,-1,8]]){v.box(x,y,z,x,y+2,z,C.corn).set(x,y+1,z,C.cornD).set(x,y+3,z,C.husk)}}
+    else if(st===2){v.box(-1,6,1,-1,7,1,C.husk)}
+    return v.map;
+  }
   function spark(){
     const v=Vox();v.set(0,0,0,C.spark).set(1,0,0,C.sparkD).set(-1,0,0,C.sparkD).set(0,1,0,C.sparkD).set(0,-1,0,C.sparkD).set(0,0,1,C.sparkD).set(0,0,-1,C.sparkD);
     return v.map;
@@ -267,6 +280,7 @@ window.CH_MODELS=(function(){
       case 'Ov':return 'Ov'+(ripe?2:p>=0.4?1:0);
       case 'Cr':return 'Cr'+(ripe?'2_'+(c.s||1)+(c.k?'k':''):p>=0.45?'1':'0');
       case 'Xr':return 'Xr'+(ripe?'2_'+(c.s||0):p>=0.45?'1':'0');
+      case 'Ng':return 'Ng'+(ripe?3:p>=0.6?2:p>=0.25?1:0);
     }
     return c.t;
   }
@@ -282,6 +296,7 @@ window.CH_MODELS=(function(){
       case 'Ov':return lavender(+st);
       case 'Cr':{const [a,b]=st.split('_');return a==='2'?carrot(2,parseInt(b,10)||1,/k$/.test(b)):carrot(+a)}
       case 'Xr':{const [a,b]=st.split('_');return a==='2'?cactus(2,+b||0):cactus(+a)}
+      case 'Ng':return corn(+st);
     }
     return Vox().map;
   }
