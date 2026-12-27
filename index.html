@@ -320,6 +320,9 @@ pre.cc{display:block;margin:0}
 .dbg .dv code+code{color:#eadcbc}
 .dbg .dv.loc code:first-child{color:#b8c46a}
 .dbg .none{color:#b8a882}
+.deflink{position:absolute;height:2px;background:#f0c94a;pointer-events:none;z-index:2}
+.area textarea.deflink-on{cursor:pointer}
+#pausebtn[hidden],.dbg[hidden],.deflink[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -2667,6 +2670,34 @@ ta.addEventListener('click',e=>{
     return}
   logMsg(t('noDef',w),'warn');
 });
+/* Giữ Ctrl (Cmd) và rà chuột lên tên hàm: gạch chân để báo có thể Ctrl + click */
+const defLink=document.createElement('div');defLink.className='deflink';defLink.hidden=true;ta.parentNode.appendChild(defLink);
+let lastMouse=null;
+function hasDef(w){if(!w||!/^[A-Za-z_]/.test(w)||C.KW.has(w)||FUNCS.has(w)||CONSTS.has(w))return false;const re=new RegExp('^[ \\t]*def[ \\t]+'+w+'[ \\t]*\\(','m');return files.some(f=>re.test(f.code))}
+function charW(){const c=charW.c||(charW.c=document.createElement('canvas').getContext('2d'));const cs=getComputedStyle(ta);c.font=cs.fontSize+' '+cs.fontFamily;return c.measureText('0000000000').width/10||8.4}
+function hideDefLink(){defLink.hidden=true;ta.classList.remove('deflink-on')}
+function updDefLink(){
+  if(!lastMouse||!lastMouse.mod){hideDefLink();return}
+  const r=ta.getBoundingClientRect(),cs=getComputedStyle(ta),pl=parseFloat(cs.paddingLeft)||12,pt=parseFloat(cs.paddingTop)||10,lh=parseFloat(cs.lineHeight)||22,cw=charW();
+  const x=lastMouse.x-r.left-pl+ta.scrollLeft,y=lastMouse.y-r.top-pt+ta.scrollTop;
+  const row=Math.floor(y/lh),lines=ta.value.split('\n');
+  if(x<0||row<0||row>=lines.length){hideDefLink();return}
+  let col=0;const cols=[];for(const ch of lines[row]){cols.push(col);col+=ch==='\t'?4-col%4:1}cols.push(col);
+  const cx=x/cw;let i=cols.findIndex((c,k)=>k<lines[row].length&&cx>=c&&cx<cols[k+1]);
+  if(i<0||!/\w/.test(lines[row][i])){hideDefLink();return}
+  const L=lines[row];let a=i,b=i;while(a>0&&/\w/.test(L[a-1]))a--;while(b<L.length&&/\w/.test(L[b]))b++;
+  const w=L.slice(a,b);
+  if(/^[ \t]*def[ \t]+$/.test(L.slice(0,a))||!hasDef(w)){hideDefLink();return}
+  defLink.style.left=(pl+cols[a]*cw-ta.scrollLeft)+'px';defLink.style.width=((cols[b]-cols[a])*cw)+'px';
+  defLink.style.top=(pt+row*lh-ta.scrollTop+lh*0.86)+'px';defLink.hidden=false;ta.classList.add('deflink-on');
+}
+ta.addEventListener('mousemove',e=>{lastMouse={x:e.clientX,y:e.clientY,mod:e.ctrlKey||e.metaKey};updDefLink()});
+ta.addEventListener('mouseleave',()=>{lastMouse=null;hideDefLink()});
+ta.addEventListener('input',hideDefLink);
+ta.addEventListener('scroll',()=>{if(!defLink.hidden)updDefLink()});
+window.addEventListener('keydown',e=>{if((e.key==='Control'||e.key==='Meta')&&lastMouse){lastMouse.mod=true;updDefLink()}});
+window.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta'){if(lastMouse)lastMouse.mod=false;hideDefLink()}});
+window.addEventListener('blur',()=>{if(lastMouse)lastMouse.mod=false;hideDefLink()});
 ta.addEventListener('keydown',e=>{
   if($('ac').hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();acNav=true;acIdx=(acIdx+(e.key==='ArrowDown'?1:acList.length-1))%acList.length;acRender(ta.selectionStart);return}
