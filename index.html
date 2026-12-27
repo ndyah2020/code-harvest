@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light only">
+<meta name="darkreader-lock">
 <title>Code Harvest</title>
 <meta name="description" content="Code Harvest: a pixel-art farming programming game. Write Python-like code to drive a little robot that plows, plants, waters and harvests, and grow your farm from a single plot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;
+:root{color-scheme:only light;
   --bg:#e8d9b0;--ink:#2a1a0c;--mut:#4e3a22;
   --panel:#f4e7c4;--line:#7a5530;--chip:#e6d29c;
   --acc:#c9961a;--acc2:#7a4a1e;--leaf:#6b7a2a;--bad:#a5432f;
@@ -373,6 +376,7 @@ main>#panel{grid-column:1/-1}
 .ach .ab b{display:block;font-weight:400;font-size:17px}
 .ach .ab span{font-size:15px;color:var(--mut)}
 .pane[hidden],#panel [role=tab][hidden]{display:none!important}
+#cv3,#cv{filter:none!important;color-scheme:only light}
 </style>
 </head>
 <body>
@@ -2560,8 +2564,8 @@ window.makeRenderer3D=function(opts){
   let wxLight=1;
   function weatherFx(now){
     const k=opts.weather?opts.weather():'';
-    const target=k==='Rain'?0.72:k==='Cloudy'?0.85:k==='Sunny'?1.12:1;wxLight+=(target-wxLight)*0.03;
-    hemi.intensity=(skyNight?0.45:0.62)*wxLight;sun.intensity=(skyNight?0.4:0.6)*(k==='Rain'?0.55:k==='Cloudy'?0.75:wxLight);
+    const target=k==='Rain'?0.86:k==='Cloudy'?0.93:k==='Sunny'?1.1:1;wxLight+=(target-wxLight)*0.03;
+    hemi.intensity=(skyNight?0.45:0.62)*wxLight;sun.intensity=(skyNight?0.4:0.6)*(k==='Rain'?0.72:k==='Cloudy'?0.85:wxLight);
     rain.visible=k==='Rain'&&!calm;
     if(rain.visible){const t=now/1000,R=fxR+3;
       for(let i=0;i<NR;i++){const [a,b,c]=rSeed[i],x=(a-0.5)*2*R,z=(b-0.5)*2*R,y=2.6-((c*2.6+t*3.2)%2.9);
@@ -2592,17 +2596,12 @@ window.makeRenderer3D=function(opts){
   cv.addEventListener('dblclick',()=>{az=-1.95;el=0.82;zoom=1});
 
   /* sky color follows the page */
-  const probe=document.createElement('div');probe.style.cssText='position:absolute;width:0;height:0;background:var(--sky1);pointer-events:none';document.body.appendChild(probe);
   let skyKey='',skyNight=false;
   function sky(){
-    let c=getComputedStyle(probe).backgroundColor||'';
-    if(!/^rgb\(/.test(c))c='rgb(232,214,160)';
-    if(c===skyKey)return;skyKey=c;
-    try{tmp.setStyle(c)}catch(e){tmp.set(0xe8d6a0)}
-    scene.background=tmp.clone();
-    const night=tmp.r+tmp.g+tmp.b<1.2;skyNight=night;
-    hemi.intensity=night?0.45:0.62;sun.intensity=night?0.4:0.6;sun.color.set(night?0xc8d4ff:0xfff0d2);
-    grassMat.color.set(night?0x8a7a6a:0xffffff);
+    /* fixed daylight colours: a phone's dark mode can rewrite page colours, and the farm must never go black */
+    if(skyKey)return;skyKey='day';skyNight=false;
+    scene.background=new T.Color(0xc9b98a);
+    hemi.intensity=0.62;sun.intensity=0.6;sun.color.set(0xfff0d2);grassMat.color.set(0xffffff);
   }
 
   /* full-resolution drawing with smooth edges: blocks stay solid and still while you turn the view */
