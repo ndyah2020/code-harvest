@@ -372,7 +372,7 @@ main>#panel{grid-column:1/-1}
 .ach .ab .ai svg{width:22px;height:22px}
 .ach .ab b{display:block;font-weight:400;font-size:17px}
 .ach .ab span{font-size:15px;color:var(--mut)}
-.pane[hidden]{display:none!important}
+.pane[hidden],#panel [role=tab][hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -532,7 +532,7 @@ const UI={
   winOk:['Keep playing','Chơi tiếp'],
   insert:['Insert {0}','Chèn {0}'],
   lang:['Language','Ngôn ngữ'],
-  tabSave:['Save','Lưu'],waterShort:['water','nước'],pestCaught:['Pest caught','Bắt được sâu'],tabAch:['Badges','Thành tựu'],achGot:['Badge earned: {0}','Đạt thành tựu: {0}'],achCount:['{0} of {1} badges','{0} trên {1} thành tựu'],wxSunny:['sunny','nắng'],wxCloudy:['cloudy','mây'],wxRain:['rain','mưa'],
+  tabSave:['Save','Lưu'],waterShort:['water','nước'],pestCaught:['Pest caught','Bắt được sâu'],tabAch:['Badges','Thành tựu'],achOpen:['The Badges tab is open. You already have {0} badges.','Tab Thành tựu đã mở. Bạn đã có {0} huy hiệu.'],achGot:['Badge earned: {0}','Đạt thành tựu: {0}'],achCount:['{0} of {1} badges','{0} trên {1} thành tựu'],wxSunny:['sunny','nắng'],wxCloudy:['cloudy','mây'],wxRain:['rain','mưa'],
   hideCo:['Hide plot coordinates','Ẩn tọa độ ô'],facing:['facing {0}','hướng {0}'],dirShortNorth:['N','N'],dirShortSouth:['S','S'],dirShortEast:['E','E'],dirShortWest:['W','W'],pillTitle:['Robot at x {0}, y {1}, facing {2}. Farm {3}×{4}.','Robot ở x {0}, y {1}, hướng {2}. Rẫy {3}×{4}.'],zoomFit:['Fit the whole tree','Xem cả cây'],selfGrow:['None, it grows by itself on plain soil','Không cần, tự mọc trên đất thường'],invHide:['Hide your items','Thu gọn kho nông sản'],invShow:['Show your items','Mở kho nông sản'],showCo:['Show plot coordinates','Hiện tọa độ ô'],
   leaveStop:['You left the game, so the robot stopped. Press Run to start again.','Bạn đã rời game nên robot đã dừng. Bấm Chạy để chạy lại.'],
   editStop:['You edited the code, so the robot stopped. Press Run to start again.','Bạn vừa sửa code nên robot đã dừng. Bấm Chạy để chạy lại.'],
@@ -616,6 +616,7 @@ const SHOP_EN={
   hive:['Beehive',l=>`Each lavender gives more base Honey: ${l+2} instead of ${l+1}, before the crops around it are added.`],
   market:['Market: trade, price','Unlocks trade(item, amount, want) to sell amount of item for want, and price(item) to see its price. The market keeps 20%. The more you sell of one item, the lower its price goes, and then it slowly comes back.'],
   craft:['Workshop: craft','Unlocks craft(recipe) to turn ingredients into useful things. Fertilizer (10 Spinach + 2 Grain): fertilize() ripens a crop at once. Fuel (3 Pumpkin + 2 Power): fuel for helper robots. Treasure_Map (20 Cactus + 5 Gold): the next maze gives 3 times the Gold. Fine_Seed (2 Carrot + 1 Honey): used for late-game upgrades.'],
+  badges:['Badge book','Opens the Badges tab, where you see the badges you earn while playing. Badges you earned before buying it are kept.'],
   carrot:['Carrot seeds: Carrot','Unlocks Carrot, which grows underground on tilled soil. Each seed costs 2 Grain. A ripe carrot keeps growing up to size 9 but may crack (a cracked one gives 1). measure() tells its size, so you can choose when to pull it.'],
   yCr:['Carrot fertilizer',l=>`Each carrot harvest gives ×${l+2} instead of ×${l+1}.`],
   cactus:['Cactus: Cactus, swap','Unlocks Cactus on tilled soil (each seed costs 1 Carrot) and swap(direction), which swaps this plot\'s crop with the next plot. Each cactus has a size from 0 to 9, see measure(). If every ripe cactus is in rising order toward East and North, one harvest takes them all: n cacti give n × n.'],
@@ -1333,6 +1334,7 @@ const SHOP=[
   {id:'grow',name:'Đất tơi xốp',levels:[{Rau:40},{Thoc:120,Ot:20},{Ot:200,Dua:40}],desc:l=>`Mọi cây lớn nhanh hơn: từ +${l*20}% lên +${(l+1)*20}%.`,req:'sense'},
   {id:'sickle',name:'Liềm bén',levels:[{Rau:150},{Thoc:200},{Ot:300}],desc:l=>`Cơ hội gặt được gấp đôi: từ ${l*10}% lên ${(l+1)*10}%.`,req:'plow'},
   {id:'plow',name:'Cày ruộng: till, plant, hạt Rice',desc:'Mở till() để cày ruộng, plant() để gieo hạt, và hạt Rice (lúa). Lúa chỉ mọc trên ruộng, mỗi hạt tốn 1 Rau, hái được 2 Thóc.',cost:{Rau:60},req:'sense'},
+  {id:'badges',name:'Sổ thành tựu',desc:'Mở tab Thành tựu để xem huy hiệu bạn đạt được khi chơi. Huy hiệu đạt trước khi mua vẫn được giữ lại.',cost:{Rau:80,Thoc:10},req:'def'},
   {id:'def',name:'Hàm tự viết: def, return, import',desc:'Mở def và return để gom code thành hàm dùng lại.',cost:{Rau:60,Thoc:10},req:'loop'},
   {id:'water',name:'Tưới: water, get_water',desc:'Mở water(), get_water() và get_tank(). Ô ướt lớn nhanh gấp đôi trong 15 giây.',cost:{Thoc:40},req:'plow'},
   {id:'wlong',name:'Giữ ẩm',levels:[{Thoc:80},{Ot:120}],desc:l=>`Ô được tưới giữ ẩm lâu hơn: từ ${WDURS[l]} lên ${WDURS[l+1]} giây.`,req:'water'},
@@ -2869,8 +2871,16 @@ function checkAch(){
   const s=G.s;s.ach=s.ach||{};
   if(run&&run.lines<=10&&totalGot()-run.got0>=100)s.stats.shortRun=1;
   let n=0;
-  for(const [id,,name,,ok] of ACH)if(!s.ach[id]&&ok(s)){s.ach[id]=Date.now();n++;logMsg(t('achGot',name[I.lang==='vi'?1:0]),'info')}
+  const on=C.lv(s,'badges')>0;
+  for(const [id,,name,,ok] of ACH)if(!s.ach[id]&&ok(s)){s.ach[id]=Date.now();n++;if(on)logMsg(t('achGot',name[I.lang==='vi'?1:0]),'info')}
+  achTab(on);
   if(n){renderAch();save()}
+}
+let achOn=null;
+function achTab(on){
+  if(on===achOn)return;const was=achOn;achOn=on;const tb=$('tab-ach');if(!tb)return;tb.hidden=!on;
+  if(!on&&tb.getAttribute('aria-selected')==='true')$('tab-shop').click();
+  if(on&&was===false)logMsg(t('achOpen',Object.keys(G.s.ach||{}).length),'info');
 }
 function renderAch(){
   const el=$('p-ach');if(!el)return;const L=I.lang==='vi'?1:0,s=G.s,a=s.ach||{};
@@ -2940,12 +2950,13 @@ const IP={
   hatshop:'M3 17h18M6 17c0-6 2-10 6-10s6 4 6 10M9 12h6',
   decor:'M5 21V10M3 12h4M5 6a2 2 0 1 0 0 .1M14 21v-8l4-3 4 3v8M14 16h8',
   boost:'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8zM12 21v-3',
+  medal:'M8 3l4 6 4-6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.5l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 14.8l2-.3z',
   cloud:'M7 17h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1A3.5 3.5 0 0 0 7 17zM9 20l-1 2M13 20l-1 2M17 20l-1 2',
   cactus:'M10 21V6a2 2 0 0 1 4 0v15M10 14H8a1.5 1.5 0 0 1-1.5-1.5V9M14 12h2a1.5 1.5 0 0 0 1.5-1.5V7M7 21h10',
 };
 const NI={motor:'wrench',while:'loop',if:'branch',pos:'pin',ops:'ops',var:'box',sense:'eye',util:'wrench',loop:'repeat',list:'list',listx:'sort',dict:'book',wid:'wid',hei:'hei',clock:'clock',look:'binoc',grow:'sprout',
   sickle:'sickle',plow:'hoe',def:'fn',water:'drop',wlong:'mulch',pump:'pump',fert:'flask',seed:'seed',tank:'barrel',ot:'chili',dua:'melon',trellis:'grid',sweet:'star',yRau:'bag',yLua:'bag',yOt:'bag',yDua:'bag',
-  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',carrot:'carrot',yCr:'bag',cactus:'cactus',yXr:'bag',bots:'bots',corn:'corn',yNg:'bag',weather:'cloud',market:'market',craft:'anvil',hats:'hatshop',decor:'decor',boost:'boost',maze:'maze',yVg:'chest',gold:'trophy'};
+  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',carrot:'carrot',yCr:'bag',cactus:'cactus',yXr:'bag',bots:'bots',corn:'corn',yNg:'bag',weather:'cloud',market:'market',craft:'anvil',badges:'medal',hats:'hatshop',decor:'decor',boost:'boost',maze:'maze',yVg:'chest',gold:'trophy'};
 const nIcon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[NI[id]]||IP.box}"/></svg>`;
 const NCROP={plow:'Lua',ot:'Ot',dua:'Dua',bi:'Bi',sun:'Hd',ov:'Ov',yRau:'Rau',yLua:'Lua',yOt:'Ot',yDua:'Dua',yBi:'Bi',ySun:'Hd',yOv:'Ov',sweet:'Dua',trellis:'Ot',care:'Bi',petals:'Hd',hive:'Ov',carrot:'Cr',yCr:'Cr',cactus:'Xr',yXr:'Xr',corn:'Ng',yNg:'Ng'};
 const CROP_HARV={
