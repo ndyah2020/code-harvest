@@ -1992,6 +1992,18 @@ window.makeRenderer3D=function(opts){
     return {soil:mk(soilTex[i]),till:mk(tillTex[i]),side};
   }
 
+  /* ripe look: a soft golden edge on the plot and a few tiny twinkles that fade in and out */
+  const ringMap=new Map();for(let i=-7;i<=7;i++)for(const j of [-7,7]){ringMap.set(i+',0,'+j,0xf0c94a);ringMap.set(j+',0,'+i,0xf0c94a)}
+  const ringGeo=voxGeo(ringMap,VS,true),ringM=new T.MeshBasicMaterial({color:0xf6d65a,transparent:true,opacity:0.4,depthWrite:false});
+  const twM=new Map();twM.set('0,0,0',0xffffff);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])twM.set(x+','+y+',0',0xfff0a0);
+  const twGeo=voxGeo(twM,1/30),twMat=new T.MeshBasicMaterial({vertexColors:true});
+  function ripeFx(x,y){
+    const g=new T.Group();g.visible=false;
+    const ring=new T.Mesh(ringGeo,ringM);ring.scale.y=0.12;ring.position.y=0.001;ring.renderOrder=1;g.add(ring);
+    for(let i=0;i<5;i++){const a=(i/5+H(x,y,20+i)*0.15)*TAU,r=0.22+H(x,y,30+i)*0.16,tw=new T.Mesh(twGeo,twMat);
+      tw.position.set(Math.cos(a)*r,0.18+H(x,y,40+i)*0.4,Math.sin(a)*r);tw.userData.ph=H(x,y,50+i)*TAU;tw.userData.sp=0.8+H(x,y,60+i)*0.6;g.add(tw)}
+    return g;
+  }
   function buildFarm(){
     fw=G.s.w;fh=G.s.h;
     while(farmG.children.length)farmG.remove(farmG.children[0]);
@@ -2004,10 +2016,11 @@ window.makeRenderer3D=function(opts){
       const fur=new T.Mesh(ridgeGeo,VM);fur.position.z=-0.5/16;fur.receiveShadow=true;
       fur.visible=false;g.add(fur);
       const crop=new T.Group();crop.rotation.y=Math.floor(H(x,y,9)*4)*PI/2;g.add(crop);
+      const rp=ripeFx(x,y);g.add(rp);
       farmG.add(g);
       let lab=null;
       if(overlay){lab=document.createElement('span');lab.className='co';lab.textContent=`${x},${y}`;overlay.appendChild(lab)}
-      tiles.push({g,top,m,fur,crop,key:'',ground:-1,x,y,lab,me:false,wet:-1});
+      tiles.push({g,top,m,fur,crop,rp,key:'',ground:-1,x,y,lab,me:false,wet:-1});
     }
     if(base){scene.remove(base);scene.remove(rim);base.geometry.dispose();rim.geometry.dispose()}
     base=new T.Mesh(texBox(fw+0.5,0.34,fh+0.5),baseMat);base.position.set(0,-0.29,0);base.receiveShadow=true;scene.add(base);
@@ -2205,10 +2218,13 @@ window.makeRenderer3D=function(opts){
       if(k!==t.key){
         if(t.key)t.prev=t.key;t.key=k;while(t.crop.children.length)t.crop.remove(t.crop.children[0]);
         if(k){t.crop.add(vmesh(model('c'+k,()=>MD.crop(k))));
-          if(d.c.p>=1&&!d.c.r){const sp=vmesh(model('spark',MD.spark,1/22),null,false);sp.position.set(5*VS,13*VS,0);sp.userData.spark=1;t.crop.add(sp)}}
+}
+        t.rp.visible=!!(d.c&&d.c.p>=1&&!d.c.r);
       }
-      for(const o of t.crop.children)if(o.userData.spark)o.rotation.y=now/1400+t.x+t.y;
+      if(t.rp.visible){const cs=t.rp.children;
+        for(let i=1;i<cs.length;i++){const u=cs[i].userData,k=Math.sin(now/1000*u.sp+u.ph);const v=k>0?k*k:0;cs[i].scale.setScalar(Math.max(0.001,v));cs[i].quaternion.copy(cam.quaternion)}}
     }
+    ringM.opacity=0.28+0.16*Math.sin(now/900);
     ambient(now);
     /* robot */
     const gold=C.lv(s,'gold')>0;
