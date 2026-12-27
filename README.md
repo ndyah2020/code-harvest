@@ -21,6 +21,12 @@ Spinach, Rice, Chili, Melon, Pumpkin, Sunflower and Lavender, plus:
 - `spawn_robot(function)` starts a helper robot that runs a function you wrote with `def`, at the same time as the main robot. `max_robots()` tells how many robots can work at once.
 - After buying Weather, the farm gets Sunny, Cloudy and Rain. Rain waters every plot, Sunny grows crops faster but dries the soil twice as fast. `get_weather()` tells you which it is.
 
+## Mazes, pests and badges
+
+- `grow_maze()` (20 Corn) turns the farm into a hedge maze with a treasure in the middle. `can_move(direction)` tells you whether a wall blocks the way. Stand on the treasure (`get_crop() == Treasure`) and `harvest()` to get Gold. Vines wither after 3 minutes.
+- On farms of 16 plots or more, pests sometimes land on crops. `get_crop()` returns `Pest`, and `harvest()` catches the pest while the crop stays.
+- The Badges tab lists 19 achievements, such as harvesting 16 sorted cacti at once or collecting 100 items in one run with 10 lines of code or fewer.
+
 ## Files
 
 - `index.html`: the whole game in one file.

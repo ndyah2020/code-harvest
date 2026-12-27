@@ -34,6 +34,7 @@ window.CH_MODELS=(function(){
     petal:0xf2c23a,petalD:0xd89a1c,disc:0x5a3010,discL:0x7a4818,sunG:0x8cc850,
     lav:0x9a78e0,lavD:0x6a4fb8,lavL:0xbba0f0,
     spark:0xfff3c0,sparkD:0xf0c94a,
+    chest:0xa8642a,chestD:0x7a4418,chestL:0xc8843a,pest:0x7cbf2a,pestL:0x9ad03a,pestH:0x5a8a1a,
     cop:0xc0743a,copL:0xe0945a,copD:0x8a4e22,copDD:0x5e3214,corn:0xf2c94a,cornD:0xd8a22a,husk:0x9ab858,tassel:0xe8d090,
     carrot:0xf0801c,carrotD:0xc85e10,carrotK:0x9a6a3a,carrotKD:0x6a4220,cact:0x3f8a34,cactD:0x2e6a28,cactL:0x5aa848,spine:0xe8e0b0,bloom:0xe07a9a,bloomD:0xf2c94a,
     grass:0x9ab04a,grassL:0xb8c860,grassD:0x6e8a34,rock:0x9a8c7a,rockD:0x6e6252,flowerA:0xf2e3c0,flowerB:0xe07a5a,
@@ -252,6 +253,21 @@ window.CH_MODELS=(function(){
     else if(st===2){v.box(-1,6,1,-1,7,1,C.husk)}
     return v.map;
   }
+  function chest(){
+    const v=Vox();
+    v.box(-4,0,-3,4,4,3,(x,y,z)=>y===4?C.chestL:(Math.abs(x)===4||Math.abs(z)===3?C.chestD:C.chest));
+    v.box(-4,5,-3,4,6,3,(x,y,z)=>y===6?C.chestL:C.chest);
+    for(let y=0;y<=6;y++){v.set(-4,y,-3,C.gold);v.set(4,y,-3,C.gold);v.set(-4,y,3,C.gold);v.set(4,y,3,C.gold)}
+    v.box(-1,3,4,1,5,4,C.gold).set(0,4,4,C.face);
+    for(const [x,z] of [[-2,0],[1,1],[2,-1]])v.set(x,7,z,C.gold);
+    return v.map;
+  }
+  function pest(){
+    const v=Vox();
+    for(let i=0;i<5;i++)v.set(i-2,0,(i&1)?1:0,i===4?C.pestH:(i&1?C.pestL:C.pest));
+    v.set(2,1,0,C.pestH).set(3,1,-1,C.face).set(3,1,1,C.face);
+    return v.map;
+  }
   function spark(){
     const v=Vox();v.set(0,0,0,C.spark).set(1,0,0,C.sparkD).set(-1,0,0,C.sparkD).set(0,1,0,C.sparkD).set(0,-1,0,C.sparkD).set(0,0,1,C.sparkD).set(0,0,-1,C.sparkD);
     return v.map;
@@ -300,5 +316,5 @@ window.CH_MODELS=(function(){
     }
     return Vox().map;
   }
-  return {robot,eyes,bulb,antenna,arm,HATS,crop,cropKey,spark,tuft,hash};
+  return {chest,pest,robot,eyes,bulb,antenna,arm,HATS,crop,cropKey,spark,tuft,hash};
 })();
