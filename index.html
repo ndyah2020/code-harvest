@@ -439,6 +439,7 @@ const UI={
   onSoil:['Plain soil (Soil) only','Chỉ đất thường (Soil)'],onTilled:['Tilled soil only (till() first)','Chỉ ruộng đã cày (gọi till() trước)'],onAny:['Any plot','Mọi ô'],
   pGrow:['Growth time','Thời gian lớn'],secs:['{0} s','{0} giây'],pSeed:['Seed cost','Giá hạt'],free:['Free','Miễn phí'],pHarvest:['Harvest gives','Khi gặt được'],pHow:['How to grow it','Cách trồng'],pEx:['Example','Ví dụ'],
   goTo:['Show "{0}"','Xem "{0}"'],zoomIn:['Zoom in','Phóng to'],zoomOut:['Zoom out','Thu nhỏ'],zoomNext:['Show the next unlock','Xem mục nên mua tiếp'],
+  needSize:['Expand the farm to at least {0}×{0} first.','Mở rộng rẫy lên ít nhất {0}×{0} trước đã.'],
   acTip:['Tab to insert · ↑↓ then Enter · tap on phone · Esc to close','Tab để điền · ↑↓ rồi Enter · chạm trên điện thoại · Esc để đóng'],acFile:['your code file','file code của bạn'],acMine:['your function','hàm bạn tự viết'],owned:['Owned','Đã có'],buy:['Buy','Mua'],needFirst:['Needs "{0}" first','Cần "{0}" trước'],
   level:['Level {0}/{1}','Cấp {0}/{1}'],bought:['Bought: {0}','Đã mua: {0}'],need:['Needs {0}','Cần {0}'],
   startRun:['Started.','Bắt đầu chạy.'],stopped:['Stopped.','Đã dừng.'],finished:['The program finished.','Chương trình đã chạy xong.'],
@@ -508,6 +509,7 @@ const SHOP_EN={
   clock:['Clock: get_growth, get_time','Unlocks get_growth() to see how grown a crop is (0 to 1) and get_time() to measure time.'],
   look:['Binoculars: look','Unlocks look(direction): see the crop on the next plot without walking there.'],
   grow:['Loose soil',l=>`Every crop grows faster: from +${l*20}% to +${(l+1)*20}%.`],
+  motor:['Motor',l=>{const f=x=>(1.5**x).toFixed(2).replace(/\.?0+$/,''),n=[2,3,4,6,8][l];return `The robot does everything 1.5 times faster: from ×${f(l)} to ×${f(l+1)}. Needs a farm of at least ${n}×${n} to buy.`}],
   sickle:['Sharp sickle',l=>`Chance of a double harvest: from ${l*10}% to ${(l+1)*10}%.`],
   plow:['Plow: till, plant, Rice seeds','Unlocks till() to make tilled soil, plant() to sow seeds, and Rice seeds. Rice grows only on tilled soil, costs 1 Spinach per seed and yields 2 Grain.'],
   def:['Functions: def, return, import','Unlocks def and return to wrap code into reusable functions.'],
@@ -1213,6 +1215,7 @@ const SHOP=[
   {id:'dict',name:'Từ điển: {khóa: giá trị}',desc:'Mở từ điển {khóa: giá trị}: d[k], d[k] = v, k in d, len(d), for k in d, d.keys(), d.values(), d.items(), d.get(), d.pop().',cost:{Ot:120,Dua:40},req:'listx'},
   {id:'wid',name:'Mở rộng chiều ngang',levels:SIDE_COST,req:'while',desc:l=>`Rẫy rộng thêm 1 cột về phía East: từ ${l+1} lên ${l+2} ô mỗi hàng.`},
   {id:'hei',name:'Mở rộng chiều cao',levels:SIDE_COST,req:'while',desc:l=>`Rẫy cao thêm 1 hàng về phía North: từ ${l+1} lên ${l+2} ô mỗi cột.`},
+  {id:'motor',name:'Động cơ',levels:[{Rau:80},{Thoc:150,Ot:30},{Ot:400,Dua:60},{Dua:700,Bi:500},{Bi:4000,Nl:600}],size:[2,3,4,6,8],req:'wid',desc:l=>`Robot làm mọi việc nhanh gấp 1,5 lần: từ ×${(1.5**l).toFixed(2).replace(/\.?0+$/,'').replace('.',',')} lên ×${(1.5**(l+1)).toFixed(2).replace(/\.?0+$/,'').replace('.',',')}. Cần rẫy ít nhất ${[2,3,4,6,8][l]}×${[2,3,4,6,8][l]} để mua.`},
   {id:'clock',name:'Đồng hồ: get_growth, get_time',desc:'Mở get_growth() để xem cây đã lớn bao nhiêu (0 đến 1) và get_time() để đo thời gian.',cost:{Rau:30},req:'sense'},
   {id:'look',name:'Ống nhòm: look',desc:'Mở look(direction): xem ô bên cạnh theo một hướng có cây gì mà không phải đi tới.',cost:{Rau:60},req:'sense'},
   {id:'grow',name:'Đất tơi xốp',levels:[{Rau:40},{Thoc:120,Ot:20},{Ot:200,Dua:40}],desc:l=>`Mọi cây lớn nhanh hơn: từ +${l*20}% lên +${(l+1)*20}%.`,req:'sense'},
@@ -1329,7 +1332,8 @@ function costOf(item){
 const GAME={s:null,t:0,log:()=>{},fx:()=>{},onChange:()=>{}};
 
 function tile(x,y){const s=GAME.s;return s.farm[y*s.w+x]}
-function actTime(){return SPEEDS[0]}
+function actTime(){return SPEEDS[0]/Math.pow(1.5,lv(GAME.s,'motor'))}
+function sizeOk(it,s){if(!it.size)return true;const n=it.size[lv(s,it.id)];return n===undefined||(s.w>=n&&s.h>=n)}
 function afford(cost){return Object.entries(cost).every(([k,v])=>(GAME.s.res[k]||0)>=v)}
 function pay(cost){for(const [k,v] of Object.entries(cost))GAME.s.res[k]-=v}
 function gain(item,n){const s=GAME.s;s.res[item]=(s.res[item]||0)+n;s.stats.tot[item]=(s.stats.tot[item]||0)+n}
@@ -1464,7 +1468,7 @@ function doAction(r){
       noArgs(r);GAME.fx({k:'work',dur:T});
       if(s.tank<1){warnOnce('Bồn nước đã cạn. Đợi một lát cho nước đầy lại, hoặc kiểm tra get_tank() trước khi tưới.');return {v:false,t:T}}
       s.tank-=1;t.w=1;return {v:true,t:T};
-    case 'wait':noArgs(r);return {v:null,t:T};
+    case 'wait':noArgs(r);return {v:null,t:SPEEDS[0]};
     case 'do_a_flip':noArgs(r);GAME.fx({k:'flip',dur:T*2});return {v:true,t:T*2};
     case 'change_hat':
       if(a.length!==1||!HATS.includes(a[0]))throw new ScriptError('change_hat() cần một chiếc nón: No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown',r.line);
@@ -1558,6 +1562,7 @@ function makeBuiltins(){
 function buy(id){
   const it=SHOP_BY[id],s=GAME.s;
   if(it.req&&!lv(s,it.req))return false;
+  if(!sizeOk(it,s))return false;
   const c=costOf(it);if(!c||!afford(c))return false;
   pay(c);s.lv[id]=lv(s,id)+1;
   if(id==='wid'||id==='hei')resizeFarm(s);
@@ -1568,7 +1573,7 @@ function buy(id){
 function compile(src){const s=GAME.s,f=id=>!!lv(s,id);return parse(src,{def:f('def'),for:f('loop'),while:f('while'),if:f('if'),ops:f('ops'),var:f('var'),list:f('list'),dict:f('dict')})}
 
 root.BotCore={PyDict,ROT,PETALS,SIDE_COST,CROP_EN,EN_CROP,wdur,MAXSIDE,ScriptError,TICK,tokenize,parse,Runner,repr,typeName,SIZES,SPEEDS,ITEMS,ITEM_NAME,CROPS,SHOP,SHOP_BY,GOALS,
-  GAME,HATS,newState,fixState,resizeFarm,tankCap,costOf,afford,updateFarm,doAction,makeBuiltins,buy,compile,lv,tile,actTime,KW,warned};
+  GAME,HATS,sizeOk,newState,fixState,resizeFarm,tankCap,costOf,afford,updateFarm,doAction,makeBuiltins,buy,compile,lv,tile,actTime,KW,warned};
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
@@ -2075,7 +2080,7 @@ const IP={
   hive:'M12 3l7 4v10l-7 4-7-4V7zM9 10h6M9 14h6',
   trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4',
 };
-const NI={while:'loop',if:'branch',pos:'pin',ops:'ops',var:'box',sense:'eye',util:'wrench',loop:'repeat',list:'list',listx:'sort',dict:'book',wid:'wid',hei:'hei',clock:'clock',look:'binoc',grow:'sprout',
+const NI={motor:'wrench',while:'loop',if:'branch',pos:'pin',ops:'ops',var:'box',sense:'eye',util:'wrench',loop:'repeat',list:'list',listx:'sort',dict:'book',wid:'wid',hei:'hei',clock:'clock',look:'binoc',grow:'sprout',
   sickle:'sickle',plow:'hoe',def:'fn',water:'drop',wlong:'mulch',pump:'pump',fert:'flask',seed:'seed',tank:'barrel',ot:'chili',dua:'melon',trellis:'grid',sweet:'star',yRau:'bag',yLua:'bag',yOt:'bag',yDua:'bag',
   bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',gold:'trophy'};
 const nIcon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[NI[id]]||IP.box}"/></svg>`;
@@ -2144,7 +2149,7 @@ function buildTree(){
 function renderShop(){
   if(!$('tin'))return;
   if(treeLang!==I.lang)buildTree();
-  const st=C.SHOP.map(it=>{const s=nodeState(it),c=C.costOf(it);return s+(c&&s!=='lock'&&C.afford(c)?'+':'')});
+  const st=C.SHOP.map(it=>{const s=nodeState(it),c=C.costOf(it);return s+(c&&s!=='lock'&&C.afford(c)&&C.sizeOk(it,G.s)?'+':'')});
   const key=JSON.stringify(G.s.lv)+st.join()+tsel;
   if(key!==treeKey){
     treeKey=key;
@@ -2205,7 +2210,7 @@ function renderPanel(){
   const el=$('tp');if(!el)return;
   if(!tsel)tsel=frontier();
   const it=C.SHOP_BY[tsel],s=G.s,st=nodeState(it),c=C.costOf(it),l=C.lv(s,it.id),max=it.levels?it.levels.length:1;
-  const key=[tsel,I.lang,l,st,c?Object.entries(c).map(([k,v])=>(s.res[k]||0)>=v).join():''].join('|');
+  const key=[tsel,I.lang,l,st,G.s.w,G.s.h,c?Object.entries(c).map(([k,v])=>(s.res[k]||0)>=v).join():''].join('|');
   if(key===panelKey)return;panelKey=key;
   const L=I.lang==='vi'?1:0;
   const badge=st==='lock'?`<span class="pb lock">${esc(t('stLocked'))}</span>`:st==='max'?`<span class="pb own">✓ ${esc(t(it.levels?'stMax':'owned'))}</span>`:it.levels?`<span class="pb">${esc(t('level',l,max))}</span>`:`<span class="pb av">${esc(t('stAvail'))}</span>`;
@@ -2213,7 +2218,7 @@ function renderPanel(){
   const cmds=CMDS.filter(x=>x[2]===it.id);
   let act='';
   if(st==='lock'){const r=C.SHOP_BY[it.req];act=`<p class="pneed">${esc(t('needFirst',I.shopName(r)))}</p><button class="btn" type="button" data-go="${r.id}">${esc(t('goTo',I.shopName(r)))}</button>`}
-  else if(c)act=`<div class="cost">${costHtml(c)}</div><button class="btn pri" type="button" data-buy="${it.id}" ${C.afford(c)?'':'disabled'}>${esc(t('buy'))}</button>`;
+  else if(c){const ok=C.sizeOk(it,s);act=`${ok?'':`<p class="pneed">${esc(t('needSize',it.size[l]))}</p>`}<div class="cost">${costHtml(c)}</div><button class="btn pri" type="button" data-buy="${it.id}" ${ok&&C.afford(c)?'':'disabled'}>${esc(t('buy'))}</button>`}
   el.innerHTML=`<div class="ph"><span class="ti big">${nIcon(it.id)}</span><div><h3>${esc(I.shopName(it))}</h3>${badge}</div></div>
 <p class="pdesc">${esc(desc)}</p>
 ${cmds.length?`<div class="pcmd"><h4>${esc(t(st==='max'||st==='part'?'pCmdsHave':'pCmds'))}</h4>${cmds.map(c=>`<div class="cmd"><code class="cc">${hlc(c[0])}</code><span>${esc(c[1][L])}${exHtml(c)}</span></div>`).join('')}</div>`:''}
