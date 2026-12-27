@@ -310,6 +310,16 @@ pre.cc{display:block;margin:0}
 .fl .cmp b{font-weight:400;color:#f0c94a}
 .fl .cmp small{font-size:15px;color:#e6d29c;border-left:2px solid #6b4a24;padding-left:6px}
 .fl .cmp-N{background:#7a2e1a}.fl .cmp-N b{color:#fff1c2}
+.gut{cursor:pointer}
+.gut span.bp{position:relative}
+.gut span.bp::before{content:"";position:absolute;left:5px;top:50%;width:8px;height:8px;margin-top:-4px;background:#c8452c;box-shadow:0 0 0 2px #1a0f06}
+.gut span.cur.ps{background:#c9961a;color:#2a1a0c}
+.dbg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;background:#2a1a0c;color:#eadcbc;border-top:3px solid #1a0f06;padding:6px 12px;font:16px/1.4 VT323,monospace;max-height:110px;overflow:auto}
+.dbg b{font-weight:400;color:#f0c94a;margin-right:4px}
+.dbg .dv code{font:13px "JetBrains Mono",monospace;color:#e8c860}
+.dbg .dv code+code{color:#eadcbc}
+.dbg .dv.loc code:first-child{color:#b8c46a}
+.dbg .none{color:#b8a882}
 </style>
 </head>
 <body>
@@ -343,6 +353,8 @@ pre.cc{display:block;margin:0}
     </div>
     <div class="card controls">
       <button class="btn pri run" id="run">▶ Run</button>
+      <button class="btn" id="pausebtn" type="button" hidden>⏸ Pause</button>
+      <button class="btn" id="stepbtn" type="button">⤼ Step</button>
       <span class="status" id="status"></span>
     </div>
     <div class="card" id="panel">
@@ -405,6 +417,7 @@ pre.cc{display:block;margin:0}
         </div>
       </div>
       <div class="keys" id="keys"></div>
+      <div class="dbg" id="dbg" hidden aria-live="polite"></div>
       <div class="cons" id="cons" aria-live="polite"></div>
     </div>
   </div>
@@ -428,7 +441,7 @@ const vi=()=>I.lang==='vi';
 /* ---------- Giao diện / UI strings ---------- */
 const UI={
   subtitle:['Code a robot, grow a pixel 3D farm','Viết code, robot làm rẫy pixel 3D'],
-  run:['▶ Run','▶ Chạy'],stop:['■ Stop','■ Dừng'],
+  run:['▶ Run','▶ Chạy'],stop:['■ Stop','■ Dừng'],pause:['⏸ Pause','⏸ Tạm dừng'],resume:['▶ Continue','▶ Chạy tiếp'],step:['⤼ Step','⤼ Từng bước'],pausedAt:['Paused at line {0}','Tạm dừng ở dòng {0}'],dbgVars:['Variables:','Biến:'],dbgNone:['no variables yet','chưa có biến nào'],bpTip:['Click a line number to add or remove a breakpoint','Bấm vào số dòng để đặt hoặc bỏ điểm dừng'],stepTip:['Run one line, then pause','Chạy một dòng rồi tạm dừng'],
   ready:['Ready','Sẵn sàng'],running:['Running','Đang chạy'],errAt:['Error on line {0}','Lỗi ở dòng {0}'],
   tabShop:['Shop','Cửa hàng'],tabGuide:['Guide','Hướng dẫn'],tabCmds:['Commands','Lệnh'],
   codeTitle:["Robot's code","Code của robot"],undo:['Undo','Hoàn tác'],redo:['Redo','Làm lại'],
@@ -681,7 +694,7 @@ root.BotI18n=I;
 /* ---------- Trình thông dịch ngôn ngữ kiểu Python ---------- */
 const TRM=m=>root.BotI18n?root.BotI18n.tr(m):m;
 class ScriptError extends Error{constructor(msg,line,file){super(TRM(msg));this.line=line;if(file)this.file=file}}
-const BRK={brk:1}, CNT={cnt:1}, TICK={tick:1};
+const BRK={brk:1}, CNT={cnt:1}, TICK={tick:1}, DBG={dbg:1};
 class ReturnSig{constructor(v){this.v=v}}
 const KW=new Set(['def','if','elif','else','while','for','in','return','break','continue','pass','and','or','not','True','False','None','global','import','from']);
 
@@ -1014,7 +1027,8 @@ class Runner{
     if(++this.idle>IDLE_LIMIT)throw new ScriptError('Chương trình chạy rất lâu mà robot không làm gì cả. Có thể bị lặp vô hạn.',line);
   }
   *stmt(s,env){
-    this.line=s.line;
+    this.line=s.line;this.env=env;
+    if(this.dbg&&this.dbg(this.file,s.line))yield DBG;
     yield* this.count(s.line);
     switch(s.k){
       case 'expr':yield* this.expr(s.e,env);return;
@@ -1584,7 +1598,7 @@ function buy(id){
 }
 function compile(src){const s=GAME.s,f=id=>!!lv(s,id);return parse(src,{def:f('def'),for:f('loop'),while:f('while'),if:f('if'),ops:f('ops'),var:f('var'),list:f('list'),dict:f('dict')})}
 
-root.BotCore={PyDict,ROT,PETALS,SIDE_COST,CROP_EN,EN_CROP,wdur,MAXSIDE,ScriptError,TICK,tokenize,parse,Runner,repr,typeName,SIZES,SPEEDS,ITEMS,ITEM_NAME,CROPS,SHOP,SHOP_BY,GOALS,
+root.BotCore={PyDict,ROT,PETALS,SIDE_COST,CROP_EN,EN_CROP,wdur,MAXSIDE,ScriptError,TICK,DBG,tokenize,parse,Runner,repr,typeName,SIZES,SPEEDS,ITEMS,ITEM_NAME,CROPS,SHOP,SHOP_BY,GOALS,
   GAME,HATS,sizeOk,newState,fixState,resizeFarm,tankCap,costOf,afford,updateFarm,doAction,makeBuiltins,buy,compile,lv,tile,actTime,KW,warned};
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -2459,7 +2473,8 @@ function hl(src){
 }
 let errLine=0,curLine=0,nLines=0;
 function renderGutter(){
-  let h='';for(let i=1;i<=nLines;i++)h+=`<span class="${i===errLine?'err':i===curLine?'cur':''}">${i}</span>`;
+  const bp=BPS[files[cur]&&files[cur].name]||new Set();
+  let h='';for(let i=1;i<=nLines;i++)h+=`<span data-ln="${i}" class="${i===errLine?'err':i===curLine?(run&&run.paused?'cur ps':'cur'):''}${bp.has(i)?' bp':''}">${i}</span>`;
   gut.innerHTML=h;
 }
 function syncScroll(){hlEl.scrollTop=ta.scrollTop;hlEl.scrollLeft=ta.scrollLeft;gut.parentNode.scrollTop=ta.scrollTop}
@@ -2722,7 +2737,7 @@ $('keys').addEventListener('click',e=>{
 let run=null;
 const runBtn=$('run');
 function setStatus(t){$('status').textContent=t}
-function startRun(){
+function startRun(stepFirst){
   C.warned.clear();errLine=0;
   let prog;
   try{prog=C.compile(files[0].code)}
@@ -2733,13 +2748,52 @@ function startRun(){
     try{return C.compile(f.code)}catch(e){if(!e.file)e.file=name;throw e}
   };
   const r=new C.Runner(prog,C.makeBuiltins(),{file:'main',importer});
-  run={r,gen:r.run(),wait:0,resume:undefined};
+  run={r,gen:r.run(),wait:0,resume:undefined,paused:false,stepping:!!stepFirst};
+  r.dbg=(file,line)=>!!run&&(run.stepping||(BPS[file]&&BPS[file].has(line)));
   runBtn.textContent=t('stop');runBtn.classList.add('stop');
-  setStatus(t('running'));logMsg(t('startRun'),'info');renderGutter();
+  setStatus(t('running'));logMsg(t('startRun'),'info');renderGutter();renderDbg();
 }
+/* ---------- Gỡ lỗi: tạm dừng, chạy tiếp, từng bước, điểm dừng ---------- */
+const BPS={};
+function pauseAt(){
+  run.paused=true;run.stepping=false;
+  const f=run.r.file,ln=run.r.line;
+  const fi=files.findIndex(x=>x.name===f);if(fi>=0&&fi!==cur)showFile(fi);
+  curLine=ln;renderGutter();setStatus(t('pausedAt',ln));renderDbg();
+  const lh=parseFloat(getComputedStyle(ta).lineHeight)||23,top=(ln-1)*lh;if(top<ta.scrollTop||top>ta.scrollTop+ta.clientHeight-lh*2)ta.scrollTop=Math.max(0,top-lh*3);
+}
+function togglePause(){
+  if(!run)return;
+  if(run.paused){run.paused=false;setStatus(t('running'));renderDbg()}
+  else{run.stepping=true}
+}
+function stepOnce(){
+  if(!run){startRun(true);return}
+  if(run.paused){run.stepping=true;run.paused=false}
+  else run.stepping=true;
+}
+function dbgVal(v){let x;try{x=C.repr(v)}catch(e){x='?'}if(v&&v.kind==='fn')x='def '+v.name+'()';return x.length>40?x.slice(0,39)+'…':x}
+function renderDbg(){
+  const pb=$('pausebtn'),box=$('dbg');
+  pb.hidden=!run;pb.textContent=t(run&&run.paused?'resume':'pause');pb.setAttribute('aria-pressed',!!(run&&run.paused));
+  if(!run||!run.paused){box.hidden=true;return}
+  const rows=[],seen=new Set();
+  for(let e=run.r.env;e;e=e.parent){for(const [k,v] of e.vars){if(seen.has(k))continue;seen.add(k);rows.push([k,v,!!e.parent])}}
+  if(run.r.g&&run.r.env!==run.r.g)for(const [k,v] of run.r.g.vars)if(!seen.has(k)){seen.add(k);rows.push([k,v,false])}
+  const vars=rows.filter(r=>!(r[1]&&r[1].kind==='fn'));
+  box.hidden=false;
+  box.innerHTML=`<b>${esc(t('dbgVars'))}</b>`+(vars.length?vars.map(([k,v,loc])=>`<span class="dv${loc?' loc':''}"><code>${esc(k)}</code> = <code>${esc(dbgVal(v))}</code></span>`).join(''):`<span class="dv none">${esc(t('dbgNone'))}</span>`);
+}
+$('pausebtn').onclick=togglePause;$('stepbtn').onclick=stepOnce;
+gut.parentNode.addEventListener('click',e=>{
+  const sp=e.target.closest('span[data-ln]');if(!sp)return;
+  const f=files[cur].name,ln=+sp.dataset.ln;BPS[f]=BPS[f]||new Set();
+  if(BPS[f].has(ln))BPS[f].delete(ln);else BPS[f].add(ln);
+  renderGutter();
+});
 function stopRun(msg){
   if(!run)return;
-  run=null;curLine=0;renderGutter();
+  run=null;curLine=0;renderGutter();renderDbg();
   runBtn.textContent=t('run');runBtn.classList.remove('stop');
   if(msg)logMsg(msg,'info');
   setStatus(t('ready'));save();
@@ -2758,6 +2812,7 @@ function showError(e){
 function toggleRun(){if(run)stopRun(t('stopped'));else startRun()}
 runBtn.onclick=toggleRun;
 function stepRun(dt){
+  if(run.paused)return;
   run.wait=Math.max(run.wait-dt,-C.actTime()*2);
   const t0=performance.now();
   while(run&&run.wait<=0){
@@ -2765,6 +2820,7 @@ function stepRun(dt){
     try{x=run.gen.next(run.resume)}catch(e){if(e&&!e.file)e.file=run&&run.r.file;showError(e);return}
     run.resume=undefined;
     if(x.done){stopRun(t('finished'));return}
+    if(x.value===C.DBG){pauseAt();return}
     if(x.value===C.TICK){if(performance.now()-t0>9)break;continue}
     let res;
     try{res=C.doAction(x.value)}catch(e){if(!e.file)e.file=run.r.file;showError(e);return}
@@ -3000,6 +3056,7 @@ function applyLang(){
   document.documentElement.lang=I.lang;
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
   set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');
+  set('stepbtn','step');$('stepbtn').title=t('stepTip');$('gut').title=t('bpTip');renderDbg();
   set('winT','winTitle');set('winP','winText');set('winok','winOk');
   set('svAcctT','svAcctT');set('svFileT','svFileT');set('svFileP','svFileP');set('svExport','svExport');set('svImport','svImport');
   set('svCodeT','svCodeT');set('svCodeP','svCodeP');set('svCopy','svCopy');set('svLoad','svLoad');set('svYes','svYes');set('svNo','svNo');
