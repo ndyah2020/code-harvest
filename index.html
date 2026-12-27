@@ -444,6 +444,7 @@ const UI={
   onSoil:['Plain soil (Soil) only','Chỉ đất thường (Soil)'],onTilled:['Tilled soil only (till() first)','Chỉ ruộng đã cày (gọi till() trước)'],onAny:['Any plot','Mọi ô'],
   pGrow:['Growth time','Thời gian lớn'],secs:['{0} s','{0} giây'],pSeed:['Seed cost','Giá hạt'],free:['Free','Miễn phí'],pHarvest:['Harvest gives','Khi gặt được'],pHow:['How to grow it','Cách trồng'],pEx:['Example','Ví dụ'],
   goTo:['Show "{0}"','Xem "{0}"'],zoomIn:['Zoom in','Phóng to'],zoomOut:['Zoom out','Thu nhỏ'],zoomNext:['Show the next unlock','Xem mục nên mua tiếp'],
+  noDef:['No def {0}(...) in your files.','Không thấy def {0}(...) trong các file của bạn.'],
   needSize:['Expand the farm to at least {0}×{0} first.','Mở rộng rẫy lên ít nhất {0}×{0} trước đã.'],
   acTip:['Tab to insert · ↑↓ then Enter · tap on phone · Esc to close','Tab để điền · ↑↓ rồi Enter · chạm trên điện thoại · Esc để đóng'],acFile:['your code file','file code của bạn'],acMine:['your function','hàm bạn tự viết'],owned:['Owned','Đã có'],buy:['Buy','Mua'],needFirst:['Needs "{0}" first','Cần "{0}" trước'],
   level:['Level {0}/{1}','Cấp {0}/{1}'],bought:['Bought: {0}','Đã mua: {0}'],need:['Needs {0}','Cần {0}'],
@@ -631,7 +632,7 @@ const P=[
   ["Cần tên hàm sau def","A function name is needed after def"],["Cần tên tham số","A parameter name is needed"],["Cần tên biến","A variable name is needed"],
   ["Thiếu '(' sau tên hàm","Missing '(' after the function name"],["Thiếu ')' khi gọi hàm","Missing ')' in the function call"],
   ["Thiếu dấu ':' ở cuối dòng","Missing ':' at the end of the line"],["Thiếu ']' để đóng danh sách","Missing ']' to close the list"],
-  ["Thiếu ')'","Missing ')'"],["change_hat() cần một chiếc nón: No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown","change_hat() needs a hat: No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown"],["Thiếu ']'","Missing ']'"],
+  ["Thiếu ')'","Missing ')'"],[/Không có hàm "(\w+)" trong file (\w+)/,'There is no function "$1" in the file $2'],["Cần tên hàm hoặc '*' sau import","A function name or '*' is needed after import"],["Cần tên hàm sau dấu phẩy","A function name is needed after the comma"],["Cần tên file sau dấu phẩy","A file name is needed after the comma"],["change_hat() cần một chiếc nón: No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown","change_hat() needs a hat: No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown"],["Thiếu ']'","Missing ']'"],
   ["Bồn nước đã cạn. Đợi một lát cho nước đầy lại, hoặc kiểm tra get_tank() trước khi tưới.","The water tank is empty. Wait for it to refill, or check get_tank() before watering."],
   ["Không đủ 2 Rau để bón phân.","Not enough Spinach (2) to fertilize."],
   [/(.+) chỉ mọc trên ruộng đã cày\. Gọi till\(\) trước khi plant\((\w+)\)\./,(m,c,k)=>`${cropEN(c)} only grows on tilled soil. Call till() before plant(${k}).`],
@@ -806,9 +807,12 @@ function parse(src,feat){
         case 'break':case 'continue':case 'pass':{nx();endSimple();return {k:tk.v,line:tk.line}}
         case 'import':case 'from':{
           if(!feat.def)throw err(`Chưa mở khóa 'import'. Mua "Hàm tự viết" trong Cửa hàng.`);
-          nx();const name=expect('NAME',undefined,'Cần tên file sau '+tk.v).v;
-          if(tk.v==='from'){expect('KW','import',"Thiếu 'import' sau tên file");expect('OP','*',"Thiếu '*' sau import")}
-          endSimple();return {k:'import',name,line:tk.line};
+          nx();const names=[expect('NAME',undefined,'Cần tên file sau '+tk.v).v];let want=null;
+          if(tk.v==='from'){expect('KW','import',"Thiếu 'import' sau tên file");
+            if(isOp('*'))nx();
+            else{want=[expect('NAME',undefined,"Cần tên hàm hoặc '*' sau import").v];while(isOp(',')){nx();want.push(expect('NAME',undefined,'Cần tên hàm sau dấu phẩy').v)}}}
+          else while(isOp(',')){nx();names.push(expect('NAME',undefined,'Cần tên file sau dấu phẩy').v)}
+          endSimple();return {k:'import',names,want,line:tk.line};
         }
         case 'global':{
           need('var');nx();const names=[expect('NAME',undefined,'Cần tên biến sau global').v];
@@ -1058,14 +1062,17 @@ class Runner{
       }
       case 'def':this.setVar(env,s.name,{kind:'fn',name:s.name,params:s.params,body:s.body,closure:env,file:this.file});return;
       case 'import':{
-        if(this.loaded.has(s.name))return;
-        if(!this.importer)throw new ScriptError(`Không có file "${s.name}"`,s.line);
-        const prog=this.importer(s.name,s.line);
-        this.loaded.add(s.name);
-        const pf=this.file,pl=s.line;this.file=s.name;
-        try{yield* this.block(prog,this.g)}
-        catch(x){if(x instanceof ScriptError&&!x.file)x.file=this.file;throw x}
-        finally{this.file=pf;this.line=pl}
+        for(const name of s.names){
+          if(this.loaded.has(name))continue;
+          if(!this.importer)throw new ScriptError(`Không có file "${name}"`,s.line);
+          const prog=this.importer(name,s.line);
+          this.loaded.add(name);
+          const pf=this.file,pl=s.line;this.file=name;
+          try{yield* this.block(prog,this.g)}
+          catch(x){if(x instanceof ScriptError&&!x.file)x.file=this.file;throw x}
+          finally{this.file=pf;this.line=pl}
+        }
+        if(s.want)for(const w of s.want){const v=this.g.vars.get(w);if(!v||v.file!==s.names[0])throw new ScriptError(`Không có hàm "${w}" trong file ${s.names[0]}`,s.line)}
         return;
       }
       case 'return':
@@ -2407,7 +2414,7 @@ const CMDS=[
   ['till()',['Turns plain soil into tilled soil, or tilled soil back into plain soil. It clears the crop on the plot.','Cày đất thường thành ruộng, hoặc lấp ruộng về đất thường. Lệnh này xóa cây trên ô.'],'plow','till()',['Soil becomes Tilled, or back','Soil thành Tilled, hoặc ngược lại']],
   ['Rice, Grain, Soil, Tilled',['Rice is the seed for plant(), Grain is what rice gives, Soil and Tilled are what get_ground() returns.','Rice là hạt để plant(), Grain là thứ lúa cho khi gặt, Soil và Tilled là kết quả của get_ground().'],'plow','plant(Rice)',['a rice seed on a tilled plot','một hạt lúa trên ô ruộng']],
   ['def name(a, b):  return value',['Makes your own command. The indented lines run each time you call name(...). return sends a value back.','Tạo lệnh của riêng bạn. Các dòng thụt lề chạy mỗi lần bạn gọi name(...). return trả một giá trị về.'],'def','def double(n):',['starts a command named double that takes n','bắt đầu một lệnh tên double nhận n']],
-  ['import file, from file import *',['Runs another code file once so you can use its functions. Write the file name without .ch.','Chạy một file code khác một lần để dùng các hàm trong đó. Viết tên file không kèm .ch.'],'def','import utils',['functions in utils.ch work in main','các hàm trong utils.ch dùng được trong main']],
+  ['import a, b, from file import f, g',['Runs other code files once so you can use their functions. Separate several names with commas. Write file names without .ch. Ctrl + click (Cmd + click on Mac) a function name to open the file where it is written.','Chạy các file code khác một lần để dùng các hàm trong đó. Nhiều tên thì cách nhau bằng dấu phẩy. Viết tên file không kèm .ch. Ctrl + click (Cmd + click trên Mac) vào tên hàm để mở file chứa hàm đó.'],'def','import utils, tools',['functions in utils.ch and tools.ch work in main','các hàm trong utils.ch và tools.ch dùng được trong main']],
   ['water()',['Waters this plot for 1 water from the tank. A wet plot grows twice as fast for a while. Returns False when the tank is empty.','Tưới ô này, tốn 1 lượt nước trong bồn. Ô ướt lớn nhanh gấp đôi trong một lúc. Trả về False khi bồn cạn.'],'water','water()',['the plot turns wet','ô chuyển sang ướt']],
   ['get_water()',['Returns how wet this plot is, from 0 (dry) to 1 (just watered).','Trả về độ ẩm của ô, từ 0 (khô) đến 1 (vừa tưới).'],'water','get_water() < 0.2',['True when almost dry','True khi ô gần khô']],
   ['get_tank()',['Returns how many waterings are left in the tank. It refills over time.','Trả về số lượt nước còn trong bồn. Bồn tự đầy lại theo thời gian.'],'water','get_tank() > 0',['True while there is water','True khi bồn còn nước']],
@@ -2566,7 +2573,7 @@ function acItems(word,isAttr,line){
   const w=word.toLowerCase(),out=[];
   const push=(label,ins,kind,doc,caret)=>{if(label.toLowerCase().startsWith(w)&&label!==word&&!out.some(o=>o.label===label))out.push({label,ins,kind,doc,caret})};
   if(isAttr){for(const [n,sig,need] of AC_METH)if(acOn(need))push(n,sig.endsWith('()')?n+'()':n+'(',  'f',sig,null);return out}
-  if(/^\s*(import|from)\s+\w*$/.test(line)){files.forEach((f,i)=>{if(i!==cur&&f.name!=='main')push(f.name,f.name,'u',t('acFile'))});return out}
+  if(/^\s*(import\s+(\w+\s*,\s*)*|from\s+)\w*$/.test(line)){files.forEach((f,i)=>{if(i!==cur&&f.name!=='main')push(f.name,f.name,'u',t('acFile'))});return out}
   const mine=new Map();
   files.forEach(f=>{for(const m of f.code.matchAll(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/gm))mine.set(m[1],m[1]+'('+m[2].trim()+')')});
   for(const [n,sig,need] of AC_FN)if(acOn(need))push(n,sig.endsWith('()')?n+'()':n+'(','f',sig,null);
@@ -2630,6 +2637,21 @@ ta.addEventListener('input',e=>{if(e.inputType&&!/^insert/.test(e.inputType)&&e.
 ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta)acClose()},120));
 ta.addEventListener('scroll',acClose);
 ta.addEventListener('click',acClose);
+/* Ctrl + click (Cmd + click trên Mac) vào tên hàm: mở file có def của hàm đó */
+ta.addEventListener('click',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;
+  const v=ta.value,p=ta.selectionStart;let a=p,b=p;
+  while(a>0&&/\w/.test(v[a-1]))a--;while(b<v.length&&/\w/.test(v[b]))b++;
+  const w=v.slice(a,b);if(!w||!/^[A-Za-z_]/.test(w)||C.KW.has(w)||FUNCS.has(w)||CONSTS.has(w))return;
+  const re=new RegExp('^([ \\t]*)def[ \\t]+'+w+'[ \\t]*\\(','m');
+  const order=[cur,...files.map((_,i)=>i).filter(i=>i!==cur)];
+  for(const i of order){const m=re.exec(files[i].code);if(!m)continue;
+    e.preventDefault();if(i!==cur)showFile(i);
+    const at=m.index+m[1].length+4;ta.focus();ta.setSelectionRange(at,at+w.length);
+    const row=files[i].code.slice(0,m.index).split('\n').length-1,lh=parseFloat(getComputedStyle(ta).lineHeight)||22;ta.scrollTop=Math.max(0,row*lh-60);syncScroll();
+    return}
+  logMsg(t('noDef',w),'warn');
+});
 ta.addEventListener('keydown',e=>{
   if($('ac').hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();acNav=true;acIdx=(acIdx+(e.key==='ArrowDown'?1:acList.length-1))%acList.length;acRender(ta.selectionStart);return}
