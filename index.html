@@ -613,6 +613,7 @@ const SHOP_EN={
   ov:['Lavender seeds: Lavender','Unlocks Lavender, which grows only on plain soil (Soil). Each seed costs 2 Power. When you harvest it, each different kind of crop on the 8 plots around it adds 1 Honey.'],
   yOv:['Lavender fertilizer',l=>`Each lavender harvest gives ×${l+2} instead of ×${l+1}.`],
   hive:['Beehive',l=>`Each lavender gives more base Honey: ${l+2} instead of ${l+1}, before the crops around it are added.`],
+  market:['Market: trade, price','Unlocks trade(item, amount, want) to sell amount of item for want, and price(item) to see its price. The market keeps 20%. The more you sell of one item, the lower its price goes, and then it slowly comes back.'],
   carrot:['Carrot seeds: Carrot','Unlocks Carrot, which grows underground on tilled soil. Each seed costs 2 Grain. A ripe carrot keeps growing up to size 9 but may crack (a cracked one gives 1). measure() tells its size, so you can choose when to pull it.'],
   yCr:['Carrot fertilizer',l=>`Each carrot harvest gives ×${l+2} instead of ×${l+1}.`],
   cactus:['Cactus: Cactus, swap','Unlocks Cactus on tilled soil (each seed costs 1 Carrot) and swap(direction), which swaps this plot\'s crop with the next plot. Each cactus has a size from 0 to 9, see measure(). If every ripe cactus is in rising order toward East and North, one harvest takes them all: n cacti give n × n.'],
@@ -634,7 +635,7 @@ const VI2EN_SHOP={};
 I.bindShop=shop=>{shop.forEach(it=>{if(SHOP_EN[it.id])VI2EN_SHOP[it.name]=SHOP_EN[it.id][0]})};
 
 /* ---------- Mục tiêu ---------- */
-const GOALS_EN=["Press Run so the robot harvests its first spinach", "Collect 5 Spinach and buy While loop", "Buy \"Conditions: if, elif, else\" so you only harvest ripe spinach", "Expand the farm to 2 plots", "Use move(East) so the robot walks to the second plot and harvests both", "Buy \"Position: get_x, get_y\" so the robot knows which plot it is on", "Buy \"Operators\"", "Expand both width and height to get 4 plots", "Buy \"Variables: x = 1\"", "Buy \"Sensors: get_crop, get_ground\"", "Buy \"For loop: for, range\"", "Expand the farm to 9 plots (3×3)", "Buy \"Plow: till, plant, Rice seeds\"", "Collect 30 Grain in total", "Buy \"Functions: def, return, import\"", "Buy \"Watering: water, get_water\"", "Buy \"Weather: get_weather\"", "Buy \"Chili seeds: Chili\"", "Harvest 5 or more Chili from one plant", "Buy \"Melon seeds: Melon, measure\"", "Harvest a melon with sweetness 9", "Buy \"Pumpkin seeds: Pumpkin\"", "Harvest a pumpkin patch of 9 or more", "Buy \"Carrot seeds: Carrot\"", "Pull a carrot of size 6 or more", "Buy \"Sunflower seeds: Sunflower\"", "Harvest the sunflower with the most petals on the farm for the bonus", "Buy \"Farm map: crop_at, measure_at\"", "Buy \"Lavender seeds: Lavender\"", "Harvest a lavender that gives 5 Honey or more", "Buy \"Cactus: Cactus, swap\"", "Harvest a whole field of sorted cacti at once, 4 or more", "Buy \"Helper robots: spawn_robot\"", "Have 2 robots working at the same time", "Buy \"Corn seeds: Corn\"", "Collect 100 Corn in total", "Buy \"Maze: grow_maze, can_move\"", "Find the treasure in the middle of the maze", "Expand the farm to 12×12", "Buy Golden Robot"];
+const GOALS_EN=["Press Run so the robot harvests its first spinach", "Collect 5 Spinach and buy While loop", "Buy \"Conditions: if, elif, else\" so you only harvest ripe spinach", "Expand the farm to 2 plots", "Use move(East) so the robot walks to the second plot and harvests both", "Buy \"Position: get_x, get_y\" so the robot knows which plot it is on", "Buy \"Operators\"", "Expand both width and height to get 4 plots", "Buy \"Variables: x = 1\"", "Buy \"Sensors: get_crop, get_ground\"", "Buy \"For loop: for, range\"", "Expand the farm to 9 plots (3×3)", "Buy \"Plow: till, plant, Rice seeds\"", "Collect 30 Grain in total", "Buy \"Functions: def, return, import\"", "Buy \"Watering: water, get_water\"", "Buy \"Weather: get_weather\"", "Buy \"Chili seeds: Chili\"", "Harvest 5 or more Chili from one plant", "Buy \"Melon seeds: Melon, measure\"", "Harvest a melon with sweetness 9", "Buy \"Pumpkin seeds: Pumpkin\"", "Harvest a pumpkin patch of 9 or more", "Buy \"Market: trade, price\"", "Trade at the market once", "Buy \"Carrot seeds: Carrot\"", "Pull a carrot of size 6 or more", "Buy \"Sunflower seeds: Sunflower\"", "Harvest the sunflower with the most petals on the farm for the bonus", "Buy \"Farm map: crop_at, measure_at\"", "Buy \"Lavender seeds: Lavender\"", "Harvest a lavender that gives 5 Honey or more", "Buy \"Cactus: Cactus, swap\"", "Harvest a whole field of sorted cacti at once, 4 or more", "Buy \"Helper robots: spawn_robot\"", "Have 2 robots working at the same time", "Buy \"Corn seeds: Corn\"", "Collect 100 Corn in total", "Buy \"Maze: grow_maze, can_move\"", "Find the treasure in the middle of the maze", "Expand the farm to 12×12", "Buy Golden Robot"];
 I.goal=(g,i)=>vi()||!GOALS_EN[i]?g.text:GOALS_EN[i];
 
 /* ---------- Thông báo lỗi / error messages ---------- */
@@ -661,7 +662,7 @@ const P=[
   ["Chương trình chạy rất lâu mà robot không làm gì cả. Có thể bị lặp vô hạn.","The program ran a long time without the robot doing anything. It may be an infinite loop."],
   ["Danh sách quá dài","The list is too long"],
   ["Gọi hàm lồng nhau quá sâu (đệ quy không có điểm dừng?)","Function calls are nested too deep (recursion without a stop?)"],
-  ["Lệnh lạ ","Unknown command "],["Rẫy đang là mê cung nên chưa gieo được. Tìm kho báu và harvest() ở đó trước.","The farm is a maze right now, so nothing can be planted. Find the treasure and harvest() there first."],["move_to() không đi xuyên tường mê cung được. Dùng move() và can_move().","move_to() cannot pass the maze walls. Use move() and can_move()."],["Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.","The vines withered and the maze is gone, with the treasure still in it."],["grow_maze() cần rẫy từ 3×3 trở lên","grow_maze() needs a farm of at least 3×3"],["Không đủ 20 Ngô để trồng mê cung.","Not enough Corn: a maze costs 20 Corn."],["spawn_robot() chỉ chạy được khi bấm Chạy","spawn_robot() only works when you press Run"],["spawn_robot() cần một hàm do bạn viết bằng def, ví dụ spawn_robot(work)","spawn_robot() needs a function you wrote with def, for example spawn_robot(work)"],["Hàm cho spawn_robot() không được có tham số","The function for spawn_robot() must take no parameters"],["Thiếu dấu đóng ngoặc ) hoặc ]","Missing a closing ) or ]"],
+  ["Lệnh lạ ","Unknown command "],["trade() cần ba giá trị: món bán, số lượng (số nguyên) và món muốn lấy, ví dụ trade(Spinach, 100, Grain)","trade() needs three values: the item to sell, an amount (a whole number) and the item you want, for example trade(Spinach, 100, Grain)"],["Chợ chỉ đổi các món bạn đã mở khóa","The market only trades items you have unlocked"],["Không đủ hàng để bán ở chợ.","You do not have that many to sell at the market."],["price() cần một món, ví dụ price(Pumpkin)","price() needs an item, for example price(Pumpkin)"],["Rẫy đang là mê cung nên chưa gieo được. Tìm kho báu và harvest() ở đó trước.","The farm is a maze right now, so nothing can be planted. Find the treasure and harvest() there first."],["move_to() không đi xuyên tường mê cung được. Dùng move() và can_move().","move_to() cannot pass the maze walls. Use move() and can_move()."],["Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.","The vines withered and the maze is gone, with the treasure still in it."],["grow_maze() cần rẫy từ 3×3 trở lên","grow_maze() needs a farm of at least 3×3"],["Không đủ 20 Ngô để trồng mê cung.","Not enough Corn: a maze costs 20 Corn."],["spawn_robot() chỉ chạy được khi bấm Chạy","spawn_robot() only works when you press Run"],["spawn_robot() cần một hàm do bạn viết bằng def, ví dụ spawn_robot(work)","spawn_robot() needs a function you wrote with def, for example spawn_robot(work)"],["Hàm cho spawn_robot() không được có tham số","The function for spawn_robot() must take no parameters"],["Thiếu dấu đóng ngoặc ) hoặc ]","Missing a closing ) or ]"],
   ["Thụt lề không khớp với các dòng phía trên","Indentation does not match the lines above"],
   ["append() cần đúng 1 giá trị","append() needs exactly 1 value"],
   [/(\w+)\(\) cần một hướng: North, South, East hoặc West/,"$1() needs a direction: North, South, East or West"],
@@ -1281,6 +1282,11 @@ const WDURS=[15,25,40], PUMP=[2,1.4,1,0.7], SWEETMIN=[1,3,5], ROT=[0.15,0.1,0.06
 const wdur=s=>WDURS[Math.min(lv(s,'wlong'),2)];
 const ITEMS=['Rau','Thoc','Ot','Dua','Bi','Nl','Mat','Cr','Xr','Ng','Vg'];
 const BOTS=[0,1,2,4,8];
+/* market: each item has a base value; selling lowers its price, which recovers slowly */
+const VALUE={Rau:1,Thoc:2,Ot:4,Dua:10,Bi:3,Nl:4,Mat:20,Cr:5,Xr:3,Ng:6,Vg:50};
+const ITEM_LOCK={Thoc:'plow',Ot:'ot',Dua:'dua',Bi:'bi',Nl:'sun',Mat:'ov',Cr:'carrot',Xr:'cactus',Ng:'corn',Vg:'maze'};
+const itemOpen=(s,k)=>k in VALUE&&(!ITEM_LOCK[k]||lv(s,ITEM_LOCK[k])>0);
+const priceOf=(s,k)=>VALUE[k]*((s.mkt&&s.mkt[k])||1);
 const maxBots=s=>1+BOTS[Math.min(lv(s,'bots'),4)];
 const WEATHERS=['Sunny','Cloudy','Rain'];
 /* Tên dùng trong code luôn là tiếng Anh; bên trong game vẫn giữ mã cũ để bản lưu không hỏng */
@@ -1347,6 +1353,7 @@ const SHOP=[
   {id:'ov',name:'Hạt Oải hương: Lavender',desc:'Mở hạt Lavender (oải hương), chỉ mọc trên đất thường (Soil), mỗi hạt tốn 2 Năng lượng. Khi hái, mỗi loại cây khác nhau trong 8 ô xung quanh cho thêm 1 Mật ong.',cost:{Nl:2000,Bi:5000},req:'sun'},
   {id:'yOv',name:'Phân bón oải hương',levels:[{Mat:250},{Mat:1000},{Mat:3500}],desc:l=>`Mỗi lần hái oải hương được ×${l+1} lên ×${l+2}.`,req:'ov'},
   {id:'hive',name:'Tổ ong',levels:[{Mat:400},{Mat:1800}],desc:l=>`Mỗi cây oải hương cho thêm Mật cơ bản: từ ${l+1} lên ${l+2} trước khi cộng các loại cây xung quanh.`,req:'ov'},
+  {id:'market',name:'Chợ: trade, price',desc:'Mở trade(item, amount, want) để bán amount món item lấy want, và price(item) để xem giá. Chợ lấy 20% tiền công. Bán càng nhiều một loại thì giá loại đó càng hạ, rồi từ từ lên lại.',cost:{Bi:300,Dua:100},req:'bi'},
   {id:'carrot',name:'Hạt Cà rốt: Carrot',desc:'Mở hạt Carrot (cà rốt), mọc dưới đất trên ruộng, mỗi hạt tốn 2 Thóc. Củ chín vẫn lớn tiếp tới cỡ 9 nhưng có thể bị nứt (nứt chỉ cho 1). measure() cho biết cỡ củ để chọn lúc nhổ.',cost:{Bi:150,Dua:80},req:'bi'},
   {id:'yCr',name:'Phân bón cà rốt',levels:[{Cr:60},{Cr:250},{Cr:800}],desc:l=>`Mỗi lần nhổ cà rốt được ×${l+1} lên ×${l+2}.`,req:'carrot'},
   {id:'cactus',name:'Xương rồng: Cactus, swap',desc:'Mở hạt Cactus (xương rồng) trên ruộng, mỗi hạt tốn 1 Cà rốt, và swap(direction) để đổi chỗ cây với ô bên cạnh. Mỗi cây có cỡ 0 đến 9, xem bằng measure(). Nếu mọi xương rồng chín đều xếp tăng dần về East và North thì một lần gặt lấy cả rẫy: n cây cho n × n.',cost:{Cr:120},req:'carrot'},
@@ -1385,6 +1392,8 @@ const GOALS=[
   {text:'Hái một quả dưa ngọt 9',done:s=>s.stats.bestDua>=9},
   {text:'Mua "Hạt Bí ngô: Pumpkin"',done:s=>lv(s,'bi')>0},
   {text:'Gặt một vạt bí ngô từ 9 quả trở lên',done:s=>s.stats.bestBi>=9},
+  {text:'Mua "Chợ: trade, price"',done:s=>lv(s,'market')>0},
+  {text:'Đổi hàng ở chợ một lần',done:s=>(s.stats.trades||0)>=1},
   {text:'Mua "Hạt Cà rốt: Carrot"',done:s=>lv(s,'carrot')>0},
   {text:'Nhổ một củ cà rốt cỡ 6 trở lên',done:s=>(s.stats.bestCr||0)>=6},
   {text:'Mua "Hạt Hướng dương: Sunflower"',done:s=>lv(s,'sun')>0},
@@ -1467,6 +1476,7 @@ function updateFarm(dt){
     if(s.wx.k==='Sunny'){gm*=1.25;dry=2}
   }
   const rain=lv(s,'weather')&&s.wx&&s.wx.k==='Rain';
+  if(s.mkt)for(const k in s.mkt){s.mkt[k]+=(1-s.mkt[k])*Math.min(1,dt*0.01);if(s.mkt[k]>0.999)delete s.mkt[k]}
   if(s.maze){s.maze.age=(s.maze.age||0)+dt;if(s.maze.age>MAZE_LIFE){s.maze=null;GAME.log(TRM('Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.'),'warn');GAME.onChange()}}
   if(lv(s,'sense')&&s.w*s.h>=16&&!s.maze){
     const pests=s.farm.filter(t=>t.pest).length,cap=1+Math.floor(s.w*s.h/24);
@@ -1675,6 +1685,20 @@ function doAction(r){
       if(a.length!==1||!d)throw new ScriptError('can_move() cần một hướng: North, South, East hoặc West',r.line);
       return {v:s.maze?!mazeWall(s,s.rx,s.ry,d[0],d[1]):true,t:T*0.05};
     }
+    case 'trade':{
+      const [g,n,w]=a,G_=EN_ITEM[g],W_=EN_ITEM[w];
+      if(a.length!==3||!G_||!W_||!Number.isInteger(n))throw new ScriptError('trade() cần ba giá trị: món bán, số lượng (số nguyên) và món muốn lấy, ví dụ trade(Spinach, 100, Grain)',r.line);
+      if(!itemOpen(s,G_)||!itemOpen(s,W_))throw new ScriptError('Chợ chỉ đổi các món bạn đã mở khóa',r.line);
+      GAME.fx({k:'work',dur:T});
+      if(G_===W_||n<=0)return {v:0,t:T};
+      if((s.res[G_]||0)<n){warnOnce('Không đủ hàng để bán ở chợ.');return {v:0,t:T}}
+      const got=Math.floor(n*priceOf(s,G_)*0.8/priceOf(s,W_));
+      if(got<1)return {v:0,t:T};
+      s.res[G_]-=n;s.res[W_]=(s.res[W_]||0)+got;s.mkt=s.mkt||{};s.mkt[G_]=(s.mkt[G_]||1)*Math.pow(0.9985,n);
+      s.stats.trades=(s.stats.trades||0)+1;
+      GAME.fx({k:'gain',x:s.rx,y:s.ry,text:`+${got} ${root.BotI18n?root.BotI18n.item(W_):ITEM_NAME[W_]}`});GAME.onChange();
+      return {v:got,t:T};
+    }
     case 'swap':{
       const d=DIRS[a[0]];
       if(a.length!==1||!d)throw new ScriptError('swap() cần một hướng: North, South, East hoặc West',r.line);
@@ -1732,7 +1756,7 @@ function makeBuiltins(){
   val('Pumpkin','Pumpkin','bi');val('Rotten','Rotten','bi');val('Sunflower','Sunflower','sun');val('Power','Power','sun');val('Lavender','Lavender','ov');val('Honey','Honey','ov');val('Carrot','Carrot','carrot');val('Cactus','Cactus','cactus');val('Corn','Corn','corn');WEATHERS.forEach(w=>val(w,w,'weather'));val('Pest','Pest','sense');val('Vine','Vine','maze');val('Treasure','Treasure','maze');val('Gold','Gold','maze');
   ['move','harvest','can_harvest','wait','do_a_flip','change_hat'].forEach(n=>act(n));act('plant','plow');
   HATS.forEach(h=>val(h,h));
-  act('till','plow');act('water','water');act('get_water','water');act('get_crop','sense');act('get_ground','sense');act('measure','dua');act('swap','cactus');act('spawn_robot','bots');act('grow_maze','maze');act('can_move','maze');act('fertilize','fert');act('look','look');act('get_growth','clock');
+  act('till','plow');act('water','water');act('get_water','water');act('get_crop','sense');act('get_ground','sense');act('measure','dua');act('swap','cactus');act('spawn_robot','bots');act('grow_maze','maze');act('trade','market');act('can_move','maze');act('fertilize','fert');act('look','look');act('get_growth','clock');
   act('crop_at','map');act('measure_at','map');act('move_to','rail');act('sprinkle','sprinkler');
   const E=(m,l)=>new ScriptError(m,l);
   const n0=(name,a,l)=>{if(a.length)throw E(`${name}() không nhận tham số`,l)};
@@ -1742,6 +1766,7 @@ function makeBuiltins(){
   fn('get_height',(a,l)=>{n0('get_height',a,l);return GAME.s.h},'pos');
   fn('get_size',(a,l)=>{n0('get_size',a,l);return GAME.s.w},'pos');
   fn('get_time',(a,l)=>{n0('get_time',a,l);return Math.round(GAME.t*100)/100},'clock');
+  fn('price',(a,l)=>{const k=EN_ITEM[a[0]];if(a.length!==1||!k)throw E('price() cần một món, ví dụ price(Pumpkin)',l);return Math.round(priceOf(GAME.s,k)*100)/100},'market');
   fn('max_robots',(a,l)=>{n0('max_robots',a,l);return maxBots(GAME.s)},'bots');
   fn('get_weather',(a,l)=>{n0('get_weather',a,l);return GAME.s.wx?GAME.s.wx.k:'Sunny'},'weather');
   fn('get_tank',(a,l)=>{n0('get_tank',a,l);return Math.floor(GAME.s.tank)},'water');
@@ -1780,7 +1805,7 @@ function buy(id){
 }
 function compile(src){const s=GAME.s,f=id=>!!lv(s,id);return parse(src,{def:f('def'),for:f('loop'),while:f('while'),if:f('if'),ops:f('ops'),var:f('var'),list:f('list'),dict:f('dict')})}
 
-root.BotCore={mazeWall,BOTS,maxBots,WEATHERS,PyDict,ROT,PETALS,SIDE_COST,CROP_EN,EN_CROP,wdur,MAXSIDE,ScriptError,TICK,DBG,tokenize,parse,Runner,repr,typeName,SIZES,SPEEDS,ITEMS,ITEM_NAME,CROPS,SHOP,SHOP_BY,GOALS,
+root.BotCore={VALUE,priceOf,itemOpen,mazeWall,BOTS,maxBots,WEATHERS,PyDict,ROT,PETALS,SIDE_COST,CROP_EN,EN_CROP,wdur,MAXSIDE,ScriptError,TICK,DBG,tokenize,parse,Runner,repr,typeName,SIZES,SPEEDS,ITEMS,ITEM_NAME,CROPS,SHOP,SHOP_BY,GOALS,
   GAME,HATS,sizeOk,newState,fixState,resizeFarm,tankCap,costOf,afford,updateFarm,doAction,makeBuiltins,buy,compile,lv,tile,actTime,KW,warned};
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -2798,12 +2823,13 @@ const IP={
   corn:'M12 3c-2.5 0-3.5 4-3.5 8s1 8 3.5 8 3.5-4 3.5-8-1-8-3.5-8zM9 9h6M8.6 13h6.8M6 21c0-5 1-8 3-10M18 21c0-5-1-8-3-10',
   maze:'M3 3h18v18H3zM7 3v10M11 7v14M15 3v10M19 11h-4M7 17H3',
   chest:'M4 10h16v10H4zM4 10l2-5h12l2 5M11 13h2v3h-2z',
+  market:'M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7M10 20v-4h4v4',
   cloud:'M7 17h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1A3.5 3.5 0 0 0 7 17zM9 20l-1 2M13 20l-1 2M17 20l-1 2',
   cactus:'M10 21V6a2 2 0 0 1 4 0v15M10 14H8a1.5 1.5 0 0 1-1.5-1.5V9M14 12h2a1.5 1.5 0 0 0 1.5-1.5V7M7 21h10',
 };
 const NI={motor:'wrench',while:'loop',if:'branch',pos:'pin',ops:'ops',var:'box',sense:'eye',util:'wrench',loop:'repeat',list:'list',listx:'sort',dict:'book',wid:'wid',hei:'hei',clock:'clock',look:'binoc',grow:'sprout',
   sickle:'sickle',plow:'hoe',def:'fn',water:'drop',wlong:'mulch',pump:'pump',fert:'flask',seed:'seed',tank:'barrel',ot:'chili',dua:'melon',trellis:'grid',sweet:'star',yRau:'bag',yLua:'bag',yOt:'bag',yDua:'bag',
-  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',carrot:'carrot',yCr:'bag',cactus:'cactus',yXr:'bag',bots:'bots',corn:'corn',yNg:'bag',weather:'cloud',maze:'maze',yVg:'chest',gold:'trophy'};
+  bi:'pumpkin',care:'heart',yBi:'bag',sun:'sun',ySun:'bag',petals:'flower',sprinkler:'sprink',map:'map',rail:'rail',ov:'lav',yOv:'bag',hive:'hive',carrot:'carrot',yCr:'bag',cactus:'cactus',yXr:'bag',bots:'bots',corn:'corn',yNg:'bag',weather:'cloud',market:'market',maze:'maze',yVg:'chest',gold:'trophy'};
 const nIcon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[NI[id]]||IP.box}"/></svg>`;
 const NCROP={plow:'Lua',ot:'Ot',dua:'Dua',bi:'Bi',sun:'Hd',ov:'Ov',yRau:'Rau',yLua:'Lua',yOt:'Ot',yDua:'Dua',yBi:'Bi',ySun:'Hd',yOv:'Ov',sweet:'Dua',trellis:'Ot',care:'Bi',petals:'Hd',hive:'Ov',carrot:'Cr',yCr:'Cr',cactus:'Xr',yXr:'Xr',corn:'Ng',yNg:'Ng'};
 const CROP_HARV={
@@ -3154,6 +3180,8 @@ const CMDS=[
   ['max_robots()',['Returns how many robots can work at once, the main robot included.','Trả về số robot có thể làm cùng lúc, tính cả robot chính.'],'bots','max_robots()',['for example 2','ví dụ 2']],
   ['Corn',['Corn is the seed and the item. It grows slowly on tilled soil and gives 6 Corn.','Corn là hạt và cũng là tên vật phẩm. Ngô lớn chậm trên ruộng và cho 6 Ngô.'],'corn','plant(Corn)',['a corn plant on this tilled plot','một cây ngô trên ô ruộng này']],
   ['get_weather()',['Returns Sunny, Cloudy or Rain. Rain waters every plot. Sunny grows crops faster but dries the soil twice as fast.','Trả về Sunny, Cloudy hoặc Rain. Rain tưới mọi ô. Sunny làm cây lớn nhanh hơn nhưng đất khô nhanh gấp đôi.'],'weather','get_weather() == Rain',['True while it rains','True khi trời đang mưa']],
+  ['trade(item, amount, want)',['Sells amount of item at the market and returns how many want you got. The market keeps 20%, and selling a lot lowers the price.','Bán amount món item ở chợ và trả về số want nhận được. Chợ lấy 20%, bán nhiều thì giá hạ.'],'market','trade(Spinach, 100, Grain)',['100 Spinach become Grain','100 Rau đổi thành Thóc']],
+  ['price(item)',['Returns the current market price of an item, in Spinach.','Trả về giá chợ hiện tại của một món, tính theo Rau.'],'market','price(Pumpkin)',['for example 3','ví dụ 3']],
   ['grow_maze()',['For 20 Corn, vines cover the farm as a maze with a treasure in the middle. Needs a farm of 3×3 or more.','Tốn 20 Ngô, cây leo phủ kín rẫy thành mê cung có kho báu ở giữa. Cần rẫy từ 3×3 trở lên.'],'maze','grow_maze()',['the farm becomes a maze','rẫy thành mê cung']],
   ['can_move(direction)',['Returns False if a maze wall blocks that direction, otherwise True.','Trả về False nếu tường mê cung chặn hướng đó, nếu không thì True.'],'maze','can_move(North)',['True if no wall to the North','True nếu phía North không có tường']],
   ['Treasure, Vine, Gold',['In a maze get_crop() returns Vine, or Treasure on the treasure plot. harvest() there gives Gold.','Trong mê cung get_crop() trả về Vine, hoặc Treasure ở ô kho báu. harvest() ở đó cho Vàng (Gold).'],'maze','get_crop() == Treasure',['True on the treasure plot','True ở ô kho báu']],
@@ -3171,7 +3199,7 @@ document.querySelectorAll('#panel [role=tab]').forEach(t=>t.addEventListener('cl
 
 /* ---------- Editor ---------- */
 const ta=$('ta'),hlEl=$('hl'),gut=$('gutin');
-const FUNCS=new Set(['grow_maze','can_move','swap','spawn_robot','max_robots','get_weather','do_a_flip','change_hat','crop_at','measure_at','move_to','sprinkle','sorted','sum','move','harvest','plant','can_harvest','get_x','get_y','get_size','get_width','get_height','wait','print','len','abs','min','max','int','str','round','random','range','get_crop','get_ground','num_items','till','water','get_water','get_tank','measure','get_growth','get_time','look','fertilize']);
+const FUNCS=new Set(['trade','price','grow_maze','can_move','swap','spawn_robot','max_robots','get_weather','do_a_flip','change_hat','crop_at','measure_at','move_to','sprinkle','sorted','sum','move','harvest','plant','can_harvest','get_x','get_y','get_size','get_width','get_height','wait','print','len','abs','min','max','int','str','round','random','range','get_crop','get_ground','num_items','till','water','get_water','get_tank','measure','get_growth','get_time','look','fertilize']);
 const CONSTS=new Set(['North','South','East','West','Spinach','Rice','Grain','Chili','Melon','Soil','Tilled','Pumpkin','Rotten','Sunflower','Power','Lavender','Honey','Carrot','Cactus','Corn','Sunny','Cloudy','Rain','Pest','Vine','Treasure','Gold','No_Hat','Straw_Hat','Cap','Top_Hat','Flower_Crown','True','False','None']);
 const hlc=src=>hl(src).replace(/\n$/,'');
 function hl(src){
@@ -3255,7 +3283,7 @@ const AC_FN=[['move','move(direction)'],['do_a_flip','do_a_flip()'],['change_hat
   ['get_crop','get_crop()','sense'],['get_ground','get_ground()','sense'],['num_items','num_items(item)','sense'],
   ['range','range(n)','loop'],['len','len(x)','util'],['abs','abs(x)','util'],['min','min(a, b)','util'],['max','max(a, b)','util'],['int','int(x)','util'],['str','str(x)','util'],['round','round(x)','util'],['random','random()','util'],
   ['measure','measure()','dua'],['fertilize','fertilize()','fert'],['look','look(direction)','look'],['get_growth','get_growth()','clock'],['get_time','get_time()','clock'],
-  ['crop_at','crop_at(x, y)','map'],['measure_at','measure_at(x, y)','map'],['move_to','move_to(x, y)','rail'],['sprinkle','sprinkle()','sprinkler'],['swap','swap(direction)','cactus'],['spawn_robot','spawn_robot(function)','bots'],['max_robots','max_robots()','bots'],['get_weather','get_weather()','weather'],['grow_maze','grow_maze()','maze'],['can_move','can_move(direction)','maze'],
+  ['crop_at','crop_at(x, y)','map'],['measure_at','measure_at(x, y)','map'],['move_to','move_to(x, y)','rail'],['sprinkle','sprinkle()','sprinkler'],['swap','swap(direction)','cactus'],['spawn_robot','spawn_robot(function)','bots'],['max_robots','max_robots()','bots'],['get_weather','get_weather()','weather'],['trade','trade(item, amount, want)','market'],['price','price(item)','market'],['grow_maze','grow_maze()','maze'],['can_move','can_move(direction)','maze'],
   ['sorted','sorted(list)','listx'],['sum','sum(list)','listx']];
 const AC_KW=[['while','while'],['if','if'],['elif','if'],['else','if'],['for','loop'],['in','loop'],['def','def'],['return','def'],['import','def'],['from','def'],['global','def'],
   ['break','while'],['continue','while'],['pass',null],['and','ops'],['or','ops'],['not','ops'],['True',null],['False',null],['None',null]];
@@ -3281,7 +3309,7 @@ const AC_DOC={
   measure:['Melon sweetness or sunflower petals.','Độ ngọt của dưa hoặc số cánh hướng dương.'],fertilize:['Spend 2 Spinach to grow the crop here half way.','Tốn 2 Rau để cây ở đây lớn thêm nửa chặng.'],
   look:['The crop on the next plot in a direction.','Cây ở ô bên cạnh theo một hướng.'],get_growth:['How grown the crop here is, 0 to 1.','Cây ở đây đã lớn bao nhiêu, từ 0 đến 1.'],get_time:['Seconds passed in the game.','Số giây đã trôi qua trong game.'],
   crop_at:['The crop on plot (x, y).','Cây ở ô (x, y).'],measure_at:['measure() for plot (x, y).','measure() cho ô (x, y).'],move_to:['Walk the shortest way to (x, y).','Đi đường ngắn nhất tới (x, y).'],
-  sprinkle:['Water the 9 plots around the robot for 1 Power.','Tưới 9 ô quanh robot, tốn 1 Năng lượng.'],swap:['Swap the crop here with the next plot.','Đổi cây ở đây với ô bên cạnh.'],spawn_robot:['Start a helper robot that runs a function.','Thả robot phụ chạy một hàm.'],max_robots:['How many robots can work at once.','Số robot làm cùng lúc tối đa.'],get_weather:['Sunny, Cloudy or Rain.','Sunny, Cloudy hoặc Rain.'],grow_maze:['Turn the farm into a maze.','Biến rẫy thành mê cung.'],can_move:['False if a wall blocks that way.','False nếu tường chặn hướng đó.'],sorted:['A sorted copy of a list.','Bản sao đã sắp xếp của danh sách.'],sum:['The total of a list of numbers.','Tổng một danh sách số.'],
+  sprinkle:['Water the 9 plots around the robot for 1 Power.','Tưới 9 ô quanh robot, tốn 1 Năng lượng.'],swap:['Swap the crop here with the next plot.','Đổi cây ở đây với ô bên cạnh.'],spawn_robot:['Start a helper robot that runs a function.','Thả robot phụ chạy một hàm.'],max_robots:['How many robots can work at once.','Số robot làm cùng lúc tối đa.'],get_weather:['Sunny, Cloudy or Rain.','Sunny, Cloudy hoặc Rain.'],grow_maze:['Turn the farm into a maze.','Biến rẫy thành mê cung.'],trade:['Sell items for another item.','Bán hàng lấy món khác.'],price:['The market price of an item.','Giá chợ của một món.'],can_move:['False if a wall blocks that way.','False nếu tường chặn hướng đó.'],sorted:['A sorted copy of a list.','Bản sao đã sắp xếp của danh sách.'],sum:['The total of a list of numbers.','Tổng một danh sách số.'],
   while:['Repeat a block while a condition is True.','Lặp lại khối lệnh khi điều kiện còn True.'],if:['Run a block only when a condition is True.','Chỉ chạy khối lệnh khi điều kiện True.'],
   elif:['Another check after an if.','Kiểm tra thêm sau if.'],else:['Runs when no condition above was True.','Chạy khi các điều kiện trên đều sai.'],
   for:['Repeat a block once for each item.','Lặp khối lệnh một lần cho mỗi phần tử.'],in:['Used in for loops and to check membership.','Dùng trong vòng for và để kiểm tra có trong danh sách.'],
@@ -3487,6 +3515,8 @@ const SAMPLES=[
    c:'grow_maze()\nwhile get_crop() != Treasure:\n    d = [North, East, South, West][int(random() * 4)]\n    if can_move(d):\n        move(d)\nharvest()'},
   {id:'pest',req:['while','if','sense'],t:['Catch pests','Bắt sâu'],d:['If a pest sits here, harvest() catches it and the crop stays.','Nếu có sâu ở đây thì harvest() bắt sâu, cây vẫn còn.'],
    c:'while True:\n    if get_crop() == Pest:\n        harvest()\n    move(East)'},
+  {id:'trade',req:['if','ops','sense','market'],t:['Sell what you have too much of','Bán bớt đồ dư'],d:['When you have lots of Pumpkin, sell some for Melon.','Khi có nhiều Bí thì bán bớt lấy Dưa.'],
+   c:'if num_items(Pumpkin) > 1000:\n    trade(Pumpkin, 500, Melon)'},
   {id:'rail',req:['rail'],t:['Jump to a plot','Đi thẳng tới một ô'],d:['move_to takes the robot straight to the plot at x, y.','move_to đưa robot đi thẳng tới ô ở x, y.'],
    c:'move_to(0, 0)\nharvest()'},
 ];

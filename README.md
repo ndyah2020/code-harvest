@@ -27,6 +27,10 @@ Spinach, Rice, Chili, Melon, Pumpkin, Sunflower and Lavender, plus:
 - On farms of 16 plots or more, pests sometimes land on crops. `get_crop()` returns `Pest`, and `harvest()` catches the pest while the crop stays.
 - The Badges tab lists 19 achievements, such as harvesting 16 sorted cacti at once or collecting 100 items in one run with 10 lines of code or fewer.
 
+## Market
+
+`trade(item, amount, want)` sells items at the market for another item, and `price(item)` shows the current price. The market keeps 20%, and selling a lot of one item lowers its price for a while.
+
 ## Files
 
 - `index.html`: the whole game in one file.
