@@ -507,7 +507,7 @@ const SHOP_EN={
   look:['Binoculars: look','Unlocks look(direction): see the crop on the next plot without walking there.'],
   grow:['Loose soil',l=>`Every crop grows faster: from +${l*20}% to +${(l+1)*20}%.`],
   sickle:['Sharp sickle',l=>`Chance of a double harvest: from ${l*10}% to ${(l+1)*10}%.`],
-  plow:['Plow: till, Rice seeds','Unlocks till() to make tilled soil, and Rice seeds. Rice grows only on tilled soil, costs 1 Spinach per seed and yields 2 Grain.'],
+  plow:['Plow: till, plant, Rice seeds','Unlocks till() to make tilled soil, plant() to sow seeds, and Rice seeds. Rice grows only on tilled soil, costs 1 Spinach per seed and yields 2 Grain.'],
   def:['Functions: def, return, import','Unlocks def and return to wrap code into reusable functions.'],
   water:['Watering: water, get_water','Unlocks water(), get_water() and get_tank(). A watered plot grows twice as fast for 15 seconds.'],
   wlong:['Mulch',l=>`Watered plots stay wet longer: from ${[15,25,40][l]} to ${[15,25,40][l+1]} seconds.`],
@@ -546,7 +546,7 @@ const VI2EN_SHOP={};
 I.bindShop=shop=>{shop.forEach(it=>{if(SHOP_EN[it.id])VI2EN_SHOP[it.name]=SHOP_EN[it.id][0]})};
 
 /* ---------- Mục tiêu ---------- */
-const GOALS_EN=['Press Run so the robot harvests its first spinach','Collect 5 Spinach and buy While loop','Buy "Conditions: if, elif, else" so you only harvest ripe spinach','Expand the farm to 2 plots','Use move(East) so the robot walks to the second plot and harvests both','Buy "Position: get_x, get_y" so the robot knows which plot it is on','Buy "Operators"','Expand both width and height to get 4 plots','Buy "Variables: x = 1"','Buy "Sensors: get_crop, get_ground"','Buy "For loop: for, range"','Expand the farm to 9 plots (3×3)','Buy "Plow: till, Rice seeds"','Collect 30 Grain in total','Buy "Functions: def, return, import"','Buy "Watering: water, get_water"','Buy "Chili seeds: Chili"','Harvest 5 or more Chili from one plant','Buy "Melon seeds: Melon, measure"','Harvest a melon with sweetness 9','Buy "Pumpkin seeds: Pumpkin"','Harvest a pumpkin patch of 9 or more','Buy "Sunflower seeds: Sunflower"','Harvest the sunflower with the most petals on the farm for the bonus','Buy "Farm map: crop_at, measure_at"','Buy "Lavender seeds: Lavender"','Harvest a lavender that gives 5 Honey or more','Expand the farm to 12×12','Buy Golden Robot'];
+const GOALS_EN=['Press Run so the robot harvests its first spinach','Collect 5 Spinach and buy While loop','Buy "Conditions: if, elif, else" so you only harvest ripe spinach','Expand the farm to 2 plots','Use move(East) so the robot walks to the second plot and harvests both','Buy "Position: get_x, get_y" so the robot knows which plot it is on','Buy "Operators"','Expand both width and height to get 4 plots','Buy "Variables: x = 1"','Buy "Sensors: get_crop, get_ground"','Buy "For loop: for, range"','Expand the farm to 9 plots (3×3)','Buy "Plow: till, plant, Rice seeds"','Collect 30 Grain in total','Buy "Functions: def, return, import"','Buy "Watering: water, get_water"','Buy "Chili seeds: Chili"','Harvest 5 or more Chili from one plant','Buy "Melon seeds: Melon, measure"','Harvest a melon with sweetness 9','Buy "Pumpkin seeds: Pumpkin"','Harvest a pumpkin patch of 9 or more','Buy "Sunflower seeds: Sunflower"','Harvest the sunflower with the most petals on the farm for the bonus','Buy "Farm map: crop_at, measure_at"','Buy "Lavender seeds: Lavender"','Harvest a lavender that gives 5 Honey or more','Expand the farm to 12×12','Buy Golden Robot'];
 I.goal=(g,i)=>vi()||!GOALS_EN[i]?g.text:GOALS_EN[i];
 
 /* ---------- Thông báo lỗi / error messages ---------- */
@@ -1215,7 +1215,7 @@ const SHOP=[
   {id:'look',name:'Ống nhòm: look',desc:'Mở look(direction): xem ô bên cạnh theo một hướng có cây gì mà không phải đi tới.',cost:{Rau:60},req:'sense'},
   {id:'grow',name:'Đất tơi xốp',levels:[{Rau:40},{Thoc:120,Ot:20},{Ot:200,Dua:40}],desc:l=>`Mọi cây lớn nhanh hơn: từ +${l*20}% lên +${(l+1)*20}%.`,req:'sense'},
   {id:'sickle',name:'Liềm bén',levels:[{Rau:150},{Thoc:200},{Ot:300}],desc:l=>`Cơ hội gặt được gấp đôi: từ ${l*10}% lên ${(l+1)*10}%.`,req:'plow'},
-  {id:'plow',name:'Cày ruộng: till, hạt Rice',desc:'Mở till() để cày ruộng và hạt Rice (lúa). Lúa chỉ mọc trên ruộng, mỗi hạt tốn 1 Rau, hái được 2 Thóc.',cost:{Rau:60},req:'sense'},
+  {id:'plow',name:'Cày ruộng: till, plant, hạt Rice',desc:'Mở till() để cày ruộng, plant() để gieo hạt, và hạt Rice (lúa). Lúa chỉ mọc trên ruộng, mỗi hạt tốn 1 Rau, hái được 2 Thóc.',cost:{Rau:60},req:'sense'},
   {id:'def',name:'Hàm tự viết: def, return, import',desc:'Mở def và return để gom code thành hàm dùng lại.',cost:{Rau:60,Thoc:10},req:'loop'},
   {id:'water',name:'Tưới: water, get_water',desc:'Mở water(), get_water() và get_tank(). Ô ướt lớn nhanh gấp đôi trong 15 giây.',cost:{Thoc:40},req:'plow'},
   {id:'wlong',name:'Giữ ẩm',levels:[{Thoc:80},{Ot:120}],desc:l=>`Ô được tưới giữ ẩm lâu hơn: từ ${WDURS[l]} lên ${WDURS[l+1]} giây.`,req:'water'},
@@ -1261,7 +1261,7 @@ const GOALS=[
   {text:'Mua "Cảm biến: get_crop, get_ground"',done:s=>lv(s,'sense')>0},
   {text:'Mua "Vòng lặp for: for, range"',done:s=>lv(s,'loop')>0},
   {text:'Mở rộng rẫy lên 9 ô (3×3)',done:s=>s.w>=3&&s.h>=3},
-  {text:'Mua "Cày ruộng: till, hạt Rice"',done:s=>lv(s,'plow')>0},
+  {text:'Mua "Cày ruộng: till, plant, hạt Rice"',done:s=>lv(s,'plow')>0},
   {text:'Thu tổng cộng 30 Thóc',done:s=>(s.stats.tot.Thoc||0)>=30},
   {text:'Mua "Hàm tự viết: def, return, import"',done:s=>lv(s,'def')>0},
   {text:'Mua "Tưới: water, get_water"',done:s=>lv(s,'water')>0},
@@ -1518,7 +1518,7 @@ function makeBuiltins(){
   val('Spinach','Spinach');val('Rice','Rice','plow');val('Grain','Grain','plow');val('Chili','Chili','ot');val('Melon','Melon','dua');
   val('Soil','Soil');val('Tilled','Tilled','plow');
   val('Pumpkin','Pumpkin','bi');val('Rotten','Rotten','bi');val('Sunflower','Sunflower','sun');val('Power','Power','sun');val('Lavender','Lavender','ov');val('Honey','Honey','ov');
-  ['move','harvest','plant','can_harvest','wait','do_a_flip','change_hat'].forEach(n=>act(n));
+  ['move','harvest','can_harvest','wait','do_a_flip','change_hat'].forEach(n=>act(n));act('plant','plow');
   HATS.forEach(h=>val(h,h));
   act('till','plow');act('water','water');act('get_water','water');act('get_crop','sense');act('get_ground','sense');act('measure','dua');act('fertilize','fert');act('look','look');act('get_growth','clock');
   act('crop_at','map');act('measure_at','map');act('move_to','rail');act('sprinkle','sprinkler');
@@ -2317,7 +2317,7 @@ const CMDS=[
   ['move(direction)',['Moves the robot one plot. direction is North, South, East or West. Walking off an edge brings it in on the other side. Returns True.','Đưa robot đi một ô. direction là North, South, East hoặc West. Đi quá mép thì robot vòng sang mép bên kia. Trả về True.'],null,'move(East)',['the robot steps 1 plot East, so x grows by 1','robot đi 1 ô về East, x tăng thêm 1']],
   ['harvest()',['Harvests the crop on the robot\'s plot and adds it to your items. Returns True if it was ripe. Unripe Spinach is left to grow, any other unripe crop is lost, and it returns False.','Gặt cây ở ô robot đang đứng và cộng vào kho. Trả về True nếu cây đã chín. Rau chưa chín được để lại cho mọc tiếp, cây khác chưa chín sẽ mất, và trả về False.'],null,'harvest()',['+1 Spinach if the spinach was ripe','+1 Rau nếu rau đã chín']],
   ['can_harvest()',['Returns True if the crop on this plot is ripe. Returns False on an empty plot, an unripe crop or a rotten pumpkin.','Trả về True nếu cây ở ô này đã chín. Trả về False nếu ô trống, cây chưa chín hoặc bí bị hỏng.'],null,'can_harvest()',['True or False','True hoặc False']],
-  ['plant(seed)',['Plants a seed on this plot and pays its cost. seed is Rice, Chili, Melon, Pumpkin, Sunflower or Lavender (Spinach grows by itself on plain soil). Returns True if it was planted, False if the plot is taken or the ground is wrong.','Gieo hạt vào ô này và trả giá hạt. seed là Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender (rau tự mọc trên đất thường). Trả về True nếu gieo được, False nếu ô đã có cây hoặc sai loại đất.'],null,'plant(Rice)',['a rice seed now grows on this plot','một hạt lúa bắt đầu mọc ở ô này']],
+  ['plant(seed)',['Plants a seed on this plot and pays its cost. seed is Rice, Chili, Melon, Pumpkin, Sunflower or Lavender (Spinach grows by itself on plain soil). Returns True if it was planted, False if the plot is taken or the ground is wrong.','Gieo hạt vào ô này và trả giá hạt. seed là Rice, Chili, Melon, Pumpkin, Sunflower hoặc Lavender (rau tự mọc trên đất thường). Trả về True nếu gieo được, False nếu ô đã có cây hoặc sai loại đất.'],'plow','plant(Rice)',['a rice seed now grows on this plot','một hạt lúa bắt đầu mọc ở ô này']],
   ['do_a_flip()',['Makes the robot do a flip. It is just for fun and changes nothing on the farm.','Robot nhào lộn một vòng. Chỉ để vui, không đổi gì trên rẫy.'],null,'do_a_flip()',['the robot flips once','robot nhào lộn một vòng']],
   ['change_hat(hat)',['Puts a hat on the robot. hat is No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown.','Đội nón cho robot. hat là No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown.'],null,'change_hat(Straw_Hat)',['the robot wears a straw hat','robot đội nón lá']],
   ['wait()',['Does nothing for one beat (0.4 seconds). Returns None.','Đứng yên một nhịp (0,4 giây). Trả về None.'],null,'wait()',['the robot stands still for a moment','robot đứng yên một chút']],
@@ -2482,7 +2482,7 @@ ta.addEventListener('keydown',e=>{
   }
 });
 /* ---------- Gợi ý lệnh khi gõ (Tab để điền) ---------- */
-const AC_FN=[['move','move(direction)'],['do_a_flip','do_a_flip()'],['change_hat','change_hat(hat)'],['harvest','harvest()'],['plant','plant(seed)'],['can_harvest','can_harvest()'],['wait','wait()'],['print','print(value)'],
+const AC_FN=[['move','move(direction)'],['do_a_flip','do_a_flip()'],['change_hat','change_hat(hat)'],['harvest','harvest()'],['plant','plant(seed)','plow'],['can_harvest','can_harvest()'],['wait','wait()'],['print','print(value)'],
   ['till','till()','plow'],['water','water()','water'],['get_water','get_water()','water'],['get_tank','get_tank()','water'],
   ['get_x','get_x()','pos'],['get_y','get_y()','pos'],['get_width','get_width()','pos'],['get_height','get_height()','pos'],
   ['get_crop','get_crop()','sense'],['get_ground','get_ground()','sense'],['num_items','num_items(item)','sense'],
@@ -2662,7 +2662,7 @@ ftabs.addEventListener('click',e=>{
 });
 ftabs.addEventListener('dblclick',e=>{const el=e.target.closest('[data-f]');if(el&&+el.dataset.f>0){renaming=+el.dataset.f;renderTabs()}});
 const KEYS=[['⇥','    '],['⇤',null],[':',':'],['(',  '('],[')',')'],['=','='],['==',' == '],['"','"'],['move(','move('],['harvest()','harvest()'],['plant(','plant('],['can_harvest()','can_harvest()'],['if ','if '],['while ','while '],['North','North'],['South','South'],['East','East'],['West','West'],['Spinach','Spinach'],['get_x()','get_x()'],['get_y()','get_y()']];
-function renderKeys(){$('keys').innerHTML=KEYS.map(([l],i)=>{const v=l;return `<button type="button" data-k="${i}" aria-label="${esc(t('insert',v))}">${esc(v)}</button>`}).join('')}
+function renderKeys(){$('keys').innerHTML=KEYS.map(([l],i)=>{const v=l;if(l==='plant('&&!C.lv(G.s,'plow'))return '';return `<button type="button" data-k="${i}" aria-label="${esc(t('insert',v))}">${esc(v)}</button>`}).join('')}
 $('keys').addEventListener('pointerdown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()});
 $('keys').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;
@@ -2948,7 +2948,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{if(run)stopRun(t('leaveStop'));save()});
 
-function renderAll(){renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal()}
+function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal()}
 function applyLang(){
   document.documentElement.lang=I.lang;
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
