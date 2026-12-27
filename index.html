@@ -345,6 +345,7 @@ pre.cc{display:block;margin:0}
 .samp .si p{margin:2px 0 6px}
 .samp pre.cc{margin:0 0 6px;padding:6px 10px;white-space:pre;overflow-x:auto}
 .samp .btn{font-size:16px;padding:4px 10px}
+.pill{gap:0}.pill span{padding:0 7px}.pill span+span{border-left:2px solid #6b4a24}
 </style>
 </head>
 <body>
@@ -1903,7 +1904,7 @@ window.makeRenderer3D=function(opts){
   const PI=Math.PI,TAU=PI*2,VS=1/16;
   if(rd.shadowMap){rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFShadowMap}
   const scene=new T.Scene();
-  const cam=new T.OrthographicCamera(-2,2,2,-2,0.1,120);
+  const FOV=30,cam=new T.PerspectiveCamera(FOV,1,0.1,200);
 
   /* light */
   const hemi=new T.HemisphereLight(0xfff4e0,0x7a5a3a,0.62);scene.add(hemi);
@@ -2015,12 +2016,106 @@ window.makeRenderer3D=function(opts){
     const R=Math.max(fw,fh)/2;
     for(let i=0;i<46;i++){
       const a=H(i,fw,1)*TAU,r=R+1+H(i,fh,2)*6,k=i%7===0?3:i%5===0?2:i%3===0?1:0;
-      const o=vmesh(model('tuft'+k,()=>MD.tuft(k)));o.position.set(Math.cos(a)*r,-0.36,Math.sin(a)*r);o.rotation.y=Math.floor(H(i,3,4)*4)*PI/2;scen.add(o);
+      const o=vmesh(model('tuft'+k,()=>MD.tuft(k)));o.position.set(Math.cos(a)*r,-0.36,Math.sin(a)*r);o.rotation.y=Math.floor(H(i,3,4)*4)*PI/2;o.userData.sway=k===2?0:(k===1?0.025:0.07);o.userData.ph=H(i,5,6)*TAU;scen.add(o);
     }
     const sp=R+2;
     if(sun.shadow){const sc=sun.shadow.camera;sc.left=-sp;sc.right=sp;sc.top=sp;sc.bottom=-sp;sc.near=1;sc.far=40;sc.updateProjectionMatrix()}
     fit=0.5*Math.hypot(fw+0.8,fh+0.8)+0.85;
+    fxR=R;
     resize();
+  }
+
+  /* ---------- gentle life around the farm ---------- */
+  const calm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let fxR=1;
+  // butterflies
+  const bfly=[];
+  [[0xf6ead0,0xf0c94a],[0xf2c94a,0xe07a5a],[0xe8d8f8,0xb8a0e0]].forEach(([c1,c2],i)=>{
+    const g=new T.Group(),wm=new T.MeshLambertMaterial({color:c1,side:T.DoubleSide}),dm=new T.MeshLambertMaterial({color:c2,side:T.DoubleSide});
+    const body=new T.Mesh(new T.BoxGeometry(0.02,0.02,0.07),new T.MeshLambertMaterial({color:0x3a2a1d}));g.add(body);
+    const wg=new T.BoxGeometry(0.07,0.006,0.06).translate(0.035,0,0);
+    const wl=new T.Group(),wr=new T.Group();
+    const a=new T.Mesh(wg,wm),b=new T.Mesh(wg,dm);b.scale.set(0.7,1,0.7);b.position.set(0.01,0.002,0.03);wl.add(a,b);
+    const a2=new T.Mesh(wg,wm),b2=new T.Mesh(wg,dm);b2.scale.set(0.7,1,0.7);b2.position.set(0.01,0.002,0.03);wr.add(a2,b2);wr.rotation.y=PI;
+    g.add(wl,wr);g.userData={wl,wr,ph:i*2.1,sp:0.11+i*0.025};scene.add(g);bfly.push(g);
+  });
+  // cloud shadows on the grass (under the farm bed, so they never cover the plots)
+  const cloudM=new T.MeshBasicMaterial({color:0x2a1a0c,transparent:true,opacity:0.05,depthWrite:false});
+  const clouds=[0,1,2].map(i=>{const g=new T.Group();
+    const cg=new T.CircleGeometry(1,10),parts=[[0,0,1.1],[1,0.3,0.8],[-1,0.2,0.75],[0.4,-0.5,0.7]];const sh=new T.Shape();
+    for(const [x,z,r] of parts){const m=new T.Mesh(cg,cloudM);m.rotation.x=-PI/2;m.position.set(x,0.0005*parts.indexOf(parts.find(p=>p[0]===x)),z);m.scale.setScalar(r);g.add(m)}
+    g.position.y=-0.352;g.userData.ph=i/3;scene.add(g);return g});
+  // pollen specks drifting slowly
+  const NP=26,pPos=new Float32Array(NP*3),pSeed=[];
+  for(let i=0;i<NP;i++)pSeed.push([H(i,1,8),H(i,2,8),H(i,3,8)]);
+  const pGeo=new T.BufferGeometry();pGeo.setAttribute('position',new T.BufferAttribute(pPos,3));
+  const pollen=new T.Points(pGeo,new T.PointsMaterial({color:0xfff0b0,size:3,sizeAttenuation:false,transparent:true,opacity:0.75,depthWrite:false}));
+  pollen.frustumCulled=false;scene.add(pollen);
+  // small bursts: dust behind the robot, bits of crop when harvesting
+  const bitGeo=new T.BoxGeometry(1/16,1/16,1/16),bits=[];
+  for(let i=0;i<48;i++){const m=new T.Mesh(bitGeo,new T.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.visible=false;m.userData={t0:0,life:0};scene.add(m);bits.push(m)}
+  let bitI=0;
+  function burst(x,y,z,n,cols,up,spread,life){
+    for(let i=0;i<n;i++){const m=bits[bitI++%bits.length],a=Math.random()*TAU,sp=spread*(0.5+Math.random()*0.5);
+      m.material.color.set(cols[i%cols.length]);m.position.set(x,y,z);m.visible=true;
+      m.userData={t0:performance.now(),life,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,vy:up*(0.6+Math.random()*0.6),x,y,z};m.scale.setScalar(0.8+Math.random()*0.6)}
+  }
+  const CROPC={Ra:[0x64be4e,0x3c9a3a],Lu:[0xecb83a,0xd8c850],Ot:[0xe0322b,0x48963e],Du:[0x3f8a34,0xe05050],Bi:[0xf08a24,0xffa640],Hd:[0xf2c23a,0x5a3010],Ov:[0x9a78e0,0xbba0f0]};
+  const seenF=new WeakSet();let lastMv=null;
+  // wind: a soft breeze with gusts now and then
+  const wind=t=>{const g=Math.max(0,Math.sin(t*0.21)*Math.sin(t*0.13+1)) ;return 0.35+g*g*1.6};
+  // blowing leaves
+  const leafG=new T.BoxGeometry(0.05,0.008,0.035),leaves=[0,1,2,3].map(i=>{const m=new T.Mesh(leafG,new T.MeshLambertMaterial({color:[0x6e8a34,0x9ab04a,0xc8962a,0x8aa844][i]}));m.userData.ph=H(i,4,2);scene.add(m);return m});
+  // crawlers on the grass: ladybugs, ants in a line and a snail
+  const crawl=[];
+  const mkMesh=map=>vmesh(voxGeo(map,1/32,true),VM);
+  const ladybug=()=>{const m=new Map();for(const [x,z] of [[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1],[-1,-1],[0,-1],[1,-1]])m.set(x+',0,'+z,(x===0&&z===0)||(x===-1&&z===1)||(x===1&&z===-1)?0x1a0f06:0xd8321e);m.set('2,0,0',0x1a0f06);m.set('0,1,0',0xe04428);return m};
+  const antV=()=>{const m=new Map();m.set('0,0,0',0x2a1a10);m.set('1,0,0',0x1a0f06);m.set('-1,0,0',0x2a1a10);return m};
+  const snail=()=>{const m=new Map();for(let x=-2;x<=3;x++)m.set(x+',0,0',0xb8a880);m.set('3,1,0',0xb8a880);m.set('3,2,0',0xb8a880);for(let x=-2;x<=1;x++)for(let y=1;y<=3;y++)if(!((x===-2||x===1)&&(y===1||y===3)))m.set(x+','+y+',0',(x+y)&1?0xa86a30:0xc88a40);m.set('-1,2,0',0x6a4020);return m};
+  for(let i=0;i<3;i++)crawl.push({o:mkMesh(ladybug()),sp:0.05,ph:i*2.3,kind:'bug'});
+  for(let i=0;i<5;i++)crawl.push({o:mkMesh(antV()),sp:0.07,ph:1+i*0.06,kind:'ant'});
+  crawl.push({o:mkMesh(snail()),sp:0.012,ph:4.2,kind:'snail'});
+  crawl.forEach(c=>{c.o.castShadow=false;scene.add(c.o)});
+  function rectPath(u,m){
+    const A=fw/2+m,B=fh/2+m,P=4*(A+B);let d=((u%1)+1)%1*P;
+    if(d<2*A)return [-A+d,B,0];d-=2*A;
+    if(d<2*B)return [A,B-d,PI/2];d-=2*B;
+    if(d<2*A)return [A-d,-B,PI];d-=2*A;
+    return [-A,-B+d,-PI/2];
+  }
+  function ambient(now){
+    const t=now/1000;
+    const w=calm?0:wind(t);
+    for(const o of scen.children){const a=o.userData.sway;if(a)o.rotation.z=Math.sin(t*1.3+o.userData.ph)*a*w}
+    if(!calm)for(const tl of tiles){const m=tl.crop.children[0];if(m)m.rotation.z=Math.sin(t*1.5+tl.x*0.7+tl.y*0.4)*0.035*w}
+    leaves.forEach((m,i)=>{const u=m.userData,span=fxR*2+8,k=((t*0.05*(0.8+u.ph*0.4)+u.ph)%1);
+      m.visible=!calm&&w>0.9;if(!m.visible)return;
+      m.position.set(-span/2+k*span,0.25+Math.sin(t*2+i)*0.15+ (i%2)*0.3,(u.ph-0.5)*(fxR*2+4));m.rotation.set(t*3+i,t*2,t*1.3)});
+    const CR=fxR+0.95;
+    crawl.forEach((c,i)=>{c.o.visible=!calm;if(calm)return;
+      const per=4*(fw+fh+3),u=(t*c.sp*1.2/per*6+c.ph/6.283)%1,[x,z,dir]=rectPath(u,0.75+0.12*Math.sin(t*0.5+i));
+      c.o.position.set(x,-0.36,z);c.o.rotation.y=dir+(c.kind==='bug'?Math.sin(t*3+i)*0.3:0)});
+    const R=fxR+1.1;
+    bfly.forEach((g,i)=>{const u=g.userData;
+      if(calm){g.visible=false;return}
+      const k=t*u.sp*0.12+u.ph/6.283,[x,z]=rectPath(k,1.2+Math.sin(t*0.7+i)*0.45),[x2,z2]=rectPath(k+0.004,1.2+Math.sin(t*0.7+i)*0.45);
+      const y=0.5+Math.sin(t*1.9+i)*0.18;
+      g.position.set(x,y,z);g.lookAt(x2,y,z2);
+      const f=Math.sin(t*14+i)*0.9;u.wl.rotation.z=f;u.wr.rotation.z=-f;});
+    clouds.forEach((g,i)=>{const span=fxR*2+12,k=((t*0.018+g.userData.ph)%1);g.position.x=-span/2+k*span;g.position.z=(i-1)*(fxR+2.5);g.scale.setScalar(1+fxR*0.15)});
+    for(let i=0;i<NP;i++){const [a,b,c]=pSeed[i],r=fxR+0.4+a*4,ang=b*TAU+t*0.03*(c-0.5);
+      pPos[i*3]=Math.cos(ang)*r;pPos[i*3+2]=Math.sin(ang)*r;pPos[i*3+1]=-0.2+((c+t*0.04)%1)*1.4}
+    pGeo.attributes.position.needsUpdate=true;pollen.visible=!calm;
+    // robot dust: once per step
+    const mv=anim.move;
+    if(mv&&mv!==lastMv){lastMv=mv;if(!calm){const X=wx(mv.fx),Z=wz(mv.fy);burst(X-mv.dx*0.25,0.03,Z+mv.dy*0.25,4,[0xb48452,0x8c5e36],0.25,0.25,450)}}
+    // harvest bits
+    for(const f of floats){if(seenF.has(f))continue;seenF.add(f);
+      const tt=tiles[f.y*fw+f.x],pk=tt&&(tt.prev||tt.key),cols=(pk&&CROPC[pk.slice(0,2)])||[0xf0c94a,0x64be4e];
+      if(!calm)burst(wx(f.x),0.15,wz(f.y),7,cols,0.9,0.35,650)}
+    for(const m of bits){if(!m.visible)continue;const u=m.userData,k=(now-u.t0)/u.life;
+      if(k>=1){m.visible=false;continue}const s=k*u.life/1000;
+      m.position.set(u.x+u.vx*s,u.y+u.vy*s-1.6*s*s,u.z+u.vz*s);m.material.opacity=1-k}
   }
 
   /* robot, built from voxels */
@@ -2055,14 +2150,14 @@ window.makeRenderer3D=function(opts){
     while(hatG.children.length)hatG.remove(hatG.children[0]);
     if(k&&MD.HATS[k])hatG.add(vmesh(model('hat'+k,MD.HATS[k])));
   }
-  /* camera: straight lines (no perspective) so nothing warps while you turn it */
+  /* camera: a gentle perspective so the farm always reads as a real box from every side */
   let az=-1.95,el=0.82,zoom=1,zc=1,fit=2;
   let drag=null;
   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId,mouse:e.pointerType==='mouse'};if(drag.mouse)cv.setPointerCapture(e.pointerId)});
   cv.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.id)return;
     az-=(e.clientX-drag.x)*0.007;
-    if(drag.mouse)el=Math.min(1.35,Math.max(0.4,el+(e.clientY-drag.y)*0.005));
+    if(drag.mouse)el=Math.min(1.3,Math.max(0.62,el+(e.clientY-drag.y)*0.005));
     drag.x=e.clientX;drag.y=e.clientY;
   });
   const end=()=>drag=null;
@@ -2108,12 +2203,13 @@ window.makeRenderer3D=function(opts){
       if(w!==t.wet){t.wet=w;tmp.set(0xffffff).lerp(WET,d.w*0.6);t.m.soil.color.copy(tmp);t.m.till.color.copy(tmp);t.m.side.color.copy(tmp)}
       const k=MD.cropKey(d.c);
       if(k!==t.key){
-        t.key=k;while(t.crop.children.length)t.crop.remove(t.crop.children[0]);
+        if(t.key)t.prev=t.key;t.key=k;while(t.crop.children.length)t.crop.remove(t.crop.children[0]);
         if(k){t.crop.add(vmesh(model('c'+k,()=>MD.crop(k))));
           if(d.c.p>=1&&!d.c.r){const sp=vmesh(model('spark',MD.spark,1/22),null,false);sp.position.set(5*VS,13*VS,0);sp.userData.spark=1;t.crop.add(sp)}}
       }
       for(const o of t.crop.children)if(o.userData.spark)o.rotation.y=now/1400+t.x+t.y;
     }
+    ambient(now);
     /* robot */
     const gold=C.lv(s,'gold')>0;
     if(gold!==golden){golden=gold;bodyM.geometry=gold?goldGeo():model('robot',()=>MD.robot(false))}
@@ -2147,9 +2243,9 @@ window.makeRenderer3D=function(opts){
     eyes.material=run?eyeOn:eyeOff;
     /* camera */
     zc+=(zoom-zc)*0.15;if(Math.abs(zoom-zc)<0.001)zc=zoom;
-    const half=fit*zc,asp=cw/(ch||1);
-    cam.left=-half*asp;cam.right=half*asp;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
-    const D=40;
+    const asp=cw/(ch||1),half=fit*zc;
+    if(cam.aspect!==asp){cam.aspect=asp;cam.updateProjectionMatrix()}
+    const D=half*0.9/Math.tan(FOV*PI/360)/Math.min(1,asp);
     cam.position.set(Math.cos(az)*Math.cos(el)*D,Math.sin(el)*D,-Math.sin(az)*Math.cos(el)*D);
     cam.lookAt(0,-0.12,0);
     rd.render(scene,cam);
@@ -2182,7 +2278,7 @@ window.makeRenderer3D=function(opts){
       }
     }
   }
-  return {draw,scene,cam,get pxScale(){return pxScale}};
+  return {draw,scene,cam,get pxScale(){return pxScale},setView(a,e,z){az=a;if(e!=null)el=Math.min(1.3,Math.max(0.62,e));if(z)zoom=z}};
 };
 
 </script>
