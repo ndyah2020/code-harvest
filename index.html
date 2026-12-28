@@ -384,6 +384,21 @@ main>#panel{grid-column:1/-1}
 #run.nudge{animation:nudge 1.2s ease-in-out 3}
 @keyframes nudge{50%{transform:scale(1.06);box-shadow:0 0 0 4px rgba(240,201,74,.6)}}
 @media (prefers-reduced-motion:reduce){#run.nudge{animation:none;outline:3px solid #f0c94a}}
+.kbhint{font:15px VT323,monospace;color:var(--mut);white-space:nowrap}.kbhint kbd{font:inherit;padding:0 5px;border:2px solid var(--line);background:var(--chip);color:var(--ink)}
+@media (pointer:coarse){.kbhint{display:none}}
+.tctl{z-index:4}
+.tp{padding-bottom:0}.tp .pact{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:0 -16px 0;padding:10px 16px 14px;border-top:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qbuy{display:none}
+@media(max-width:999px){
+  .qbuy{position:absolute;left:8px;top:8px;right:62px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:var(--panel);border:2px solid var(--px);box-shadow:3px 3px 0 var(--px);font-size:14px}
+  .qbuy .qn{font-weight:700;flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qbuy .qc{display:flex;flex-wrap:wrap;gap:4px}.qbuy .qc .ci{font-size:13px}
+  .qbuy .btn{padding:4px 10px;min-height:32px}.qbuy .qs{color:var(--mut)}
+  .qbuy .qd{margin-left:auto}
+}
+.cmd.locked{opacity:.55}.cmd.locked code{filter:blur(1.5px)}.cmd.locked:hover code{filter:none}
+@media(max-width:600px){.cons{height:110px}}
+.finvbtn .fm>span{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}.finvbtn .fm svg{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -420,6 +435,7 @@ main>#panel{grid-column:1/-1}
       <button class="btn pri run" id="run">▶ Run</button>
       <button class="btn" id="pausebtn" type="button" hidden>⏸ Pause</button>
       <button class="btn" id="stepbtn" type="button">⤼ Step</button>
+      <span class="kbhint" id="kbhint"></span>
       <span class="status" id="status"></span>
     </div>
   </div>
@@ -449,6 +465,7 @@ main>#panel{grid-column:1/-1}
       </div>
       <div class="pane tree" id="p-shop" role="tabpanel">
         <div class="tw"><div class="tv" id="tv" tabindex="0"><div class="tin" id="tin"></div></div>
+          <div class="qbuy" id="qbuy" aria-live="polite"></div>
           <div class="inv" id="inv"><div class="res" id="res" role="list"></div><button class="invbtn" id="invbtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="mini" id="resc"></span><span class="chev">›</span></button></div>
           <div class="tctl"><button type="button" data-z="-" id="tzo" aria-label="Zoom out">−</button><button type="button" data-z="+" id="tzi" aria-label="Zoom in">+</button><button type="button" data-z="a" id="tza" aria-label="Fit the tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" data-z="f" id="tzf" aria-label="Show next unlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
         </div>
@@ -546,6 +563,8 @@ const UI={
   lang:['Language','Ngôn ngữ'],
   tabSave:['Save','Lưu'],waterShort:['water','nước'],pestCaught:['Pest caught','Bắt được sâu'],tabAch:['Badges','Thành tựu'],achOpen:['The Badges tab is open. You already have {0} badges.','Tab Thành tựu đã mở. Bạn đã có {0} huy hiệu.'],achGot:['Badge earned: {0}','Đạt thành tựu: {0}'],achCount:['{0} of {1} badges','{0} trên {1} thành tựu'],wxSunny:['sunny','nắng'],wxCloudy:['cloudy','mây'],wxRain:['rain','mưa'],
   hideCo:['Hide plot coordinates','Ẩn tọa độ ô'],facing:['facing {0}','hướng {0}'],dirShortNorth:['N','N'],dirShortSouth:['S','S'],dirShortEast:['E','E'],dirShortWest:['W','W'],pillTitle:['Robot at x {0}, y {1}, facing {2}. Farm {3}×{4}.','Robot ở x {0}, y {1}, hướng {2}. Rẫy {3}×{4}.'],zoomFit:['Fit the whole tree','Xem cả cây'],selfGrow:['None, it grows by itself on plain soil','Không cần, tự mọc trên đất thường'],invHide:['Hide your items','Thu gọn kho nông sản'],invShow:['Show your items','Mở kho nông sản'],showCo:['Show plot coordinates','Hiện tọa độ ô'],
+  qMore:['Details','Chi tiết'],
+  kbRun:['{0} runs or stops','{0} để chạy hoặc dừng'],
   leftRun:['The robot stopped when you left the page. Crops kept growing. Press Run to start it again.','Robot đã dừng khi bạn rời trang, cây vẫn lớn tiếp. Bấm Chạy để chạy lại.'],
   tipEmpty:['empty','trống'],tipRipe:['ripe','đã chín'],tipGrow:['growing {0}%','đang lớn {0}%'],tipWet:['watered soil (darker)','đất đã tưới (màu sẫm hơn)'],tipTilled:['tilled','đất đã cày'],tipSoil:['plain soil','đất thường'],tipPest:['a pest is eating this crop: harvest() here to catch it','có sâu đang ăn cây: harvest() ở ô này để bắt'],tipRobot:['the robot is here','robot đang ở đây'],tipRotten:['rotten','đã hỏng'],
   leaveStop:['You left the game, so the robot stopped. Press Run to start again.','Bạn đã rời game nên robot đã dừng. Bấm Chạy để chạy lại.'],
@@ -575,7 +594,7 @@ I.t=(k,...a)=>{const e=UI[k];let s=e?e[vi()?1:0]:k;a.forEach((v,i)=>{s=s.split('
 
 /* ---------- Tên vật phẩm, cây trồng ---------- */
 const ITEM={Rau:['Spinach','Rau'],Thoc:['Grain','Thóc'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa'],Bi:['Pumpkin','Bí'],Nl:['Power','Năng lượng'],Mat:['Honey','Mật ong'],Cr:['Carrot','Cà rốt'],Xr:['Cactus','Xương rồng'],Ng:['Corn','Ngô'],Vg:['Gold','Vàng'],Pb:['Fertilizer','Phân bón tốt'],Fu:['Fuel','Nhiên liệu'],Bd:['Treasure map','Bản đồ kho báu'],Hq:['Fine seed','Hạt quý']};
-const CROP={Rau:['Water spinach','Rau muống'],Lua:['Rice','Lúa'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa hấu'],Bi:['Pumpkin','Bí ngô'],Hd:['Sunflower','Hướng dương'],Ov:['Lavender','Oải hương'],Cr:['Carrot','Cà rốt'],Xr:['Cactus','Xương rồng'],Ng:['Corn','Ngô']};
+const CROP={Rau:['Spinach','Rau bina (rau chân vịt)'],Lua:['Rice','Lúa'],Ot:['Chili','Ớt'],Dua:['Melon','Dưa hấu'],Bi:['Pumpkin','Bí ngô'],Hd:['Sunflower','Hướng dương'],Ov:['Lavender','Oải hương'],Cr:['Carrot','Cà rốt'],Xr:['Cactus','Xương rồng'],Ng:['Corn','Ngô']};
 I.item=k=>ITEM[k]?ITEM[k][vi()?1:0]:k;
 I.crop=k=>CROP[k]?CROP[k][vi()?1:0]:k;
 
@@ -1318,7 +1337,7 @@ const CROP_EN={Rau:'Spinach',Lua:'Rice',Ot:'Chili',Dua:'Melon',Bi:'Pumpkin',Hd:'
 const EN_ITEM={Spinach:'Rau',Grain:'Thoc',Rice:'Thoc',Chili:'Ot',Melon:'Dua',Pumpkin:'Bi',Power:'Nl',Honey:'Mat',Carrot:'Cr',Cactus:'Xr',Corn:'Ng',Gold:'Vg',Fertilizer:'Pb',Fuel:'Fu',Treasure_Map:'Bd',Fine_Seed:'Hq'};
 const ITEM_NAME={Rau:'Rau',Thoc:'Thóc',Ot:'Ớt',Dua:'Dưa',Bi:'Bí',Nl:'Năng lượng',Mat:'Mật ong',Cr:'Cà rốt',Xr:'Xương rồng',Ng:'Ngô',Vg:'Vàng',Pb:'Phân bón tốt',Fu:'Nhiên liệu',Bd:'Bản đồ kho báu',Hq:'Hạt quý'};
 const CROPS={
-  Rau:{name:'Rau muống',grow:1,needRuong:false,cost:null,item:'Rau',base:1,lv:'yRau'},
+  Rau:{name:'Rau bina',grow:1,needRuong:false,cost:null,item:'Rau',base:1,lv:'yRau'},
   Lua:{name:'Lúa',grow:3,needRuong:true,cost:{Rau:1},item:'Thoc',base:2,lv:'yLua',lock:'plow'},
   Ot:{name:'Ớt',grow:8,needRuong:true,cost:{Thoc:2},item:'Ot',base:1,lv:'yOt',lock:'ot'},
   Dua:{name:'Dưa hấu',grow:8,needRuong:true,cost:{Ot:3},item:'Dua',base:0,lv:'yDua',lock:'dua'},
@@ -1336,7 +1355,7 @@ const SHOP=[
   {id:'ops',name:'Toán tử: + - * / == <',desc:'Mở + - * / // % ** để tính, == != < > <= >= để so sánh, and or not để ghép điều kiện.',cost:{Rau:20},req:'if'},
   {id:'var',name:'Biến: x = 1',desc:'Mở dấu = và += để lưu số, đếm và nhớ giá trị.',cost:{Rau:30},req:'ops'},
   {id:'sense',name:'Cảm biến: get_crop, get_ground',desc:'Mở get_crop(), get_ground() và num_items() để robot nhìn ô đất.',cost:{Rau:30},req:'if'},
-  {id:'util',name:'Hàm số: len, min, max, round',desc:'Mở len, abs, min, max, int, str, round, random.',cost:{Rau:40},req:'ops'},
+  {id:'util',name:'Công cụ số: len, min, max, round',desc:'Mở len, abs, min, max, int, str, round, random.',cost:{Rau:40},req:'ops'},
   {id:'loop',name:'Vòng lặp for: for, range',desc:'Mở for ... in range(...) để lặp đúng số lần.',cost:{Rau:50},req:'var'},
   {id:'list',name:'Danh sách: [ ], append, pop',desc:'Mở danh sách [1, 2], lấy phần tử a[0], a.append() và a.pop().',cost:{Rau:80,Thoc:10},req:'loop'},
   {id:'listx',name:'Xử lý danh sách: sorted, sum',desc:'Mở sorted(), sum() và các hàm của danh sách: sort(), reverse(), insert(), remove(), index(), count(). Danh sách so sánh được với nhau, phần tử đầu so trước.',cost:{Rau:250,Thoc:80},req:'list'},
@@ -1524,7 +1543,7 @@ function updateFarm(dt){
   }
   const rain=lv(s,'weather')&&s.wx&&s.wx.k==='Rain';
   if(s.mkt)for(const k in s.mkt){s.mkt[k]+=(1-s.mkt[k])*Math.min(1,dt*0.01);if(s.mkt[k]>0.999)delete s.mkt[k]}
-  if(s.maze){s.maze.age=(s.maze.age||0)+dt;if(s.maze.age>MAZE_LIFE){s.maze=null;GAME.log(TRM('Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.'),'warn');GAME.onChange()}}
+  if(s.maze){s.maze.age=(s.maze.age||0)+dt;if(s.maze.age>MAZE_LIFE){s.maze=null;GAME.log(TRM('Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.'),'warn','Cây leo đã héo, mê cung biến mất mà chưa ai lấy kho báu.');GAME.onChange()}}
   if(lv(s,'sense')&&s.w*s.h>=16&&!s.maze){
     const pests=s.farm.filter(t=>t.pest).length,cap=1+Math.floor(s.w*s.h/24);
     if(pests<cap&&Math.random()<dt*0.035){const c=s.farm.filter(t=>t.c&&!t.pest&&t.c.t!=='Rau');if(c.length){c[Math.floor(Math.random()*c.length)].pest=0.001;GAME.onChange()}}
@@ -1628,7 +1647,7 @@ const DIRS={North:[0,1],South:[0,-1],East:[1,0],West:[-1,0]};
 const HATS=['No_Hat','Straw_Hat','Cap','Top_Hat','Flower_Crown','Crown','Wizard_Hat','Pirate_Hat'];
 const SHOP_HATS={Crown:1,Wizard_Hat:2,Pirate_Hat:3};
 const warned=new Set();
-function warnOnce(msg){if(!warned.has(msg)){warned.add(msg);GAME.log(TRM(msg),'warn')}}
+function warnOnce(msg){if(!warned.has(msg)){warned.add(msg);GAME.log(TRM(msg),'warn',msg)}}
 
 function xyArgs(r,a,s){
   if(a.length!==2||!a.every(v=>typeof v==='number'&&Number.isInteger(v)))throw new ScriptError(`${r.name}() cần hai số nguyên x và y`,r.line);
@@ -2723,9 +2742,10 @@ window.makeRenderer3D=function(opts){
         const f=floats[i],k=(now-f.t0)/1200;
         if(k>=1){if(f.el)f.el.remove();floats.splice(i,1);continue}
         if(!f.el){f.el=document.createElement('span');f.el.textContent=f.text;overlay.appendChild(f.el)}
-        const v=new T.Vector3(wx(f.x),0.8+k*0.6,wz(f.y)).project(cam);
-        f.el.style.transform=`translate(${Math.round((v.x+1)/2*cw)}px,${Math.round((1-v.y)/2*ch)}px) translate(-50%,-50%)`;
-        f.el.style.opacity=String(1-k);
+        if(f.lane==null){f.lane=0;for(const o of floats)if(o!==f&&o.x===f.x&&o.y===f.y&&o.lane!=null&&now-o.t0<1200)f.lane=Math.max(f.lane,o.lane+1);f.lane%=4}
+        const v=new T.Vector3(wx(f.x),1.15+k*0.9,wz(f.y)).project(cam);
+        f.el.style.transform=`translate(${Math.round((v.x+1)/2*cw)}px,${Math.round((1-v.y)/2*ch)-f.lane*20}px) translate(-50%,-100%)`;
+        f.el.style.opacity=String(k<0.75?1:(1-k)*4);
       }
     }
   }
@@ -2737,6 +2757,8 @@ window.makeRenderer3D=function(opts){
 /* ===== Code Harvest: giao diện ===== */
 {
 const C=window.BotCore, G=C.GAME, I=window.BotI18n, t=I.t;
+/* a log line that can be translated again when the language changes; args may be functions */
+const tk=(k,...a)=>{const v=()=>t(k,...a.map(x=>typeof x==='function'?x():x));const o=new String(v());o.re=v;return o};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='botray-save-v1';
@@ -2800,15 +2822,15 @@ function boot(){
   I.lang=G.s.lang==='vi'?'vi':'en';
   files=normFiles(d);G.s.codeEN=true;cur=Math.min(files.length-1,Math.max(0,(d&&d.cur)|0));
   const away=Math.min(8*3600,Math.max(0,(Date.now()-(G.s.saved||Date.now()))/1000));
-  if(away>5){C.updateFarm(away);if(away>60)logMsg(t('away',fmtTime(away)),'info')}
+  if(away>5){C.updateFarm(away);if(away>60)logMsg(tk('away',fmtTime(away)),'info')}
   start();
 }
 function fmtTime(s){s=Math.round(s);if(s<60)return t('sec',s);if(s<3600)return t('min',Math.round(s/60));return t('hour',(s/3600).toFixed(1).replace('.0',''))}
 
 /* ---------- Bảng điều khiển ---------- */
 const cons=$('cons');
-function logMsg(msg,kind){
-  const d=document.createElement('div');d.className=kind||'out';d.textContent=msg;cons.appendChild(d);
+function logMsg(msg,kind,raw){
+  const d=document.createElement('div');d.className=kind||'out';d.textContent=msg;if(msg&&msg.re)d._re=msg.re;else if(raw)d._re=()=>I.tr(raw);cons.appendChild(d);
   while(cons.childNodes.length>200)cons.removeChild(cons.firstChild);
   cons.scrollTop=cons.scrollHeight;
 }
@@ -2838,7 +2860,7 @@ function renderRes(){
   const lk={Thoc:'plow',Ot:'ot',Dua:'dua',Bi:'bi',Nl:'sun',Mat:'ov',Cr:'carrot',Xr:'cactus',Ng:'corn',Vg:'maze',Pb:'craft',Fu:'craft',Bd:'craft',Hq:'craft'};
   const ks=C.ITEMS.filter(k=>!lk[k]||C.lv(G.s,lk[k])>0),n=k=>Math.floor(G.s.res[k]||0);
   $('resc').innerHTML=ks.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('');
-  $('fresc').innerHTML=$('resc').innerHTML;
+  $('fresc').innerHTML=$('resc').innerHTML;{const fk=ks.length+':'+$('fresc').textContent.length+':'+innerWidth;if(fk!==fitKey){fitKey=fk;fitFinv()}}
   $('finvbtn').title=ks.map(k=>I.item(k)+' '+n(k)).join(', ');
   $('res').innerHTML=ks.map(k=>`<div class="row" role="listitem">${ICON[k]}<span>${esc(I.item(k))}</span><b>${n(k)}</b></div>`).join('');
 }
@@ -2896,7 +2918,7 @@ function checkAch(){
   if(run&&run.lines<=10&&totalGot()-run.got0>=100)s.stats.shortRun=1;
   let n=0;
   const on=C.lv(s,'badges')>0;
-  for(const [id,,name,,ok] of ACH)if(!s.ach[id]&&ok(s)){s.ach[id]=Date.now();n++;if(on)logMsg(t('achGot',name[I.lang==='vi'?1:0]),'info')}
+  for(const [id,,name,,ok] of ACH)if(!s.ach[id]&&ok(s)){s.ach[id]=Date.now();n++;if(on)logMsg(tk('achGot',()=>name[I.lang==='vi'?1:0]),'info')}
   achTab(on);
   if(n){renderAch();save()}
 }
@@ -2904,7 +2926,7 @@ let achOn=null;
 function achTab(on){
   if(on===achOn)return;const was=achOn;achOn=on;const tb=$('tab-ach');if(!tb)return;tb.hidden=!on;
   if(!on&&tb.getAttribute('aria-selected')==='true')$('tab-shop').click();
-  if(on&&was===false)logMsg(t('achOpen',Object.keys(G.s.ach||{}).length),'info');
+  if(on&&was===false)logMsg(tk('achOpen',Object.keys(G.s.ach||{}).length),'info');
 }
 function renderAch(){
   const el=$('p-ach');if(!el)return;const L=I.lang==='vi'?1:0,s=G.s,a=s.ach||{};
@@ -2914,16 +2936,18 @@ function renderAch(){
 let lastGoal=-2;
 function checkGoal(){
   checkAch();const s=G.s,first=!s.gd;s.gd=s.gd||{};
-  C.GOALS.forEach((g,j)=>{if(!s.gd[g.text]&&g.done(s)){s.gd[g.text]=1;if(!first)logMsg(t('goalDone',I.goal(g,j)),'info')}});
+  C.GOALS.forEach((g,j)=>{if(!s.gd[g.text]&&g.done(s)){s.gd[g.text]=1;if(!first)logMsg(tk('goalDone',()=>I.goal(g,j)),'info')}});
   const i=goalIndex();if(i!==lastGoal){lastGoal=i;renderGoal()}
 }
+let fitKey='';
+function fitFinv(){const pl=$('pill'),fi=$('finv'),vw=fi&&fi.parentElement.clientWidth;if(fi&&vw){const room=vw-(pl.offsetLeft+pl.offsetWidth+pl.parentElement.offsetLeft)-48;fi.style.maxWidth='none';const fm=fi.querySelector('.fm'),need=fi.offsetWidth+(fm?fm.scrollWidth-fm.clientWidth:0);const low=need>room;fi.classList.toggle('low',low);fi.style.maxWidth=(low?vw-16:room)+'px'}}
 let pillKey='';
 function renderInfo(){
   const s=G.s,water=C.lv(s,'water')?Math.floor(s.tank)+'/'+C.tankCap(s):'';
   const wx=C.lv(s,'weather')&&s.wx?s.wx.k:'';
   const k=[s.rx,s.ry,s.w,s.h,water,I.lang,s.dir,wx].join();if(k===pillKey)return;pillKey=k;
   $('pill').innerHTML=`<span>x = ${s.rx}</span><span>y = ${s.ry}</span><span class="dim">${esc(t('dirShort'+(s.dir||'East')))}</span><span class="dim">${s.w}×${s.h}</span>${water?`<span class="dim">${esc(t('waterShort'))} ${water}</span>`:''}${wx?`<span class="dim">${esc(t('wx'+wx))}</span>`:''}`;$('pill').title=t('pillTitle',s.rx,s.ry,s.dir||'East',s.w,s.h);
-  {const pl=$('pill'),fi=$('finv'),vw=fi&&fi.parentElement.clientWidth;if(fi&&vw){const room=vw-(pl.offsetLeft+pl.offsetWidth+pl.parentElement.offsetLeft)-48;fi.style.maxWidth='none';const low=fi.offsetWidth>room;fi.classList.toggle('low',low);fi.style.maxWidth=(low?vw-16:room)+'px'}}
+  fitFinv();
 }
 
 /* ---------- Cửa hàng dạng cây mở khóa ---------- */
@@ -3143,11 +3167,14 @@ function renderPanel(){
 ${cmds.length?`<div class="pcmd"><h4>${esc(t(st==='max'||st==='part'?'pCmdsHave':'pCmds'))}</h4>${cmds.map(c=>`<div class="cmd"><code class="cc">${hlc(c[0])}</code><span>${esc(c[1][L])}${exHtml(c)}</span></div>`).join('')}</div>`:''}
 ${NCROP[it.id]?cropBox(NCROP[it.id]):''}
 ${act?`<div class="pact">${act}</div>`:''}`;
+  const q=$('qbuy');if(q){
+    const own=st==='max';
+    q.innerHTML=`<span class="qn">${esc(I.shopName(it))}</span>${c&&st!=='lock'?`<span class="qc">${costHtml(c)}</span><button class="btn pri" type="button" data-buy="${it.id}" ${C.sizeOk(it,s)&&C.afford(c)?'':'disabled'}>${esc(t('buy'))}</button>`:`<span class="qs">${esc(own?t(it.levels?'stMax':'owned'):t('stLocked'))}</span>`}<button class="btn qd" type="button" data-more="1" aria-label="${esc(t('qMore'))}">${esc(t('qMore'))}</button>`;
+  }
 }
 function selectNode(id,focus){
   tsel=id;panelKey='';renderShop();
   if(focus)treeFocus(id,true);
-  if(innerWidth<900){const p=$('tp');if(p&&p.scrollIntoView)p.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 /* Bấm đúp vào một ô trong cây: trượt xuống phần chi tiết, nút Mua hiện rõ */
 $('p-shop').addEventListener('dblclick',e=>{
@@ -3164,13 +3191,14 @@ $('p-shop').addEventListener('click',e=>{
   const n=e.target.closest('[data-n]');
   if(n){if(Date.now()<noClick)return;selectNode(n.dataset.n);return}
   const g=e.target.closest('[data-go]');if(g){selectNode(g.dataset.go,true);return}
+  if(e.target.closest('[data-more]')){const p=$('tp');if(p)p.scrollIntoView({block:'start',behavior:'smooth'});return}
   const z=e.target.closest('[data-z]');
   if(z){const v=z.dataset.z,[vw,vh]=vSize();
     if(v==='f')selectNode(frontier(),true);else if(v==='a')fitTree();else zoomAt(view.z*(v==='+'?1.25:0.8),vw/2,vh/2);return}
   const b=e.target.closest('[data-buy]');if(!b)return;
   const id=b.dataset.buy;
   if(C.buy(id)){
-    logMsg(t('bought',I.shopName(C.SHOP_BY[id])),'info');
+    logMsg(tk('bought',()=>I.shopName(C.SHOP_BY[id])),'info');
     if(id==='gold')$('win').hidden=false;
     panelKey='';renderAll();save();
   }
@@ -3230,24 +3258,24 @@ const GUIDE={
 vi:`<h3>Cách chơi</h3>
 <p>Bạn viết code ở khung bên phải rồi bấm <b>Chạy</b>, robot làm đúng từng dòng. Nông sản gặt được dùng để mua nâng cấp trong <b>Cửa hàng</b>. Mỗi phần của ngôn ngữ (vòng lặp, điều kiện, biến, hàm...) cũng được mở dần ở đó.</p>
 <p>Rẫy mới chỉ có 1 ô. Ô (0, 0) ở góc gần bạn bên trái, East tăng x, North tăng y. Đi quá mép thì robot vòng sang mép bên kia. Tọa độ robot hiện ở góc trên của rẫy.</p>
-<p>Khối lệnh mở bằng dấu <code>:</code> và thụt vào 4 dấu cách. Chú thích bắt đầu bằng <code>#</code>. Đang chạy mà sửa code thì robot dừng lại.</p>
+<p>Khối lệnh mở bằng dấu <code>:</code> và thụt vào 4 dấu cách. Chú thích bắt đầu bằng <code>#</code>. Đang chạy mà sửa code thì robot dừng lại. Trên máy tính, bấm <b>Ctrl+Enter</b> để chạy hoặc dừng.</p>
 <h3>Nhiều file code</h3>
 <p>Bấm <b>+</b> trên thanh tab để tạo file mới, bấm đúp vào tên để đổi tên. Viết hàm trong file đó rồi dùng nó trong <code>main</code> bằng <code>import utils</code> (thay utils bằng tên file). Nút Chạy luôn chạy file <code>main</code>.</p>
 <h3>Cây trồng</h3>
-<p><b>Rau muống</b> tự mọc trên mọi ô đất thường và tự mọc lại sau khi gặt, không cần <code>plant()</code>. Khi đã cày bằng <code>till()</code>, ô giữ nguyên là ruộng, rau không tự mọc nữa và bạn phải <code>plant()</code> loại cây hợp với ruộng như <b>Lúa</b>, <b>Ớt</b>, <b>Dưa hấu</b>, <b>Bí ngô</b>. Gọi <code>till()</code> lần nữa để lấp ruộng về đất thường. Trên đất thường, <code>plant()</code> một loại cây khác sẽ thay chỗ rau. Ô ruộng chưa trồng gì thì <code>get_crop()</code> trả về <code>None</code>. Gặt cây chưa chín sẽ mất cây, riêng rau chưa chín thì được để lại. Cây vẫn lớn khi bạn đóng trang, tối đa 8 giờ.</p>
+<p><b>Rau bina</b> (rau chân vịt) tự mọc trên mọi ô đất thường và tự mọc lại sau khi gặt, không cần <code>plant()</code>. Khi đã cày bằng <code>till()</code>, ô giữ nguyên là ruộng, rau không tự mọc nữa và bạn phải <code>plant()</code> loại cây hợp với ruộng như <b>Lúa</b>, <b>Ớt</b>, <b>Dưa hấu</b>, <b>Bí ngô</b>. Gọi <code>till()</code> lần nữa để lấp ruộng về đất thường. Trên đất thường, <code>plant()</code> một loại cây khác sẽ thay chỗ rau. Ô ruộng chưa trồng gì thì <code>get_crop()</code> trả về <code>None</code>. Gặt cây chưa chín sẽ mất cây, riêng rau chưa chín thì được để lại. Cây vẫn lớn khi bạn đóng trang, tối đa 8 giờ.</p>
 <h3>Các lệnh</h3>`,
 en:`<h3>How to play</h3>
 <p>Write code in the panel on the right and press <b>Run</b>: the robot follows it line by line. Spend your harvest on upgrades in the <b>Shop</b>. Each part of the language (loops, conditions, variables, functions...) is unlocked there too.</p>
 <p>A new farm has 1 plot. Plot (0, 0) is the near left corner, East increases x, North increases y. Walking off an edge wraps the robot to the other side. The robot's coordinates show in the top corner of the farm.</p>
-<p>A block starts with <code>:</code> and is indented 4 spaces. Comments start with <code>#</code>. Editing the code while it runs stops the robot.</p>
+<p>A block starts with <code>:</code> and is indented 4 spaces. Comments start with <code>#</code>. Editing the code while it runs stops the robot. On a computer, press <b>Ctrl+Enter</b> to run or stop.</p>
 <h3>Several code files</h3>
 <p>Press <b>+</b> on the tab bar to add a file, double-click its name to rename it. Write functions there and use them from <code>main</code> with <code>import utils</code> (use your file's name). Run always runs <code>main</code>.</p>
 <h3>Crops</h3>
-<p><b>Water spinach</b> grows by itself on every plain soil plot and grows back after each harvest, no <code>plant()</code> needed. Once you <code>till()</code> a plot it stays tilled, spinach stops growing there, and you <code>plant()</code> a crop that suits tilled soil, like <b>Rice</b>, <b>Chili</b>, <b>Melon</b> or <b>Pumpkin</b>. Call <code>till()</code> again to turn it back into plain soil. On plain soil, planting another crop replaces the spinach. A tilled plot with nothing planted gives <code>None</code> from <code>get_crop()</code>. Harvesting an unripe crop loses it, except unripe spinach, which is left to grow. Crops keep growing while the page is closed, up to 8 hours.</p>
+<p><b>Spinach</b> grows by itself on every plain soil plot and grows back after each harvest, no <code>plant()</code> needed. Once you <code>till()</code> a plot it stays tilled, spinach stops growing there, and you <code>plant()</code> a crop that suits tilled soil, like <b>Rice</b>, <b>Chili</b>, <b>Melon</b> or <b>Pumpkin</b>. Call <code>till()</code> again to turn it back into plain soil. On plain soil, planting another crop replaces the spinach. A tilled plot with nothing planted gives <code>None</code> from <code>get_crop()</code>. Harvesting an unripe crop loses it, except unripe spinach, which is left to grow. Crops keep growing while the page is closed, up to 8 hours.</p>
 <h3>Commands</h3>`};
 function renderGuide(){
   const s=G.s,L=I.lang==='vi'?1:0;
-  $('p-guide').innerHTML=GUIDE[L?'vi':'en'].replace(/<code>([^<]*)<\/code>/g,(m,x)=>`<code class="cc">${hlc(x)}</code>`)+`<div class="cmds">${CMDS.map(c=>{const [sig,d,need]=c,ok=!need||C.lv(s,need);return `<div class="cmd ${ok?'':'off'}"><code class="cc">${hlc(sig)}</code><span>${esc(d[L])}${ok?'':`<span class="tag">${esc(t('need','"'+I.shopName(C.SHOP_BY[need])+'"'))}</span>`}${exHtml(c)}</span></div>`}).join('')}</div>`;
+  $('p-guide').innerHTML=GUIDE[L?'vi':'en'].replace(/<code>([^<]*)<\/code>/g,(m,x)=>`<code class="cc">${hlc(x)}</code>`)+`<div class="cmds">${CMDS.map(c=>{const [sig,d,need]=c,ok=!need||C.lv(s,need);return ok?`<div class="cmd"><code class="cc">${hlc(sig)}</code><span>${esc(d[L])}${exHtml(c)}</span></div>`:`<div class="cmd off locked"><code class="cc">${hlc(sig)}</code><span><span class="tag">${esc(t('need','"'+I.shopName(C.SHOP_BY[need])+'"'))}</span></span></div>`}).join('')}</div>`;
 }
 /* Mỗi lệnh: [cách viết, [giải thích EN, VI], mục mở khóa, ví dụ, [kết quả EN, VI]] */
 const CMDS=[
@@ -3258,12 +3286,12 @@ const CMDS=[
   ['do_a_flip()',['Makes the robot do a flip. It is just for fun and changes nothing on the farm.','Robot nhào lộn một vòng. Chỉ để vui, không đổi gì trên rẫy.'],null,'do_a_flip()',['the robot flips once','robot nhào lộn một vòng']],
   ['change_hat(hat)',['Puts a hat on the robot. hat is No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown. The Hat shop adds more.','Đội nón cho robot. hat là No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown. Tiệm nón có thêm nón khác.'],null,'change_hat(Straw_Hat)',['the robot wears a straw hat','robot đội nón lá']],
   ['wait()',['Does nothing for one beat (0.4 seconds). Returns None.','Đứng yên một nhịp (0,4 giây). Trả về None.'],null,'wait()',['the robot stands still for a moment','robot đứng yên một chút']],
-  ['print(value, ...)',['Writes one or more values in the console under the editor, separated by spaces.','Viết một hoặc nhiều giá trị ra bảng điều khiển dưới khung code, cách nhau bằng dấu cách.'],null,'print("x is", get_x())',['shows: x is 2','hiện: x is 2']],
+  ['print(value, ...)',['Writes one or more values in the console under the editor, separated by spaces.','Viết một hoặc nhiều giá trị ra bảng điều khiển dưới khung code, cách nhau bằng dấu cách.'],null,['print("x is", get_x())','print("x là", get_x())'],['shows: x is 2','hiện: x is 2']],
   ['North, South, East, West',['The four directions for move() and look(). North and South change y, East and West change x.','Bốn hướng dùng cho move() và look(). North, South đổi y; East, West đổi x.'],null,'move(North)',['the robot steps 1 plot North, y grows by 1','robot đi 1 ô về North, y tăng thêm 1']],
   ['Spinach',['The starter crop and item. It grows by itself on plain soil, so you only harvest it.','Cây và nông sản đầu tiên. Rau tự mọc trên đất thường nên bạn chỉ cần gặt.'],null,'get_crop() == Spinach',['True when spinach grows here','True khi ô này đang có rau']],
   ['None',['Means "nothing". get_crop(), look() and crop_at() give None on an empty plot.','Nghĩa là "không có gì". get_crop(), look() và crop_at() trả về None khi ô trống.'],null,'get_crop() == None',['True on an empty plot','True khi ô trống']],
   ['True, False',['Yes and no. Conditions and checks like can_harvest() give one of them.','Đúng và sai. Điều kiện và các lệnh kiểm tra như can_harvest() trả về một trong hai.'],null,'while True:',['repeats forever','lặp mãi mãi']],
-  ['# comment',['Everything after # on a line is a note for you. The robot skips it.','Mọi chữ sau dấu # trên một dòng là ghi chú cho bạn. Robot bỏ qua phần này.'],null,'# go to the next row',['ignored by the robot','robot bỏ qua']],
+  ['# comment',['Everything after # on a line is a note for you. The robot skips it.','Mọi chữ sau dấu # trên một dòng là ghi chú cho bạn. Robot bỏ qua phần này.'],null,['# go to the next row','# sang hàng tiếp theo'],['ignored by the robot','robot bỏ qua']],
   ['while condition:',['Repeats the indented lines below it as long as condition is True. while True: repeats until you press Stop.','Lặp lại các dòng thụt lề bên dưới chừng nào condition còn True. while True: lặp đến khi bạn bấm Dừng.'],'while','while True:',['repeats the indented lines below until you press Stop','lặp lại các dòng thụt lề bên dưới đến khi bạn bấm Dừng']],
   ['break, continue, pass',['Inside a loop: break leaves the loop now, continue skips to the next round. pass does nothing and fills an empty block.','Trong vòng lặp: break thoát vòng lặp ngay, continue bỏ qua phần còn lại để sang vòng sau. pass không làm gì, dùng cho khối trống.'],'while','break',['leaves the loop right away','thoát vòng lặp ngay']],
   ['if condition:',['Runs the indented lines below it only when condition is True.','Chỉ chạy các dòng thụt lề bên dưới khi condition là True.'],'if','if can_harvest():',['the indented lines below run only when the crop is ripe','các dòng thụt lề bên dưới chỉ chạy khi cây đã chín']],
@@ -3279,7 +3307,7 @@ const CMDS=[
   ['name = value',['Stores a value under a name so you can use it later. A name uses letters, digits and _.','Lưu một giá trị vào một cái tên để dùng sau. Tên gồm chữ, số và dấu _.'],'var','count = 0',['count now holds 0','count giờ giữ số 0']],
   ['+=  -=  *=  /=',['Changes a variable using its old value: x += 1 is the same as x = x + 1.','Đổi biến dựa trên giá trị cũ: x += 1 giống x = x + 1.'],'var','count += 1',['count grows by 1','count tăng thêm 1']],
   ['global name',['Inside a function, lets you change a variable made outside it.','Dùng trong hàm để sửa một biến tạo ở bên ngoài hàm.'],'var','global count',['the function can change count','hàm sửa được biến count']],
-  ['get_crop()',['Returns the name of the crop on this plot (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot, Cactus, Corn), Rotten for a bad pumpkin, or None on an empty plot.','Trả về tên cây ở ô này (Spinach, Rice, Chili, Melon, Pumpkin, Sunflower, Lavender, Carrot, Cactus, Corn), Rotten nếu bí hỏng, hoặc None nếu ô trống.'],'sense','get_crop()',['Spinach, or None on an empty plot','Spinach, hoặc None khi ô trống']],
+  ['get_crop()',['Returns the name of the crop on this plot such as Spinach or Rice, or None on an empty plot.','Trả về tên cây ở ô này, ví dụ Spinach hoặc Rice, hoặc None nếu ô trống.'],'sense','get_crop()',['Spinach, or None on an empty plot','Spinach, hoặc None khi ô trống']],
   ['get_ground()',['Returns Soil for plain ground or Tilled for tilled ground.','Trả về Soil nếu là đất thường, Tilled nếu là ruộng đã cày.'],'sense','get_ground() == Tilled',['True on a tilled plot','True khi ô là ruộng']],
   ['num_items(item)',['Returns how much of an item you have. item is Spinach, Grain, Chili, Melon, Pumpkin, Power or Honey.','Trả về số lượng bạn đang có. item là Spinach, Grain, Chili, Melon, Pumpkin, Power hoặc Honey.'],'sense','num_items(Spinach)',['42 if you have 42 Spinach','42 nếu bạn có 42 Rau']],
   ['len(x)',['Returns how many items a list has, or how many letters a string has.','Trả về số phần tử của danh sách, hoặc số ký tự của chuỗi.'],'util','len([4, 5, 6])',['3','3']],
@@ -3347,7 +3375,7 @@ const CMDS=[
   ['measure_at(x, y)',['Like measure(), but for plot (x, y).','Giống measure() nhưng cho ô (x, y).'],'map','measure_at(2, 1)',['the petals of the sunflower at (2, 1)','số cánh của hoa ở ô (2, 1)']],
   ['move_to(x, y)',['Walks the shortest way to plot (x, y). It takes as long as the steps it walks.','Đi đường ngắn nhất tới ô (x, y). Mất thời gian bằng số bước phải đi.'],'rail','move_to(0, 0)',['the robot walks back to the corner','robot đi về góc (0, 0)']],
 ];
-const exHtml=c=>c[3]?`<div class="ex"><code class="cc">${hlc(c[3])}</code><span>→ ${esc(c[4][I.lang==='vi'?1:0])}</span></div>`:'';
+const exHtml=c=>c[3]?`<div class="ex"><code class="cc">${hlc(Array.isArray(c[3])?c[3][I.lang==='vi'?1:0]:c[3])}</code><span>→ ${esc(c[4][I.lang==='vi'?1:0])}</span></div>`:'';
 
 document.querySelectorAll('#panel [role=tab]').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('#panel [role=tab]').forEach(o=>{o.setAttribute('aria-selected',o===t);$(o.getAttribute('aria-controls')).hidden=o!==t});
@@ -3390,7 +3418,7 @@ function onEdit(){
   renderGutter();syncScroll();
   clearTimeout(saveT);saveT=setTimeout(save,600);
 }
-ta.addEventListener('input',()=>{if(run)stopRun(t('editStop'));onEdit()});
+ta.addEventListener('input',()=>{if(run)stopRun(tk('editStop'));onEdit()});
 ta.addEventListener('scroll',syncScroll);
 function insertText(t){
   ta.focus();
@@ -3570,7 +3598,7 @@ ta.addEventListener('click',e=>{
     const at=m.index+m[1].length+4;ta.focus();ta.setSelectionRange(at,at+w.length);
     const row=files[i].code.slice(0,m.index).split('\n').length-1,lh=parseFloat(getComputedStyle(ta).lineHeight)||22;ta.scrollTop=Math.max(0,row*lh-60);syncScroll();
     return}
-  logMsg(t('noDef',w),'warn');
+  logMsg(tk('noDef',w),'warn');
 });
 /* Giữ Ctrl (Cmd) và rà chuột lên tên hàm: gạch chân để báo có thể Ctrl + click */
 const defLink=document.createElement('div');defLink.className='deflink';defLink.hidden=true;ta.parentNode.appendChild(defLink);
@@ -3699,10 +3727,10 @@ function openSamp(){
 }
 function pasteSamp(id){
   const x=SAMPLES.find(s=>s.id===id);if(!x)return;
-  $('samp').hidden=true;if(run)stopRun(t('editStop'));
+  $('samp').hidden=true;if(run)stopRun(tk('editStop'));
   ta.focus();ta.setSelectionRange(0,ta.value.length);insertText(x.c+'\n');
   ta.setSelectionRange(0,0);ta.scrollTop=0;syncScroll();
-  logMsg(t('sampDone'),'info');
+  logMsg(tk('sampDone'),'info');
 }
 $('samp').addEventListener('click',e=>{const p=e.target.closest('[data-sp]');if(p){pasteSamp(p.dataset.sp);return}if(e.target.closest('#sx'))$('samp').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('samp').hidden)$('samp').hidden=true});
@@ -3719,8 +3747,8 @@ function renderTabs(){
   if(rn){rn.focus();rn.select();
     const done=ok=>{if(renaming<0)return;const i=renaming;renaming=-1;
       if(ok){const nm=rn.value.trim();
-        if(!NAME_RE.test(nm)||nm==='main')logMsg(t('badName'),'warn');
-        else if(files.some((f,j)=>j!==i&&f.name===nm))logMsg(t('dupName',nm),'warn');
+        if(!NAME_RE.test(nm)||nm==='main')logMsg(tk('badName'),'warn');
+        else if(files.some((f,j)=>j!==i&&f.name===nm))logMsg(tk('dupName',nm),'warn');
         else files[i].name=nm;save()}
       renderTabs()};
     rn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true)}else if(e.key==='Escape'){done(false)}});
@@ -3733,7 +3761,7 @@ ftabs.addEventListener('click',e=>{
   if(el.id==='undo'){ta.focus();document.execCommand('undo');return}
   if(el.id==='redo'){ta.focus();document.execCommand('redo');return}
   if(el.id==='fadd'){
-    if(files.length>=20){logMsg(t('tooManyFiles'),'warn');return}
+    if(files.length>=20){logMsg(tk('tooManyFiles'),'warn');return}
     let n=1,nm='utils';while(files.some(f=>f.name===nm))nm='utils'+(++n);
     files.push({name:nm,code:t('newFileCode',nm)});showFile(files.length-1);renaming=cur;renderTabs();save();return;
   }
@@ -3742,7 +3770,7 @@ ftabs.addEventListener('click',e=>{
   if(el.dataset.del!==undefined){
     const i=+el.dataset.del;
     if(delArm!==i||Date.now()-delT>4000){delArm=i;delT=Date.now();renderTabs();return}
-    delArm=-1;const nm=files[i].name;files.splice(i,1);cur=0;showFile(Math.max(0,i-1));logMsg(t('fileDeleted',nm),'info');save();
+    delArm=-1;const nm=files[i].name;files.splice(i,1);cur=0;showFile(Math.max(0,i-1));logMsg(tk('fileDeleted',nm),'info');save();
   }
 });
 ftabs.addEventListener('dblclick',e=>{const el=e.target.closest('[data-f]');if(el&&+el.dataset.f>0){renaming=+el.dataset.f;renderTabs()}});
@@ -3776,7 +3804,7 @@ function startRun(stepFirst){
   run.bots=[{main:true,r,gen:run.gen,wait:0,resume:undefined,anim}];run.cur=run.bots[0];
   r.dbg=(file,line)=>!!run&&(run.stepping||(BPS[file]&&BPS[file].has(line)));
   runBtn.textContent=t('stop');runBtn.classList.add('stop');
-  setStatus(t('running'));logMsg(t('startRun'),'info');renderGutter();renderDbg();
+  setStatus(t('running'));logMsg(tk('startRun'),'info');renderGutter();renderDbg();
 }
 /* ---------- Gỡ lỗi: tạm dừng, chạy tiếp, từng bước, điểm dừng ---------- */
 const BPS={};
@@ -3835,7 +3863,7 @@ function showError(e){
   setStatus(t('errAt',e.line));
   if(errLine){const lh=parseFloat(getComputedStyle(ta).lineHeight)||23;const top=(errLine-1)*lh;if(top<ta.scrollTop||top>ta.scrollTop+ta.clientHeight-lh*2)ta.scrollTop=Math.max(0,top-lh*3)}
 }
-function toggleRun(){if(run)stopRun(t('stopped'));else startRun()}
+function toggleRun(){if(run)stopRun(tk('stopped'));else startRun()}
 runBtn.onclick=toggleRun;
 function botAct(b,v){
   if(b.main)return C.doAction(v);
@@ -3881,7 +3909,7 @@ function stepRun(dt){
     }
   }
   if(!run)return;
-  if(run.bots.every(b=>b.done)){stopRun(t('finished'));return}
+  if(run.bots.every(b=>b.done)){stopRun(tk('finished'));return}
   run.bots=run.bots.filter(b=>b.main||!b.done);
   run.cur=run.bots[0];
   const ln=run.r.file===files[cur].name&&!run.bots[0].done?run.r.line:0;if(ln!==curLine){curLine=ln;renderGutter()}
@@ -4111,8 +4139,8 @@ function draw(){
     if(k>=1){floats.splice(i,1);continue}
     const [a,b]=toPx(f.x,f.y);
     ctx.globalAlpha=1-k;ctx.font=`700 ${Math.max(14,u*0.2)}px VT323,sans-serif`;ctx.textAlign='center';
-    ctx.lineWidth=4;ctx.lineJoin='miter';ctx.strokeStyle='#2b1a0c';ctx.strokeText(f.text,a,b-u*0.35-k*u*0.4);
-    ctx.fillStyle='#fff3c4';ctx.fillText(f.text,a,b-u*0.35-k*u*0.4);
+    ctx.lineWidth=4;ctx.lineJoin='miter';ctx.strokeStyle='#2b1a0c';ctx.strokeText(f.text,a,b-u*0.75-k*u*0.6);
+    ctx.fillStyle='#fff3c4';ctx.fillText(f.text,a,b-u*0.75-k*u*0.6);
     ctx.globalAlpha=1;
   }
 }
@@ -4134,14 +4162,16 @@ function frame(now){
 }
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();if(run){G.s.leftRun=1;stopRun(t('leaveStop'))}save()}
+  if(document.hidden){hiddenAt=Date.now();if(run){G.s.leftRun=1;stopRun(tk('leaveStop'))}save()}
   else if(hiddenAt){const away=Math.min(8*3600,(Date.now()-hiddenAt)/1000);if(away>2)C.updateFarm(away);hiddenAt=0;last=0}
 });
-addEventListener('pagehide',()=>{if(run){G.s.leftRun=1;stopRun(t('leaveStop'))}save()});
+addEventListener('pagehide',()=>{if(run){G.s.leftRun=1;stopRun(tk('leaveStop'))}save()});
 
 function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal()}
 function applyLang(){
   document.documentElement.lang=I.lang;
+  for(const d of cons.children)if(d._re)try{d.textContent=d._re()}catch(e){}
+  {const mac=/Mac|iPhone|iPad/.test(navigator.platform||''),k=mac?'⌘+Enter':'Ctrl+Enter',kb=$('kbhint');if(kb)kb.innerHTML=esc(t('kbRun','\u0000')).replace('\u0000',`<kbd>${k}</kbd>`);runBtn.title=k}
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
   set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');set('tab-ach','tabAch');renderAch();
   set('stepbtn','step');$('stepbtn').title=t('stepTip');$('gut').title=t('bpTip');renderDbg();
@@ -4221,14 +4251,14 @@ $('svNo').onclick=()=>{pending=null;$('svConfirm').hidden=true;note('')};
 $('svYes').onclick=()=>{
   if(!pending)return;const o=pending;pending=null;$('svConfirm').hidden=true;
   o.s.saved=Date.now();loadSave({s:o.s,files:o.files,cur:o.cur});
-  note(t('svLoaded'),'ok');logMsg(t('svLoaded'),'info');save();
+  note(t('svLoaded'),'ok');logMsg(tk('svLoaded'),'info');save();
 };
 let resetArm=0;
 $('reset').onclick=()=>{
   const b=$('reset');
   if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent=t('resetSure');setTimeout(()=>{if(Date.now()-resetArm>=4000)b.textContent=t('reset')},4100);return}
   resetArm=0;const lang=I.lang;stopRun('');G.s=C.newState();G.s.lang=lang;files=[{name:'main',code:startCode()}];cur=0;
-  showFile(0);logMsg(t('resetDone'),'info');applyLang();save();note('');
+  showFile(0);logMsg(tk('resetDone'),'info');applyLang();save();note('');
 };
 
 let R3=null,tipT=0;
@@ -4262,10 +4292,10 @@ function start(){
   if(!/[?&#]2d\b/.test(location.href))R3=window.makeRenderer3D&&window.makeRenderer3D({cv:$('cv3'),overlay:$('fl'),G,C,anim,floats,isRunning:()=>!!run,bots:()=>run?run.bots.filter(b=>!b.main&&!b.done):[],weather:()=>C.lv(G.s,'weather')&&G.s.wx?G.s.wx.k:'',showCoords:()=>G.s.showCo!==false,onTile:showTileTip});
   if(R3){$('cv3').hidden=false;$('cv').hidden=true}else use2D();
   applyLang();
-  if(G.s.leftRun){delete G.s.leftRun;logMsg(t('leftRun'),'info');runBtn.classList.add('nudge');setTimeout(()=>runBtn.classList.remove('nudge'),4000);save()}
-  if(G.s.granted){delete G.s.granted;logMsg(t('granted'),'info')}
-  if(G.s.refunded){delete G.s.refunded;logMsg(t('refunded'),'info')}
-  if(!G.s.stats.tot.Rau)logMsg(t('welcome'),'info');
+  if(G.s.leftRun){delete G.s.leftRun;logMsg(tk('leftRun'),'info');runBtn.classList.add('nudge');setTimeout(()=>runBtn.classList.remove('nudge'),4000);save()}
+  if(G.s.granted){delete G.s.granted;logMsg(tk('granted'),'info')}
+  if(G.s.refunded){delete G.s.refunded;logMsg(tk('refunded'),'info')}
+  if(!G.s.stats.tot.Rau)logMsg(tk('welcome'),'info');
   initTree();
   requestAnimationFrame(frame);
 }
