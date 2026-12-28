@@ -390,11 +390,12 @@ main>#panel{grid-column:1/-1}
 .tp{padding-bottom:0}.tp .pact{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:0 -16px 0;padding:10px 16px 14px;border-top:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qbuy{display:none}
 @media(max-width:999px){
-  .qbuy{position:absolute;left:8px;top:8px;right:62px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:var(--panel);border:2px solid var(--px);box-shadow:3px 3px 0 var(--px);font-size:14px}
-  .qbuy .qn{font-weight:700;flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qbuy .qc{display:flex;flex-wrap:wrap;gap:4px}.qbuy .qc .ci{font-size:13px}
-  .qbuy .btn{padding:4px 10px;min-height:32px}.qbuy .qs{color:var(--mut)}
-  .qbuy .qd{margin-left:auto}
+  .qbuy{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-top:3px solid var(--px);font-size:14px;min-height:44px}
+  .qbuy .qn{font-weight:700;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qbuy .qc{display:flex;flex-wrap:nowrap;gap:6px;flex:0 0 auto;align-items:center;white-space:nowrap}
+  .qbuy svg{width:16px!important;height:16px!important;flex:0 0 auto}
+  .qbuy .qc *{font-size:13px}
+  .qbuy .btn{padding:4px 12px;min-height:34px;flex:0 0 auto}.qbuy .qs{color:var(--mut);white-space:nowrap}
 }
 .cmd.locked{opacity:.55}.cmd.locked code{filter:blur(1.5px)}.cmd.locked:hover code{filter:none}
 @media(max-width:600px){.cons{height:110px}}
@@ -465,10 +466,10 @@ main>#panel{grid-column:1/-1}
       </div>
       <div class="pane tree" id="p-shop" role="tabpanel">
         <div class="tw"><div class="tv" id="tv" tabindex="0"><div class="tin" id="tin"></div></div>
-          <div class="qbuy" id="qbuy" aria-live="polite"></div>
           <div class="inv" id="inv"><div class="res" id="res" role="list"></div><button class="invbtn" id="invbtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="mini" id="resc"></span><span class="chev">›</span></button></div>
           <div class="tctl"><button type="button" data-z="-" id="tzo" aria-label="Zoom out">−</button><button type="button" data-z="+" id="tzi" aria-label="Zoom in">+</button><button type="button" data-z="a" id="tza" aria-label="Fit the tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" data-z="f" id="tzf" aria-label="Show next unlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
         </div>
+        <div class="qbuy" id="qbuy" aria-live="polite"></div>
         <div class="tp" id="tp" aria-live="polite"></div>
       </div>
       <div class="pane doc" id="p-guide" role="tabpanel" hidden></div>
