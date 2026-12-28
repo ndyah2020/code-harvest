@@ -400,6 +400,12 @@ main>#panel{grid-column:1/-1}
 .cmd.locked{opacity:.55}.cmd.locked code{filter:blur(1.5px)}.cmd.locked:hover code{filter:none}
 @media(max-width:600px){.cons{height:110px}}
 .finvbtn .fm>span{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}.finvbtn .fm svg{flex:0 0 auto}
+@media(min-width:901px){
+  main>.col+.col{height:0;min-height:100%}
+  main>.col+.col .ed{flex:1 1 auto;min-height:0}
+  main>.col+.col .ed .code{height:auto;flex:1 1 220px;min-height:170px}
+  main>.col+.col .ed .cons{flex:0 1 140px;min-height:84px}
+}
 </style>
 </head>
 <body>
