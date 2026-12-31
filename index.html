@@ -116,12 +116,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;
 .gut span.err{background:#6b2c24;color:#f3d6cf}
 .gut span.cur{background:var(--acc);color:#fff;font-weight:600}
 .area{position:relative;flex:1;overflow:hidden}
-.area pre,.area textarea{position:absolute;inset:0;margin:0;border:0;padding:10px 12px;font:14px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:4;overflow:auto;letter-spacing:0;word-spacing:0}
-.gut,.gut span{font:14px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.area pre,.area textarea{position:absolute;inset:0;margin:0;border:0;padding:10px 12px;font:var(--cfs,14px)/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:4;overflow:auto;letter-spacing:0;word-spacing:0}
+.gut,.gut span{font:var(--cfs,14px)/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 .area pre{color:var(--codeink);overflow:hidden;pointer-events:none}
 .area textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none}
 .area textarea::selection{background:rgba(150,190,155,.32);color:transparent}
-@media(max-width:600px){.area pre,.area textarea,.gut,.gut span{font-size:16px}}
+@media(max-width:600px){.area pre,.area textarea,.gut,.gut span{font-size:var(--cfs,16px)}}
 .t-k{color:#d9a36f}.t-f{color:#9fc6a2}.t-n{color:#d8c27d}.t-s{color:#d3a4b5}.t-d{color:#a3bcd8}.t-c{color:#7d8276;font-style:italic}
 .keys{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#1c1a17;border-top:1px solid #2f2c27;scrollbar-width:thin}
 .keys button{flex:none;min-height:38px;min-width:38px;border-radius:8px;border:1px solid #38342e;background:#262420;color:#e8e1d4;font:13px "JetBrains Mono",monospace;padding:0 10px}
@@ -458,6 +458,17 @@ main>#panel{grid-column:1/-1}
   .goal{font-size:13px;padding-bottom:6px}.goal .grow{gap:6px}.goal .bar{display:none}
   .goal .gtip{padding:6px 8px;font-size:13px}.goal .gtip p{margin:0 0 4px}
 }
+.ftools .fz{width:34px;font:16px/1 VT323,monospace;color:#e6d29c}
+.kctx{display:flex;gap:6px;flex:none;padding-right:6px;border-right:2px solid #5a3a1c}.kctx[hidden]{display:none}
+.keys .kc{background:#f0c94a;color:#2a1a0c;border-color:#120a04;font-weight:700}
+@media(max-width:900px){
+  .keys{gap:8px;padding:8px 8px 10px}
+  .keys button{min-height:46px;min-width:46px;font-size:16px;padding:0 12px}
+  .ts{font-size:12px}
+  .tp,.tp p,.tp li{font-size:16px}
+  .pill,.finvbtn{font-size:18px}
+  .fl .cmp{height:28px;font-size:20px}.fl .cmp small{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -646,6 +657,7 @@ const UI={
   tour3:['You have 5 Spinach. Open the Shop and buy While loop so the robot keeps working.','Bạn đã có 5 Rau. Mở Cửa hàng mua Vòng lặp while để robot làm liên tục.'],
   tour3d:['You have 5 Spinach. Click this goal to jump to While loop in the Shop, then buy it.','Bạn đã có 5 Rau. Bấm vào dòng mục tiêu này để tới Vòng lặp while trong Cửa hàng rồi mua.'],
   tour4:['Sample code has short ready-made programs. Pick one to paste it, then press Run.','Mẫu code có sẵn vài đoạn ngắn. Chọn một đoạn để dán vào rồi bấm Chạy.'],
+  fzDown:['Smaller code text','Chữ code nhỏ hơn'],fzUp:['Bigger code text','Chữ code to hơn'],
   tourNext:['Got it','Đã hiểu'],tourSkip:['Skip the guide','Bỏ qua hướng dẫn'],
   gReady:['Ready to buy','Đủ để mua'],
   endHint:['The program ran once and stopped. Put your lines under while True: so the robot keeps going.','Chương trình chạy một lượt rồi dừng. Đặt các dòng dưới while True: để robot làm liên tục.'],
@@ -3008,10 +3020,12 @@ const TOUR=[
   {id:'samp',el:()=>phone()&&mview!=='code'?$('mv-code'):$('sbtn'),k:'tour4',next:1,done:()=>false},
 ];
 function tourStep(){const s=G.s;if(s.tourOff)return null;let i=s.tour||0;while(i<TOUR.length&&TOUR[i].done(s)){i++;s.tour=i}return i<TOUR.length?TOUR[i]:null}
+const kkOf=st=>typeof st.k==='function'?st.k():st.k;
 function tourCheck(){
   const b=$('tour');if(!b)return;const st=tourStep();
   if(!st||(st.when&&!st.when(G.s))){b.hidden=true;return}
   const el=st.el();if(!el||!el.offsetParent){b.hidden=true;return}
+  if(tourCheck.seen!==kkOf(st)){tourCheck.seen=kkOf(st);const r=el.getBoundingClientRect();if((r.bottom>innerHeight||r.top<0)&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})}
   const kk=typeof st.k==='function'?st.k():st.k;
   if(b.dataset.k!==kk+I.lang){b.dataset.k=kk+I.lang;b.innerHTML=`<p>${esc(t(kk))}</p><div class="tb">${st.next?`<button type="button" class="pri" data-tour="next">${esc(t('tourNext'))}</button>`:''}<button type="button" data-tour="skip">${esc(t('tourSkip'))}</button></div>`}
   b.hidden=false;placeTour(el);
@@ -3019,7 +3033,7 @@ function tourCheck(){
 function placeTour(el){
   const b=$('tour'),r=el.getBoundingClientRect(),bw=Math.min(300,innerWidth-16),bh=b.offsetHeight||90;
   let x=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2)),below=r.bottom+bh+14<innerHeight&&!(phone()&&r.top>innerHeight-120);
-  const y=below?r.bottom+10:Math.max(8,r.top-bh-10);
+  const y=Math.max(8,Math.min(innerHeight-bh-8,below?r.bottom+10:r.top-bh-10));
   b.style.width=bw+'px';b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('up',!below);
   b.style.setProperty('--ax',Math.max(14,Math.min(bw-14,r.left+r.width/2-x))+'px');
 }
@@ -3281,7 +3295,7 @@ function zoomAt(z,cx,cy){
 }
 function fitTree(){const [vw,vh]=vSize();view.z=Math.max(ZMIN,Math.min(1,Math.min((vw-24)/TL.W,(vh-24)/TL.H)));view.x=(vw-TL.W*view.z)/2;view.y=(vh-TL.H*view.z)/2;applyView()}
 function treeFocus(id,anim){
-  if(!id)return;const [vw,vh]=vSize();
+  if(!id)return;const [vw,vh]=vSize();if(phone()&&view.z<1)view.z=1;
   const tx=vw/2-(TL.X(id)+NW/2)*view.z,ty=vh*0.38-(TL.Y(id)+NH/2)*view.z;
   const tin=$('tin');
   if(anim){tin.classList.add('glide');setTimeout(()=>tin.classList.remove('glide'),320)}
@@ -3919,7 +3933,7 @@ function renderTabs(){
     if(i===renaming)return `<div class="ftab on"><input id="rn" value="${esc(f.name)}" maxlength="24" spellcheck="false" autocapitalize="off" aria-label="${esc(t('renameFile'))}"></div>`;
     const tools=on&&i>0?`<button class="ic" data-rn="${i}" title="${esc(t('renameFile'))}" aria-label="${esc(t('renameFile'))}">✎</button><button class="ic ${delArm===i?'arm':''}" data-del="${i}" title="${esc(t('deleteFile'))}" aria-label="${esc(t('deleteFile'))}">${delArm===i?esc(t('deleteSure')):'×'}</button>`:'';
     return `<div class="ftab ${on?'on':''}" role="tab" aria-selected="${on}"><span class="nm" data-f="${i}">${esc(f.name)}.ch</span>${tools}</div>`;
-  }).join('')+`<button class="fadd" id="fadd" title="${esc(t('newFile'))}" aria-label="${esc(t('newFile'))}">+</button></div><div class="ftools"><button class="sbtn" id="sbtn" type="button"></button><button id="undo" title="${esc(t('undo'))}" aria-label="${esc(t('undo'))}">↶</button><button id="redo" title="${esc(t('redo'))}" aria-label="${esc(t('redo'))}">↷</button></div>`;
+  }).join('')+`<button class="fadd" id="fadd" title="${esc(t('newFile'))}" aria-label="${esc(t('newFile'))}">+</button></div><div class="ftools"><button class="sbtn" id="sbtn" type="button"></button><button type="button" class="fz" data-fz="-1" title="${esc(t('fzDown'))}" aria-label="${esc(t('fzDown'))}">A−</button><button type="button" class="fz" data-fz="1" title="${esc(t('fzUp'))}" aria-label="${esc(t('fzUp'))}">A+</button><button id="undo" title="${esc(t('undo'))}" aria-label="${esc(t('undo'))}">↶</button><button id="redo" title="${esc(t('redo'))}" aria-label="${esc(t('redo'))}">↷</button></div>`;
   updSampBtn();
   {const on=ftabs.querySelector('.ftab.on'),L=$('ftlist');if(on&&L){const a=on.offsetLeft,b=a+on.offsetWidth;if(a<L.scrollLeft)L.scrollLeft=a-8;else if(b>L.scrollLeft+L.clientWidth)L.scrollLeft=b-L.clientWidth+8}}
   const rn=$('rn');
@@ -3954,9 +3968,38 @@ ftabs.addEventListener('click',e=>{
 });
 ftabs.addEventListener('dblclick',e=>{const el=e.target.closest('[data-f]');if(el&&+el.dataset.f>0){renaming=+el.dataset.f;renderTabs()}});
 const KEYS=[['⇥','    '],['⇤',null],[':',':'],['(',  '('],[')',')'],['=','='],['==',' == '],['"','"'],['move(','move('],['harvest()','harvest()'],['plant(','plant('],['can_harvest()','can_harvest()'],['if ','if '],['while ','while '],['North','North'],['South','South'],['East','East'],['West','West'],['Spinach','Spinach'],['get_x()','get_x()'],['get_y()','get_y()']];
-function renderKeys(){$('keys').innerHTML=KEYS.map(([l],i)=>{const v=l;if(l==='plant('&&!C.lv(G.s,'plow'))return '';return `<button type="button" data-k="${i}" aria-label="${esc(t('insert',v))}">${esc(v)}</button>`}).join('')}
-$('keys').addEventListener('pointerdown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()});
+/* keys that fit what was just typed, shown first on the key row */
+function ctxKeys(){
+  const a=ta.selectionStart,line=ta.value.slice(lineStart(a),a);
+  if(/^\s*while\s+$/.test(line))return [['True:','True:'],['not ','not ']];
+  if(/^\s*(if|elif)\s+$/.test(line))return [['can_harvest():','can_harvest():'],['get_entity_type() == ','get_entity_type() == ']];
+  if(/^\s*(else|try)$/.test(line))return [[':',':']];
+  if(/\bmove\($/.test(line))return ['North','East','South','West'].map(d=>[d+')',d+')']);
+  if(/\bplant\($/.test(line)){const L=[['Entities.Spinach)','Entities.Spinach)']];if(C.lv(G.s,'grass'))L.push(['Entities.Grass)','Entities.Grass)']);if(C.lv(G.s,'tree'))L.push(['Entities.Tree)','Entities.Tree)']);return L}
+  if(/\bfor\s+\w+\s+in\s+$/.test(line))return [['range(','range(']];
+  if(/\bfor\s+\w+$/.test(line))return [[' in ',' in ']];
+  if(/\)\s*$/.test(line)&&/^\s*(while|if|elif|for|def)\b/.test(line))return [[':',':']];
+  return [];
+}
+let ctxKey='',CTX=[];
+function renderCtx(){
+  const L=phone()||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?ctxKeys():[];const k=JSON.stringify(L);if(k===ctxKey)return;ctxKey=k;CTX=L;
+  const el=$('kctx');if(!el)return;el.innerHTML=L.map(([l],i)=>`<button type="button" class="kc" data-kc="${i}" aria-label="${esc(t('insert',l))}">${esc(l)}</button>`).join('');el.hidden=!L.length;
+  if(L.length)$('keys').scrollLeft=0;
+}
+/* code text size, A- and A+ next to the file tabs */
+let codeFs=0;try{codeFs=+localStorage.getItem('ch-fs')||0}catch(e){}
+function applyFs(){const r=document.documentElement;if(codeFs)r.style.setProperty('--cfs',codeFs+'px');else r.style.removeProperty('--cfs');acRender.cw=0;try{syncScroll&&syncScroll()}catch(e){}}
+applyFs();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fz]');if(!b)return;
+  const base=codeFs||parseFloat(getComputedStyle(ta).fontSize)||14;codeFs=Math.max(12,Math.min(22,base+2*(+b.dataset.fz)));
+  try{localStorage.setItem('ch-fs',String(codeFs))}catch(e){}applyFs();if(typeof render==='function')try{render()}catch(e){}});
+function renderKeys(){ctxKey='';$('keys').innerHTML=`<span class="kctx" id="kctx" hidden></span>`+KEYS.map(([l],i)=>{const v=l;if(l==='plant('&&!C.lv(G.s,'plow'))return '';return `<button type="button" data-k="${i}" aria-label="${esc(t('insert',v))}">${esc(v)}</button>`}).join('')}
+$('keys').addEventListener('pointerdown',e=>{if(e.target.closest('[data-k],[data-kc]'))e.preventDefault()});
+['input','keyup','click','focus'].forEach(ev=>ta.addEventListener(ev,()=>renderCtx()));
+ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta){ctxKey='';const el=$('kctx');if(el){el.hidden=true;el.innerHTML='';CTX=[]}}},150));
 $('keys').addEventListener('click',e=>{
+  const c=e.target.closest('[data-kc]');if(c){const k=CTX[+c.dataset.kc];if(k){insertText(k[1]);acUpdate();renderCtx()}return}
   const b=e.target.closest('[data-k]');if(!b)return;
   const k=KEYS[+b.dataset.k];
   if(k[1]==='    '&&!$('ac').hidden){acAccept();return}
