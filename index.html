@@ -441,6 +441,23 @@ main>#panel{grid-column:1/-1}
 .errbox button{min-height:32px;padding:0 10px;border:2px solid #120a04;background:#f0c94a;color:#2a1a0c;font:15px VT323,monospace}
 .errbox button.ex{background:none;color:#ffd0c0;border-color:#7a3a2a}
 @media(max-width:600px){.errbox{left:8px;font-size:13px}}
+.tour{position:fixed;z-index:60;background:#2a1a0c;color:#f4e7c4;border:3px solid #f0c94a;box-shadow:4px 4px 0 rgba(18,10,4,.45);padding:10px 12px;font:15px/1.4 VT323,monospace;--ax:50%}
+.tour p{margin:0 0 8px;font-size:17px}
+.tour:before{content:"";position:absolute;left:calc(var(--ax) - 8px);top:-11px;border:8px solid transparent;border-top:0;border-bottom:10px solid #f0c94a}
+.tour.up:before{top:auto;bottom:-11px;border-bottom:0;border-top:10px solid #f0c94a}
+.tour .tb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.tour button{min-height:32px;padding:0 10px;border:2px solid #120a04;background:none;color:#e6d29c;font:15px VT323,monospace}
+.tour button.pri{background:#f0c94a;color:#2a1a0c}
+.goal .glink{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.goal .gtx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.gprog{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}.gprog svg{width:14px;height:14px;vertical-align:-2px}
+.gprog .gbar{width:50px;height:8px;border:2px solid var(--px);background:var(--panel)}.gprog .gbar i{display:block;height:100%;background:var(--acc)}
+.gprog.ok{color:#2f7d32;font-weight:700}
+@media(max-width:600px){
+  header .brand svg{width:28px;height:28px}header h1{font-size:20px}
+  .goal{font-size:13px;padding-bottom:6px}.goal .grow{gap:6px}.goal .bar{display:none}
+  .goal .gtip{padding:6px 8px;font-size:13px}.goal .gtip p{margin:0 0 4px}
+}
 </style>
 </head>
 <body>
@@ -551,6 +568,7 @@ main>#panel{grid-column:1/-1}
       </div>
     </div>
 </main>
+<div class="tour" id="tour" role="dialog" aria-live="polite" hidden></div>
 <nav class="mtabs" id="mtabs" aria-label="Views">
   <button type="button" data-v="farm" id="mv-farm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5"/></svg><span></span></button>
   <button type="button" data-v="code" id="mv-code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span></span><i class="dot" hidden></i></button>
@@ -623,6 +641,14 @@ const UI={
   ehLoop:['Give the robot something to do inside the loop, like harvest() or move(East).','Cho robot làm gì đó trong vòng lặp, ví dụ harvest() hoặc move(East).'],
   ehName:['Commands and names are in English and case matters: East, not east.','Lệnh và tên viết bằng tiếng Anh, chữ hoa chữ thường phải đúng: East, không phải east.'],
   ehFix:['Change to {0}','Đổi thành {0}'],ehShop:['Open "{0}"','Xem "{0}"'],ehClose:['Close','Đóng'],ehTitle:['Line {0}','Dòng {0}'],
+  tour1:['Press Run. The robot does what your code says: harvest() picks the spinach under it.','Bấm Chạy. Robot làm theo code: harvest() gặt rau ở ô nó đang đứng.'],
+  tour2:['This is the robot\'s code. Each line is one command, and you can change it any time.','Đây là code của robot. Mỗi dòng là một lệnh, bạn sửa lúc nào cũng được.'],
+  tour3:['You have 5 Spinach. Open the Shop and buy While loop so the robot keeps working.','Bạn đã có 5 Rau. Mở Cửa hàng mua Vòng lặp while để robot làm liên tục.'],
+  tour3d:['You have 5 Spinach. Click this goal to jump to While loop in the Shop, then buy it.','Bạn đã có 5 Rau. Bấm vào dòng mục tiêu này để tới Vòng lặp while trong Cửa hàng rồi mua.'],
+  tour4:['Sample code has short ready-made programs. Pick one to paste it, then press Run.','Mẫu code có sẵn vài đoạn ngắn. Chọn một đoạn để dán vào rồi bấm Chạy.'],
+  tourNext:['Got it','Đã hiểu'],tourSkip:['Skip the guide','Bỏ qua hướng dẫn'],
+  gReady:['Ready to buy','Đủ để mua'],
+  endHint:['The program ran once and stopped. Put your lines under while True: so the robot keeps going.','Chương trình chạy một lượt rồi dừng. Đặt các dòng dưới while True: để robot làm liên tục.'],
   qMore:['Details','Chi tiết'],
   kbRun:['{0} runs or stops','{0} để chạy hoặc dừng'],
   leftRun:['The robot stopped when you left the page. Crops kept growing. Press Run to start it again.','Robot đã dừng khi bạn rời trang, cây vẫn lớn tiếp. Bấm Chạy để chạy lại.'],
@@ -2831,7 +2857,17 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='botray-save-v1';
 
-const START_VI=`# Chào mừng đến Code Harvest!
+const START_VI=`# Bấm Chạy: robot làm từng dòng, từ trên xuống, một lượt.
+# Gom 5 Rau để mua "Vòng lặp while" trong Cửa hàng.
+
+harvest()
+`;
+const START_EN=`# Press Run: the robot does each line, top to bottom, once.
+# Collect 5 Spinach to buy "While loop" in the Shop.
+
+harvest()
+`;
+const OLD_START_VI=`# Chào mừng đến Code Harvest!
 # Mỗi lần bấm "Chạy", robot làm các lệnh bên dưới từ trên xuống, một lần.
 # Rau (Spinach) tự mọc trên đất thường và chín sau khoảng 1 giây.
 # Gặt xong rau tự mọc lại, không cần trồng. Rau chưa chín thì robot để lại cho mọc tiếp.
@@ -2840,7 +2876,7 @@ const START_VI=`# Chào mừng đến Code Harvest!
 
 harvest()
 `;
-const START_EN=`# Welcome to Code Harvest!
+const OLD_START_EN=`# Welcome to Code Harvest!
 # Each time you press "Run", the robot runs the lines below once, top to bottom.
 # Spinach grows by itself on plain soil and ripens in about 1 second.
 # It grows back after each harvest, no planting needed. Unripe spinach is left to keep growing.
@@ -2954,12 +2990,55 @@ const GOAL_TIPS_BY={
   'Hái một cây ớt được từ 5 Ớt trở lên':[['A chili gets +1 for each ripe chili next to it. Wait until the plots around it are ripe too before you harvest the middle one. get_growth() from the Clock (30 Spinach) tells how far a crop has grown (1 = ripe).','Mỗi cây ớt chín bên cạnh cho thêm 1 Ớt. Đợi các ô xung quanh cũng chín rồi mới hái ô ở giữa. get_growth() ở mục Đồng hồ (30 Rau) cho biết cây đã lớn tới đâu (1 là chín).'],'print(get_growth())'],
 };
 let tipOpen=(()=>{try{return localStorage.getItem('ch-tip')!=='0'}catch(e){return true}})();
+/* the Shop item a goal asks you to buy, if it names one */
+function goalNode(g){const m=/mua "([^"]+)"/i.exec(g.text);if(!m)return null;const nd=C.SHOP.find(n=>n.name===m[1]);return nd&&C.costOf(nd)?nd:null}
+function goalProg(nd){
+  const c=C.costOf(nd);if(!c)return '';const s=G.s;
+  const parts=Object.entries(c).map(([k,v])=>{const h=Math.min(v,Math.floor(s.res[k]||0));return {k,v,h}});
+  const r=Math.min(...parts.map(p=>p.h/p.v));
+  if(r>=1&&nodeState(nd)!=='lock')return `<span class="gprog ok">${esc(t('gReady'))}</span>`;
+  return `<span class="gprog"><span class="gbar"><i style="width:${Math.round(r*100)}%"></i></span>${parts.map(p=>`${ICON[p.k]||''}${p.h}/${p.v}`).join(' ')}</span>`;
+}
+let goalResKey='';
+/* a short guided start: a speech bubble points at the next thing to press */
+const TOUR=[
+  {id:'run',el:()=>phone()?$('mrun'):runBtn,k:'tour1',done:s=>(s.stats.tot.Rau||0)>=1},
+  {id:'code',el:()=>phone()?$('mv-code'):ta,k:'tour2',next:1,done:()=>false},
+  {id:'shop',el:()=>phone()?$('mv-shop'):document.querySelector('.goal .glink')||$('tab-shop'),k:()=>phone()?'tour3':'tour3d',done:s=>C.lv(s,'while')>0,when:s=>(s.res.Rau||0)>=5||C.lv(s,'while')>0},
+  {id:'samp',el:()=>phone()&&mview!=='code'?$('mv-code'):$('sbtn'),k:'tour4',next:1,done:()=>false},
+];
+function tourStep(){const s=G.s;if(s.tourOff)return null;let i=s.tour||0;while(i<TOUR.length&&TOUR[i].done(s)){i++;s.tour=i}return i<TOUR.length?TOUR[i]:null}
+function tourCheck(){
+  const b=$('tour');if(!b)return;const st=tourStep();
+  if(!st||(st.when&&!st.when(G.s))){b.hidden=true;return}
+  const el=st.el();if(!el||!el.offsetParent){b.hidden=true;return}
+  const kk=typeof st.k==='function'?st.k():st.k;
+  if(b.dataset.k!==kk+I.lang){b.dataset.k=kk+I.lang;b.innerHTML=`<p>${esc(t(kk))}</p><div class="tb">${st.next?`<button type="button" class="pri" data-tour="next">${esc(t('tourNext'))}</button>`:''}<button type="button" data-tour="skip">${esc(t('tourSkip'))}</button></div>`}
+  b.hidden=false;placeTour(el);
+}
+function placeTour(el){
+  const b=$('tour'),r=el.getBoundingClientRect(),bw=Math.min(300,innerWidth-16),bh=b.offsetHeight||90;
+  let x=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2)),below=r.bottom+bh+14<innerHeight&&!(phone()&&r.top>innerHeight-120);
+  const y=below?r.bottom+10:Math.max(8,r.top-bh-10);
+  b.style.width=bw+'px';b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('up',!below);
+  b.style.setProperty('--ax',Math.max(14,Math.min(bw-14,r.left+r.width/2-x))+'px');
+}
+addEventListener('scroll',()=>{const b=$('tour');if(b&&!b.hidden)tourCheck()},{passive:true});
+addEventListener('resize',()=>tourCheck());
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tour]');if(!a)return;const s=G.s;
+  if(a.dataset.tour==='skip'){s.tourOff=1}else{s.tour=(s.tour||0)+1}
+  save();tourCheck();
+  if(a.dataset.tour==='next'&&phone()&&TOUR[s.tour]&&TOUR[s.tour].id==='samp'&&mview!=='code'){}
+});
+/* a hint when a program ends right away before the player knows about loops */
+let endHinted=false;
 function renderGoal(){
   const i=goalIndex(),n=C.GOALS.length;
   const el=$('goal'),L=I.lang==='vi'?1:0;
   if(i<0){el.innerHTML=`<b>${esc(t('goalsDone',n))}</b><span>${esc(t('goalsDoneText'))}</span>`;return}
   const tip=GOAL_TIPS[i]||GOAL_TIPS_BY[C.GOALS[i].text];
-  el.innerHTML=`<div class="grow"><b>${esc(t('goal',i+1,n))}</b><span style="flex:1">${esc(I.goal(C.GOALS[i],i))}</span>${tip?`<button class="ghow" id="ghow" aria-expanded="${tipOpen}">${esc(t(tipOpen?'tipHide':'tipShow'))}</button>`:''}<span class="bar" aria-hidden="true"><i style="width:${Math.round(i/n*100)}%"></i></span></div>`+
+  const gn=goalNode(C.GOALS[i]);
+  el.innerHTML=`<div class="grow"><b>${esc(t('goal',i+1,n))}</b><span style="flex:1" class="gtx">${gn?`<button type="button" class="glink" data-goshop="${gn.id}">${esc(I.goal(C.GOALS[i],i))}</button>`:esc(I.goal(C.GOALS[i],i))}${gn?goalProg(gn):''}</span>${tip?`<button class="ghow" id="ghow" aria-expanded="${tipOpen}">${esc(t(tipOpen?'tipHide':'tipShow'))}</button>`:''}<span class="bar" aria-hidden="true"><i style="width:${Math.round(i/n*100)}%"></i></span></div>`+
     (tip&&tipOpen?`<div class="gtip"><p>${esc(tip[0][L])}</p><pre class="cc">${hlc(tip[1])}</pre></div>`:'');
   const h=$('ghow');if(h)h.onclick=()=>{tipOpen=!tipOpen;try{localStorage.setItem('ch-tip',tipOpen?'1':'0')}catch(e){}renderGoal()};
 }
@@ -3011,7 +3090,9 @@ let lastGoal=-2,booted=false;
 function checkGoal(){
   checkAch();const s=G.s,first=!s.gd||!booted;s.gd=s.gd||{};
   C.GOALS.forEach((g,j)=>{if(!s.gd[g.text]&&g.done(s)){s.gd[g.text]=1;if(!first)logMsg(tk('goalDone',()=>I.goal(g,j)),'info')}});
-  const i=goalIndex();if(i!==lastGoal){lastGoal=i;renderGoal()}
+  const i=goalIndex();if(i!==lastGoal){lastGoal=i;goalResKey='';renderGoal()}
+  else if(i>=0){const gn=goalNode(C.GOALS[i]);const k=gn?JSON.stringify(Object.keys(C.costOf(gn)||{}).map(x=>Math.floor(G.s.res[x]||0)))+nodeState(gn):'';if(k!==goalResKey){goalResKey=k;renderGoal()}}
+  tourCheck();
 }
 let fitKey='';const prevCnt={},recentAt={};
 function fitFinv(){const pl=$('pill'),fi=$('finv'),vw=fi&&fi.parentElement.clientWidth;if(fi&&vw){const room=vw-(pl.offsetLeft+pl.offsetWidth+pl.parentElement.offsetLeft)-48;fi.style.maxWidth='none';const fm=fi.querySelector('.fm'),need=fi.offsetWidth+(fm?fm.scrollWidth-fm.clientWidth:0);const low=need>room;fi.classList.toggle('low',low);fi.style.maxWidth=(low?vw-16:room)+'px'}}
@@ -3810,7 +3891,7 @@ function sampAvail(){return SAMPLES.filter(x=>x.req.every(r=>C.lv(G.s,r)>0)).rev
 function sampNew(){return sampAvail().filter(x=>!sampSeen.has(x.id))}
 let sampKey='';
 function updSampBtn(){
-  const b=$('sbtn');if(!b)return;const n=sampNew().length,k=n+I.lang;
+  const b=$('sbtn');if(!b)return;if(!b._tour){b._tour=1;b.addEventListener('click',()=>{const st=tourStep();if(st&&st.id==='samp'){G.s.tour=(G.s.tour||0)+1;save();tourCheck()}})}const n=sampNew().length,k=n+I.lang;
   b.classList.toggle('glow',n>0);b.textContent=t('sampBtn');if(n)b.insertAdjacentHTML('beforeend',`<i>${n}</i>`);
   b.title=t('sampTip');sampKey=k;
 }
@@ -3897,6 +3978,8 @@ function setView(v){
   if(v==='shop'){const a=document.querySelector('#panel [role=tab][aria-selected=true]');if(a)requestAnimationFrame(()=>a.click())}
   if(phone())window.scrollTo(0,0);
   fitCode();
+  {const st=tourStep();if(st&&st.id==='code'&&v==='code'){G.s.tour=(G.s.tour||0)+1;save()}}
+  setTimeout(tourCheck,60);
 }
 /* on a phone the Code view fills the screen between the goal bar and the tabs */
 function fitCode(){const ed=document.querySelector('main .ed');if(!ed)return;if(!phone()||mview!=='code'){ed.style.height='';return}
@@ -4070,7 +4153,7 @@ function stepRun(dt){
     }
   }
   if(!run)return;
-  if(run.bots.every(b=>b.done)){stopRun(tk('finished'));return}
+  if(run.bots.every(b=>b.done)){stopRun(tk('finished'));if(!endHinted&&C.lv(G.s,'while')>0&&!/\bwhile\b|\bfor\b/.test(files[0].code)){endHinted=true;logMsg(tk('endHint'),'info')}return}
   run.bots=run.bots.filter(b=>b.main||!b.done);
   run.cur=run.bots[0];
   const ln=run.r.file===files[cur].name&&!run.bots[0].done?run.r.line:0;if(ln!==curLine){curLine=ln;renderGutter()}
@@ -4352,7 +4435,7 @@ function applyLang(){
 }
 $('lang').addEventListener('click',e=>{
   const b=e.target.closest('[data-l]');if(!b||b.dataset.l===I.lang)return;
-  const wasStart=files[0].code===START_VI||files[0].code===START_EN;
+  const wasStart=[START_VI,START_EN,OLD_START_VI,OLD_START_EN].includes(files[0].code);
   I.lang=G.s.lang=b.dataset.l;
   if(wasStart){files[0].code=startCode();if(cur===0){ta.value=files[0].code;onEdit()}}
   applyLang();save();
@@ -4459,6 +4542,7 @@ function start(){
   $('lastlog').onclick=()=>setView('code');
   setView(mview);
   applyLang();
+  if(G.s.tour===undefined&&!G.s.tourOff&&C.lv(G.s,'while')>0)G.s.tourOff=1;
   checkGoal();booted=true;
   if(G.s.leftRunShown||G.s.leftRun){const shown=G.s.leftRunShown;delete G.s.leftRunShown;delete G.s.leftRun;if(!shown)logMsg(tk('leftRun'),'info');runBtn.classList.add('nudge');setTimeout(()=>runBtn.classList.remove('nudge'),4000);save()}
   if(G.s.granted){delete G.s.granted;logMsg(tk('granted'),'info')}
