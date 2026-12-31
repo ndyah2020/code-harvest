@@ -498,7 +498,7 @@ main>#panel{grid-column:1/-1}
         <div class="ttip" id="ttip" role="status" hidden></div>
         <div class="finv" id="finv"><button class="finvbtn" id="finvbtn" type="button" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="fm" id="fresc"></span></button></div>
         <div class="lt"><div class="pill" id="pill" aria-live="off"></div>
-        <button class="gridbtn" id="cobtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button></div>
+        <button class="gridbtn" id="cobtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button><button class="gridbtn" id="gfxbtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M5 19l2.5-2.5M16.5 7.5L19 5"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       </div>
     </div>
     <div class="card controls">
@@ -657,6 +657,7 @@ const UI={
   tour3:['You have 5 Spinach. Open the Shop and buy While loop so the robot keeps working.','Bạn đã có 5 Rau. Mở Cửa hàng mua Vòng lặp while để robot làm liên tục.'],
   tour3d:['You have 5 Spinach. Click this goal to jump to While loop in the Shop, then buy it.','Bạn đã có 5 Rau. Bấm vào dòng mục tiêu này để tới Vòng lặp while trong Cửa hàng rồi mua.'],
   tour4:['Sample code has short ready-made programs. Pick one to paste it, then press Run.','Mẫu code có sẵn vài đoạn ngắn. Chọn một đoạn để dán vào rồi bấm Chạy.'],
+  gfxHigh:['Graphics: high (shadows, glow, sparkles). Tap for low.','Đồ họa: cao (đổ bóng, ánh sáng, lấp lánh). Bấm để chuyển sang thấp.'],gfxLow:['Graphics: low, for older phones. Tap for high.','Đồ họa: thấp, cho máy yếu. Bấm để chuyển sang cao.'],
   fzDown:['Smaller code text','Chữ code nhỏ hơn'],fzUp:['Bigger code text','Chữ code to hơn'],
   tourNext:['Got it','Đã hiểu'],tourSkip:['Skip the guide','Bỏ qua hướng dẫn'],
   gReady:['Ready to buy','Đủ để mua'],
@@ -2377,16 +2378,23 @@ window.makeRenderer3D=function(opts){
   let rd;
   try{rd=opts.renderer||new T.WebGLRenderer({canvas:cv,antialias:true});if(rd.getContext&&!rd.getContext())return null}catch(e){return null}
   const PI=Math.PI,TAU=PI*2,VS=1/16;
-  if(rd.shadowMap){rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFShadowMap}
+  /* quality: high has soft shadows, glows and drifting sparkles; low keeps the same look with less work */
+  let Q=(opts.quality&&opts.quality())==='low'?'low':'high';
+  if(rd.shadowMap){rd.shadowMap.enabled=Q==='high';rd.shadowMap.type=T.PCFSoftShadowMap}
   const scene=new T.Scene();
   const FOV=30,cam=new T.PerspectiveCamera(FOV,1,0.1,200);
 
   /* light */
-  const hemi=new T.HemisphereLight(0xfff4e0,0x7a5a3a,0.62);scene.add(hemi);
-  const sun=new T.DirectionalLight(0xfff0d2,0.6);
-  sun.position.set(-5,10,-3);sun.castShadow=true;
-  if(sun.shadow){sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0006;if('normalBias' in sun.shadow)sun.shadow.normalBias=0.012}
+  /* a warm late-afternoon sun, a soft sky light and a cool fill from the other side */
+  const HEMI=0.57,SUN=0.92;
+  const hemi=new T.HemisphereLight(0xfff2da,0x6e4c2c,HEMI);scene.add(hemi);
+  const sun=new T.DirectionalLight(0xffe2b4,SUN);
+  sun.position.set(-5,7.5,-3);sun.castShadow=true;
+  if(sun.shadow){const sm2=Math.min(screen.width||999,screen.height||999)<700?1024:2048;sun.shadow.mapSize.set(sm2,sm2);sun.shadow.bias=-0.0008;if('normalBias' in sun.shadow)sun.shadow.normalBias=0.018;if('radius' in sun.shadow)sun.shadow.radius=2}
   scene.add(sun,sun.target);
+  const fill=new T.DirectionalLight(0xb6c8ff,0.2);fill.position.set(6,3.5,7);scene.add(fill);
+  const SKY=0xd5c28c;scene.fog=new T.Fog(SKY,12,40);
+  const SUN_C1=new T.Color(0xffe8c0),SUN_C2=new T.Color(0xffcf94);
 
   /* voxel map -> one mesh with flat faces and per-voxel colors */
   const SHADE=[0.9,0.9,1,0.62,0.8,0.8];
@@ -2420,7 +2428,7 @@ window.makeRenderer3D=function(opts){
   const VM=new T.MeshLambertMaterial({vertexColors:true});
   const cache=new Map();
   const model=(key,fn,vs)=>{let g=cache.get(key);if(!g){g=voxGeo(fn(),vs,true);cache.set(key,g)}return g};
-  const vmesh=(geo,mat,shadow=true)=>{const o=new T.Mesh(geo,mat||VM);o.castShadow=shadow;o.receiveShadow=false;return o};
+  const vmesh=(geo,mat,shadow=true)=>{const o=new T.Mesh(geo,mat||VM);o.castShadow=shadow;o.receiveShadow=shadow;return o};
 
   /* small pixel textures for soil, the farm base and the grass */
   /* textures are painted straight into a pixel buffer, not a 2D canvas: some phone browsers darken
@@ -2435,6 +2443,17 @@ window.makeRenderer3D=function(opts){
     if(rep){tx.wrapS=tx.wrapT=T.RepeatWrapping}
     return tx;
   }
+  /* soft round textures for glows, the vignette and the shadow under the farm bed */
+  function gradTex(size,fn){
+    const data=new Uint8Array(size*size*4);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=(x+0.5)/size*2-1,v=(y+0.5)/size*2-1,c=fn(u,v),i=(y*size+x)*4;data[i]=c[0];data[i+1]=c[1];data[i+2]=c[2];data[i+3]=Math.max(0,Math.min(255,c[3]))}
+    const tx=new T.DataTexture(data,size,size,T.RGBAFormat);tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;tx.needsUpdate=true;return tx;
+  }
+  const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  const glowTex=gradTex(64,(u,v)=>{const r=Math.hypot(u,v);return [255,255,255,255*Math.pow(Math.max(0,1-r),2.2)]});
+  const starTex=gradTex(32,(u,v)=>{const r=Math.hypot(u,v),ax=Math.max(0,1-Math.abs(u)*9)*Math.max(0,1-Math.abs(v)),ay=Math.max(0,1-Math.abs(v)*9)*Math.max(0,1-Math.abs(u));
+    return [255,255,255,255*Math.min(1,Math.pow(Math.max(0,1-r*1.6),2)+ax*0.9+ay*0.9)]});
+  const aoTex=gradTex(64,(u,v)=>{const d=Math.max(Math.abs(u),Math.abs(v));return [30,16,6,200*(1-sm((d-0.62)/0.38))]});
   const hex=n=>'#'+n.toString(16).padStart(6,'0');
   const H=MD.hash;
   function noise(x,s,cols,seed,w){w=w||1;for(let i=0;i<s;i+=w)for(let j=0;j<s;j+=w){const r=H(i+seed,j,seed*7);x.fillStyle=hex(cols[r<0.5?0:r<0.8?1:r<0.95?2:3]);x.fillRect(i,j,w,w)}}
@@ -2458,6 +2477,8 @@ window.makeRenderer3D=function(opts){
     uv.needsUpdate=true;return g;
   }
   let base=null,rim=null;
+  const aoPlane=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:0.55}));
+  aoPlane.rotation.x=-PI/2;aoPlane.position.y=-0.357;aoPlane.renderOrder=1;scene.add(aoPlane);
   const scen=new T.Group();scene.add(scen);
   const farmG=new T.Group();scene.add(farmG);
   const decoG=new T.Group();scene.add(decoG);let decoKey='',mill=null;
@@ -2488,9 +2509,11 @@ window.makeRenderer3D=function(opts){
   const ringGeo=voxGeo(ringMap,VS,true),ringM=new T.MeshBasicMaterial({color:0xf6d65a,transparent:true,opacity:0.4,depthWrite:false});
   const twM=new Map();twM.set('0,0,0',0xffffff);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])twM.set(x+','+y+',0',0xfff0a0);
   const twGeo=voxGeo(twM,1/30),twMat=new T.MeshBasicMaterial({vertexColors:true});
+  const haloM=new T.SpriteMaterial({map:glowTex,color:0xffd970,transparent:true,opacity:0.28,blending:T.AdditiveBlending,depthWrite:false,fog:false});
   function ripeFx(x,y){
     const g=new T.Group();g.visible=false;
     const ring=new T.Mesh(ringGeo,ringM);ring.scale.y=0.12;ring.position.y=0.001;ring.renderOrder=1;g.add(ring);
+    const halo=new T.Sprite(haloM);halo.position.set(0,0.42,0);halo.scale.set(1.15,1.15,1);halo.userData.halo=1;g.add(halo);
     for(let i=0;i<5;i++){const a=(i/5+H(x,y,20+i)*0.15)*TAU,r=0.22+H(x,y,30+i)*0.16,tw=new T.Mesh(twGeo,twMat);
       tw.position.set(Math.cos(a)*r,0.18+H(x,y,40+i)*0.4,Math.sin(a)*r);tw.userData.ph=H(x,y,50+i)*TAU;tw.userData.sp=0.8+H(x,y,60+i)*0.6;g.add(tw)}
     return g;
@@ -2515,6 +2538,7 @@ window.makeRenderer3D=function(opts){
       tiles.push({g,top,m,fur,crop,rp,pm,key:'',ground:-1,x,y,lab,me:false,wet:-1});
     }
     if(base){scene.remove(base);scene.remove(rim);base.geometry.dispose();rim.geometry.dispose()}
+    aoPlane.scale.set(fw+2.4,fh+2.4,1);
     base=new T.Mesh(texBox(fw+0.5,0.34,fh+0.5),baseMat);base.position.set(0,-0.29,0);base.receiveShadow=true;scene.add(base);
     rim=new T.Mesh(texBox(fw+0.75,0.1,fh+0.75),baseMat);rim.position.set(0,-0.31,0);rim.receiveShadow=true;scene.add(rim);
     while(scen.children.length)scen.remove(scen.children[0]);
@@ -2556,10 +2580,59 @@ window.makeRenderer3D=function(opts){
   const pGeo=new T.BufferGeometry();pGeo.setAttribute('position',new T.BufferAttribute(pPos,3));
   const pollen=new T.Points(pGeo,new T.PointsMaterial({color:0xfff0b0,size:3,sizeAttenuation:false,transparent:true,opacity:0.75,depthWrite:false}));
   pollen.frustumCulled=false;scene.add(pollen);
+  // golden sparkles that drift and twinkle over the farm
+  const NS=44,sPos=new Float32Array(NS*3),sCol=new Float32Array(NS*3),sSeed=[];
+  for(let i=0;i<NS;i++)sSeed.push([H(i,4,9),H(i,5,9),H(i,6,9),H(i,7,9)]);
+  const sGeo=new T.BufferGeometry();sGeo.setAttribute('position',new T.BufferAttribute(sPos,3));sGeo.setAttribute('color',new T.BufferAttribute(sCol,3));
+  const sparks=new T.Points(sGeo,new T.PointsMaterial({map:starTex,size:0.26,sizeAttenuation:true,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+  sparks.frustumCulled=false;scene.add(sparks);
+  // faint shafts of sunlight slanting across the scene
+  const shaftTex=gradTex(32,(u,v)=>[255,236,190,120*(1-Math.abs(u))*(1-Math.abs(u))*sm((v+1)/1.2)*sm((1-v)/0.5)]);
+  const shaftM=new T.MeshBasicMaterial({map:shaftTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false,opacity:0.5});
+  const shafts=[0,1,2,3].map(i=>{const m=new T.Mesh(new T.PlaneGeometry(0.9+i*0.25,9),shaftM);m.userData.ph=i*1.7;scene.add(m);return m});
+  // glow around the robot's eye lamp and bulb while it works
+  const eyeGlowM=new T.SpriteMaterial({map:glowTex,color:0xffe9a8,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+  const eyeGlow=new T.Sprite(eyeGlowM);eyeGlow.scale.set(0.55,0.55,1);scene.add(eyeGlow);
+  // the frame: soft dark corners and a warm light from the sun's side
+  scene.add(cam);
+  const vigTex=gradTex(64,(u,v)=>{const r=Math.hypot(u*0.92,v);return [36,18,6,190*sm((r-0.62)/0.62)]});
+  const warmTex=gradTex(64,(u,v)=>{const r=Math.hypot(u+0.75,v-0.8);return [255,214,150,110*Math.pow(Math.max(0,1-r/1.35),2)]});
+  const vig=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:vigTex,transparent:true,depthTest:false,depthWrite:false,fog:false,opacity:0.65}));
+  const warm=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:warmTex,transparent:true,depthTest:false,depthWrite:false,fog:false,blending:T.AdditiveBlending,opacity:0.55}));
+  vig.renderOrder=1000;warm.renderOrder=999;vig.position.z=warm.position.z=-0.5;cam.add(vig,warm);
+  const sunDir=new T.Vector3();
+  function lightFx(now){
+    const t=now/1000,hi=Q==='high'&&!calm;
+    // the sun drifts a little, so shadows slowly turn
+    const sa=-2.6+(calm?0:Math.sin(t/38)*0.32),sr=5.8;
+    sun.position.set(Math.cos(sa)*sr,7.5+(calm?0:Math.sin(t/53)*0.6),Math.sin(sa)*sr);
+    sun.color.copy(SUN_C1).lerp(SUN_C2,0.5+0.5*Math.sin(t/38+1));
+    sunDir.copy(sun.position).normalize();
+    // sparkles
+    sparks.visible=hi;
+    if(hi){const R=fxR+0.6;
+      for(let i=0;i<NS;i++){const [a,b,c,d]=sSeed[i],ang=a*TAU+t*0.05*(b-0.5),r=Math.sqrt(b)*R*1.25;
+        sPos[i*3]=Math.cos(ang)*r+Math.sin(t*0.4+i)*0.15;sPos[i*3+2]=Math.sin(ang)*r+Math.cos(t*0.33+i)*0.15;sPos[i*3+1]=0.1+((c+t*0.035*(0.5+d))%1)*1.6;
+        const tw=Math.sin(t*(1.4+d*2.2)+i*1.3),k=tw>0?tw*tw*tw:0,f=Math.min(1,(sPos[i*3+1]-0.1)*3)*(1-Math.max(0,(sPos[i*3+1]-1.3)/0.4));
+        sCol[i*3]=k*f;sCol[i*3+1]=k*f*0.88;sCol[i*3+2]=k*f*0.55}
+      sGeo.attributes.position.needsUpdate=true;sGeo.attributes.color.needsUpdate=true}
+    // light shafts lean away from the sun
+    shafts.forEach((m,i)=>{m.visible=hi;if(!hi)return;const R=fxR+0.6,off=(i-1.5)/1.5;
+      const px=-Math.sin(az)*off*R,pz=-Math.cos(az)*off*R;
+      m.position.set(px-sunDir.x*0.6,2.4,pz-sunDir.z*0.6);m.rotation.set(0,az+PI/2,0);m.rotateZ(0.5);});
+    shaftM.opacity=hi?0.22+0.08*Math.sin(t*0.3):0;
+    warm.visible=vig.visible=true;
+  }
   // small bursts: dust behind the robot, bits of crop when harvesting
   const bitGeo=new T.BoxGeometry(1/16,1/16,1/16),bits=[];
   for(let i=0;i<48;i++){const m=new T.Mesh(bitGeo,new T.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false}));m.visible=false;m.userData={t0:0,life:0};scene.add(m);bits.push(m)}
   let bitI=0;
+  const twk=[];for(let i=0;i<18;i++){const m=new T.Sprite(new T.SpriteMaterial({map:starTex,color:0xfff0b0,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));m.visible=false;scene.add(m);twk.push(m)}
+  let twI=0;
+  function twinkle(x,y,z){for(let i=0;i<4;i++){const m=twk[twI++%twk.length],a=Math.random()*TAU,r=0.15+Math.random()*0.25;m.visible=true;
+    m.userData={t0:performance.now(),x:x+Math.cos(a)*r,y:y+Math.random()*0.3,z:z+Math.sin(a)*r,d:i*70}}}
+  function twinkleFx(now){for(const m of twk){if(!m.visible)continue;const u=m.userData,k=(now-u.t0-u.d)/700;
+    if(k>=1){m.visible=false;continue}const e=k<0?0:Math.sin(k*PI);m.position.set(u.x,u.y+k*0.25,u.z);m.scale.setScalar(0.06+e*0.26);m.material.opacity=e;m.material.rotation=k*2}}
   function burst(x,y,z,n,cols,up,spread,life){
     for(let i=0;i<n;i++){const m=bits[bitI++%bits.length],a=Math.random()*TAU,sp=spread*(0.5+Math.random()*0.5);
       m.material.color.set(cols[i%cols.length]);m.position.set(x,y,z);m.visible=true;
@@ -2618,7 +2691,7 @@ window.makeRenderer3D=function(opts){
     // harvest bits
     for(const f of floats){if(seenF.has(f))continue;seenF.add(f);
       const tt=tiles[f.y*fw+f.x],pk=tt&&(tt.prev||tt.key),cols=(pk&&CROPC[pk.slice(0,2)])||[0xf0c94a,0x64be4e];
-      if(!calm)burst(wx(f.x),0.15,wz(f.y),7,cols,0.9,0.35,650)}
+      if(!calm){burst(wx(f.x),0.15,wz(f.y),7,cols,0.9,0.35,650);if(Q==='high')twinkle(wx(f.x),0.25,wz(f.y))}}
     for(const m of bits){if(!m.visible)continue;const u=m.userData,k=(now-u.t0)/u.life;
       if(k>=1){m.visible=false;continue}const s=k*u.life/1000;
       m.position.set(u.x+u.vx*s,u.y+u.vy*s-1.6*s*s,u.z+u.vz*s);m.material.opacity=1-k}
@@ -2704,7 +2777,8 @@ window.makeRenderer3D=function(opts){
   function weatherFx(now){
     const k=opts.weather?opts.weather():'';
     const target=k==='Rain'?0.86:k==='Cloudy'?0.93:k==='Sunny'?1.1:1;wxLight+=(target-wxLight)*0.03;
-    hemi.intensity=(skyNight?0.45:0.62)*wxLight;sun.intensity=(skyNight?0.4:0.6)*(k==='Rain'?0.72:k==='Cloudy'?0.85:wxLight);
+    hemi.intensity=HEMI*(k==='Rain'?1.12:k==='Cloudy'?1.06:1)*Math.min(1.05,wxLight+0.06);sun.intensity=SUN*(k==='Rain'?0.6:k==='Cloudy'?0.78:wxLight);
+    warm.material.opacity=k==='Rain'?0.2:k==='Cloudy'?0.35:0.55;
     rain.visible=k==='Rain'&&!calm;
     if(rain.visible){const t=now/1000,R=fxR+3;
       for(let i=0;i<NR;i++){const [a,b,c]=rSeed[i],x=(a-0.5)*2*R,z=(b-0.5)*2*R,y=2.6-((c*2.6+t*3.2)%2.9);
@@ -2745,15 +2819,15 @@ window.makeRenderer3D=function(opts){
   function sky(){
     /* fixed daylight colours: a phone's dark mode can rewrite page colours, and the farm must never go black */
     if(skyKey)return;skyKey='day';skyNight=false;
-    scene.background=new T.Color(0xc9b98a);
-    hemi.intensity=0.62;sun.intensity=0.6;sun.color.set(0xfff0d2);grassMat.color.set(0xffffff);
+    scene.background=new T.Color(SKY);
+    hemi.intensity=HEMI;sun.intensity=SUN;grassMat.color.set(0xffffff);
   }
 
   /* full-resolution drawing with smooth edges: blocks stay solid and still while you turn the view */
   let cw=0,ch=0;const pxScale=1;
   function resize(){
     if(!cw||!rd.setSize)return;
-    if(rd.setPixelRatio)rd.setPixelRatio(Math.min(3,window.devicePixelRatio||1));
+    if(rd.setPixelRatio)rd.setPixelRatio(Math.min(Q==='high'?2.5:1.25,window.devicePixelRatio||1));
     rd.setSize(cw,ch,false);
   }
   const ro=window.ResizeObserver?new ResizeObserver(()=>{cw=cv.clientWidth;ch=cv.clientHeight||cw;resize()}):null;
@@ -2780,11 +2854,11 @@ window.makeRenderer3D=function(opts){
       }
       t.pm.visible=!!d.pest;if(d.pest){t.pm.rotation.y=Math.sin(now/600+t.x)*0.6;t.pm.position.x=0.12+Math.sin(now/900+t.y)*0.05}
       if(t.rp.visible){const cs=t.rp.children;
-        for(let i=1;i<cs.length;i++){const u=cs[i].userData,k=Math.sin(now/1000*u.sp+u.ph);const v=k>0?k*k:0;cs[i].scale.setScalar(Math.max(0.001,v));cs[i].quaternion.copy(cam.quaternion)}}
+        for(let i=1;i<cs.length;i++){if(cs[i].userData.halo){cs[i].visible=Q==='high';continue}const u=cs[i].userData,k=Math.sin(now/1000*u.sp+u.ph);const v=k>0?k*k:0;cs[i].scale.setScalar(Math.max(0.001,v));cs[i].quaternion.copy(cam.quaternion)}}
     }
-    ringM.opacity=0.28+0.16*Math.sin(now/900);
+    ringM.opacity=0.28+0.16*Math.sin(now/900);haloM.opacity=0.3+0.12*Math.sin(now/700);
     buildMaze();if(G.s.maze)chestM.rotation.y=Math.sin(now/1500)*0.15;
-    ambient(now);weatherFx(now);drawHelpers(opts.bots?opts.bots():[]);
+    ambient(now);lightFx(now);twinkleFx(now);weatherFx(now);drawHelpers(opts.bots?opts.bots():[]);
     /* robot */
     const gold=C.lv(s,'gold')>0;
     if(gold!==golden){golden=gold;bodyM.geometry=gold?goldGeo():model('robot',()=>MD.robot(false))}
@@ -2817,6 +2891,8 @@ window.makeRenderer3D=function(opts){
     flipG.rotation.z=0;flipG.position.y=FP;
     if(anim.flip){const k=(G.t-anim.flip.t0)/anim.flip.dur;if(k>=0&&k<1){const e=k*k*(3-2*k);flipG.rotation.z=-e*TAU;flipG.position.y=FP+Math.sin(k*PI)*0.6}}
     eyes.material=run?eyeOn:eyeOff;
+    {robot.updateMatrixWorld(true);eyeGlow.position.set(0,6*VS,5.5*VS);rb.localToWorld(eyeGlow.position);
+     const want=Q==='high'&&run?0.55+0.15*Math.sin(now/180):0;eyeGlowM.opacity+=(want-eyeGlowM.opacity)*0.15;eyeGlow.visible=eyeGlowM.opacity>0.01;eyeGlow.scale.setScalar(0.5*rs/0.64)}
     /* camera */
     zc+=(zoom-zc)*0.15;if(Math.abs(zoom-zc)<0.001)zc=zoom;
     const asp=cw/(ch||1),half=fit*zc;
@@ -2824,6 +2900,8 @@ window.makeRenderer3D=function(opts){
     const D=half*0.9/Math.tan(FOV*PI/360)/Math.min(1,asp);
     cam.position.set(Math.cos(az)*Math.cos(el)*D,Math.sin(el)*D,-Math.sin(az)*Math.cos(el)*D);
     cam.lookAt(0,-0.12,0);
+    scene.fog.near=D*0.95;scene.fog.far=D*2.6;
+    {const hh=Math.tan(FOV*PI/360)*0.5;vig.scale.set(hh*asp*1.02,hh*1.02,1);warm.scale.copy(vig.scale)}
     rd.render(scene,cam);
     /* coordinates on each plot */
     const showCo=opts.showCoords?opts.showCoords():true;
@@ -2855,7 +2933,10 @@ window.makeRenderer3D=function(opts){
       }
     }
   }
-  return {draw,scene,cam,get pxScale(){return pxScale},setView(a,e,z){az=a;if(e!=null)el=Math.min(1.3,Math.max(0.62,e));if(z)zoom=z}};
+  function setQuality(q){q=q==='low'?'low':'high';if(q===Q)return;Q=q;
+    if(rd.shadowMap){rd.shadowMap.enabled=Q==='high';scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}
+    resize()}
+  return {draw,scene,cam,setQuality,get quality(){return Q},get pxScale(){return pxScale},setView(a,e,z){az=a;if(e!=null)el=Math.min(1.3,Math.max(0.62,e));if(z)zoom=z}};
 };
 
 </script>
@@ -4371,6 +4452,12 @@ function drawHat(cx,top,u,hat){
   else if(hat==='Flower_Crown'){R(-0.24,-0.05,0.48,0.04,'#5d7a3a');for(const [i,c] of [[-0.2,'#e7c35a'],[-0.07,'#d6735a'],[0.06,'#f2e3c0'],[0.19,'#e7c35a']])R(i-0.04,-0.1,0.08,0.07,c)}
 }
 let fN=0,farmVisible=true;
+/* graphics quality: high (soft shadows, glows, sparkles) or low for older phones */
+function gfxQ(){let q='';try{q=localStorage.getItem('ch-gfx')||''}catch(e){}
+  if(q!=='high'&&q!=='low')q=((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2))?'low':'high';return q}
+function renderGfxBtn(){const b=$('gfxbtn');if(!b)return;const q=gfxQ();b.setAttribute('aria-pressed',String(q==='high'));b.title=t(q==='high'?'gfxHigh':'gfxLow');b.setAttribute('aria-label',b.title)}
+document.addEventListener('click',e=>{if(!e.target.closest('#gfxbtn'))return;const q=gfxQ()==='high'?'low':'high';try{localStorage.setItem('ch-gfx',q)}catch(e){}
+  if(R3&&R3.setQuality)R3.setQuality(q);renderGfxBtn();logMsg(tk(q==='high'?'gfxHigh':'gfxLow'),'info')});
 if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es)farmVisible=e.isIntersecting}).observe(document.querySelector('.view'));
 function draw(){
   if(!W)return;
@@ -4455,7 +4542,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{if(run){G.s.leftRun=1;stopRun('')}save()});
 
-function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal();shopDot()}
+function renderAll(){renderGfxBtn();renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal();shopDot()}
 function applyLang(){
   document.documentElement.lang=I.lang;
   for(const d of cons.children)if(d._re)try{d.textContent=d._re()}catch(e){}
@@ -4578,7 +4665,7 @@ function start(){
   fb.onclick=()=>{G.s.finvOpen=G.s.finvOpen===false;fTxt();save()};fTxt();window.__invTxt=()=>{invTxt();fTxt()};
   const coBtn=$('cobtn');coTxt=()=>{const on=G.s.showCo!==false;coBtn.setAttribute('aria-pressed',on);coBtn.title=coBtn.ariaLabel=t(on?'hideCo':'showCo');coBtn.setAttribute('aria-label',t(on?'hideCo':'showCo'))};
   coBtn.onclick=()=>{G.s.showCo=!(G.s.showCo!==false);coTxt();save()};
-  if(!/[?&#]2d\b/.test(location.href))R3=window.makeRenderer3D&&window.makeRenderer3D({cv:$('cv3'),overlay:$('fl'),G,C,anim,floats,isRunning:()=>!!run,bots:()=>run?run.bots.filter(b=>!b.main&&!b.done):[],weather:()=>C.lv(G.s,'weather')&&G.s.wx?G.s.wx.k:'',showCoords:()=>G.s.showCo!==false,onTile:showTileTip});
+  if(!/[?&#]2d\b/.test(location.href))R3=window.makeRenderer3D&&window.makeRenderer3D({quality:gfxQ,cv:$('cv3'),overlay:$('fl'),G,C,anim,floats,isRunning:()=>!!run,bots:()=>run?run.bots.filter(b=>!b.main&&!b.done):[],weather:()=>C.lv(G.s,'weather')&&G.s.wx?G.s.wx.k:'',showCoords:()=>G.s.showCo!==false,onTile:showTileTip});
   if(R3){$('cv3').hidden=false;$('cv').hidden=true}else use2D();
   for(const b of document.querySelectorAll('#mtabs [data-v]'))b.onclick=()=>setView(b.dataset.v);
   $('mrun').onclick=()=>{const was=!!run;toggleRun();if(!was&&run&&phone()&&mview==='code')setView('farm')};
