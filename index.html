@@ -2852,6 +2852,16 @@ window.makeRenderer3D=function(opts){
 }
         t.rp.visible=!!(d.c&&d.c.p>=1&&!d.c.r);
       }
+      /* a plant under a robot bends flat and spreads out, then springs back up when the robot drives on */
+      {const cx=wx(t.x),cz=wz(t.y),rp=robot.position;let dm=Math.hypot(rp.x-cx,rp.z-cz);
+        for(const h of helpers)if(h&&h.g.visible)dm=Math.min(dm,Math.hypot(h.g.position.x-cx,h.g.position.z-cz));
+        const tg=t.crop.children.length&&dm<0.7?1-sm((dm-0.16)/0.42):0,sq=t.sq||0;
+        if(tg>0.5&&sq<0.5&&!calm&&t.key){const cl=CROPC[t.key.slice(0,2)]||[0x64be4e,0x3c9a3a];burst(cx,0.08,cz,5,cl,0.45,0.32,500)}
+        if(tg||Math.abs(sq)>0.002||Math.abs(t.sv||0)>0.002){
+          let v=(t.sv||0)+(tg-sq)*(tg>sq?0.32:0.14);v*=tg>sq?0.6:0.8;t.sv=v;t.sq=Math.max(-0.22,Math.min(1.05,sq+v));
+          const q=calm?tg:t.sq;t.crop.scale.set(1+0.34*q,Math.max(0.18,1-0.76*q),1+0.34*q);
+        }else if(t.sq){t.sq=0;t.sv=0;t.crop.scale.set(1,1,1)}
+        if(t.rp.visible)t.rp.position.y=-0.25*Math.max(0,t.sq||0);}
       t.pm.visible=!!d.pest;if(d.pest){t.pm.rotation.y=Math.sin(now/600+t.x)*0.6;t.pm.position.x=0.12+Math.sin(now/900+t.y)*0.05}
       if(t.rp.visible){const cs=t.rp.children;
         for(let i=1;i<cs.length;i++){if(cs[i].userData.halo){cs[i].visible=Q==='high';continue}const u=cs[i].userData,k=Math.sin(now/1000*u.sp+u.ph);const v=k>0?k*k:0;cs[i].scale.setScalar(Math.max(0.001,v));cs[i].quaternion.copy(cam.quaternion)}}
