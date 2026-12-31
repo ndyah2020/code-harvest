@@ -411,6 +411,28 @@ main>#panel{grid-column:1/-1}
 .mkc{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.mkc input{width:84px}.mkc input,.mkc select{min-height:34px;border:2px solid var(--px);background:var(--panel);color:var(--ink);font:inherit;padding:0 6px}
 .mkr{margin:0;font-weight:700;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mkr .bad{color:#a8452c;font-weight:400}.mkn{margin:0;font-size:13px;color:var(--mut)}
 .finvbtn .fm .more{padding:0 4px;border-left:2px solid #6b4a24;color:#f0c94a}
+.mtabs,.lastlog{display:none}
+@media(max-width:900px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .mtabs{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:3px solid var(--px);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+  .mtabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:2px solid transparent;background:none;color:var(--mut);font:15px/1 VT323,monospace}
+  .mtabs button svg{width:22px;height:22px}
+  .mtabs button.on{color:var(--ink);border-color:var(--px);background:var(--chip)}
+  .mtabs .mrun{background:#d2a024;color:#2a1a0c;border:2px solid var(--px);box-shadow:3px 3px 0 var(--px);font-size:16px}
+  .mtabs .mrun b{font-size:20px;font-weight:400}
+  .mtabs .mrun.stop{background:#c8452c;color:#fff4dc}
+  .mtabs .dot{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;background:#c8452c;border:2px solid var(--panel)}
+  .mtabs .dot.ok{background:#3c9a3a}
+  body.mv-farm main .ed,body.mv-farm main #panel{display:none}
+  body.mv-code main .board,body.mv-code main .controls,body.mv-code main #panel{display:none}
+  body.mv-shop main .board,body.mv-shop main .controls,body.mv-shop main .ed{display:none}
+  body.mv-farm .lastlog{display:block;order:3;width:100%;text-align:left;padding:8px 12px;background:#12110f;color:#ddd5c6;border:3px solid var(--px);font:13px/1.45 "JetBrains Mono",monospace;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lastlog.err{color:#f08a6a}.lastlog.warn{color:#f0c94a}
+  .kbhint{display:none!important}
+  body.mv-code main .ed{display:flex;flex-direction:column}
+  body.mv-code main .ed .code{height:auto;flex:1 1 auto;min-height:150px}
+  body.mv-code main .ed .cons{flex:0 0 96px;height:96px}
+}
 </style>
 </head>
 <body>
@@ -450,6 +472,7 @@ main>#panel{grid-column:1/-1}
       <span class="kbhint" id="kbhint"></span>
       <span class="status" id="status"></span>
     </div>
+    <button class="lastlog" id="lastlog" type="button" hidden></button>
   </div>
   <div class="col">
     <div class="card ed">
@@ -519,6 +542,12 @@ main>#panel{grid-column:1/-1}
       </div>
     </div>
 </main>
+<nav class="mtabs" id="mtabs" aria-label="Views">
+  <button type="button" data-v="farm" id="mv-farm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5"/></svg><span></span></button>
+  <button type="button" data-v="code" id="mv-code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span></span><i class="dot" hidden></i></button>
+  <button type="button" class="mrun" id="mrun"><b>▶</b><span></span></button>
+  <button type="button" data-v="shop" id="mv-shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5zM8 9V7a4 4 0 0 1 8 0v2"/></svg><span></span><i class="dot" hidden></i></button>
+</nav>
 
 <div class="win" id="win" hidden>
   <div class="card">
@@ -577,6 +606,7 @@ const UI={
   lang:['Language','Ngôn ngữ'],
   tabSave:['Save','Lưu'],waterShort:['water','nước'],pestCaught:['Pest caught','Bắt được sâu'],tabAch:['Badges','Thành tựu'],achOpen:['The Badges tab is open. You already have {0} badges.','Tab Thành tựu đã mở. Bạn đã có {0} huy hiệu.'],achGot:['Badge earned: {0}','Đạt thành tựu: {0}'],achCount:['{0} of {1} badges','{0} trên {1} thành tựu'],wxSunny:['sunny','nắng'],wxCloudy:['cloudy','mây'],wxRain:['rain','mưa'],
   hideCo:['Hide plot coordinates','Ẩn tọa độ ô'],facing:['facing {0}','hướng {0}'],dirShortNorth:['N','N'],dirShortSouth:['S','S'],dirShortEast:['E','E'],dirShortWest:['W','W'],pillTitle:['Robot at x {0}, y {1}, facing {2}. Farm {3}×{4}.','Robot ở x {0}, y {1}, hướng {2}. Rẫy {3}×{4}.'],zoomFit:['Fit the whole tree','Xem cả cây'],selfGrow:['None, it grows by itself on plain soil','Không cần, tự mọc trên đất thường'],invHide:['Hide your items','Thu gọn kho nông sản'],invShow:['Show your items','Mở kho nông sản'],showCo:['Show plot coordinates','Hiện tọa độ ô'],
+  mvFarm:['Farm','Rẫy'],mvCode:['Code','Code'],mvShop:['Shop','Cửa hàng'],mvRun:['Run','Chạy'],mvStop:['Stop','Dừng'],
   qMore:['Details','Chi tiết'],
   kbRun:['{0} runs or stops','{0} để chạy hoặc dừng'],
   leftRun:['The robot stopped when you left the page. Crops kept growing. Press Run to start it again.','Robot đã dừng khi bạn rời trang, cây vẫn lớn tiếp. Bấm Chạy để chạy lại.'],
@@ -2855,6 +2885,8 @@ const cons=$('cons');
 function logMsg(msg,kind,raw){
   const d=document.createElement('div');d.className=kind||'out';d.textContent=msg;if(msg&&msg.re)d._re=msg.re;else if(raw)d._re=()=>I.tr(raw);cons.appendChild(d);
   while(cons.childNodes.length>200)cons.removeChild(cons.firstChild);
+  {const ll=$('lastlog');if(ll){ll.hidden=false;ll.textContent=d.textContent;ll.className='lastlog '+(kind||'out');ll._d=d}
+   if(kind==='err'&&phone()&&mview!=='code'){const dt=$('mv-code')&&$('mv-code').querySelector('.dot');if(dt)dt.hidden=false}}
   cons.scrollTop=cons.scrollHeight;
 }
 G.log=logMsg;
@@ -2885,7 +2917,8 @@ function renderRes(){
   $('resc').innerHTML=ks.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('');
   {const now=performance.now();for(const k of ks){const v=n(k);if(prevCnt[k]!==undefined&&prevCnt[k]!==v)recentAt[k]=now;prevCnt[k]=v}
    const MAXF=6;let show=ks;if(ks.length>MAXF){const top=new Set([...ks].sort((a,b)=>(recentAt[b]||0)-(recentAt[a]||0)||ks.indexOf(a)-ks.indexOf(b)).slice(0,MAXF));show=ks.filter(k=>top.has(k))}
-   $('fresc').innerHTML=show.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('')+(ks.length>show.length?`<span class="more">+${ks.length-show.length}</span>`:'');}{const fk=ks.length+':'+$('fresc').textContent.length+':'+innerWidth;if(fk!==fitKey){fitKey=fk;fitFinv()}}
+   shopDot();
+  $('fresc').innerHTML=show.map(k=>`<span>${ICON[k]}${n(k)}</span>`).join('')+(ks.length>show.length?`<span class="more">+${ks.length-show.length}</span>`:'');}{const fk=ks.length+':'+$('fresc').textContent.length+':'+innerWidth;if(fk!==fitKey){fitKey=fk;fitFinv()}}
   $('finvbtn').title=ks.map(k=>I.item(k)+' '+n(k)).join(', ');
   $('res').innerHTML=ks.map(k=>`<div class="row" role="listitem">${ICON[k]}<span>${esc(I.item(k))}</span><b>${n(k)}</b></div>`).join('');
 }
@@ -3836,7 +3869,26 @@ $('keys').addEventListener('click',e=>{
 /* ---------- Chạy chương trình ---------- */
 let run=null;
 const runBtn=$('run');
-function setStatus(t){$('status').textContent=t}
+function setStatus(t){$('status').textContent=t;syncMrun()}
+/* phone views: Farm, Code and Shop tabs at the bottom, with Run always in reach */
+const phone=()=>matchMedia('(max-width:900px)').matches;
+let mview=(()=>{try{return sessionStorage.getItem('ch-mv')||'farm'}catch(e){return 'farm'}})();
+function setView(v){
+  mview=v;try{sessionStorage.setItem('ch-mv',v)}catch(e){}
+  document.body.classList.remove('mv-farm','mv-code','mv-shop');document.body.classList.add('mv-'+v);
+  for(const b of document.querySelectorAll('#mtabs [data-v]')){b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)}
+  if(v==='code'){const d=$('mv-code').querySelector('.dot');d.hidden=true}
+  if(v==='shop'){const a=document.querySelector('#panel [role=tab][aria-selected=true]');if(a)requestAnimationFrame(()=>a.click())}
+  if(phone())window.scrollTo(0,0);
+  fitCode();
+}
+/* on a phone the Code view fills the screen between the goal bar and the tabs */
+function fitCode(){const ed=document.querySelector('main .ed');if(!ed)return;if(!phone()||mview!=='code'){ed.style.height='';return}
+  const top=ed.getBoundingClientRect().top+window.scrollY,nav=$('mtabs').offsetHeight||70;ed.style.height=Math.max(360,innerHeight-top-nav-10)+'px'}
+addEventListener('resize',()=>{fitCode()});
+function syncMrun(){const m=$('mrun');if(!m)return;m.classList.toggle('stop',!!run);m.querySelector('b').textContent=run?'■':'▶';m.querySelector('span').textContent=t(run?'mvStop':'mvRun')}
+function mvLabels(){for(const [id,k] of [['mv-farm','mvFarm'],['mv-code','mvCode'],['mv-shop','mvShop']]){const e=$(id);if(e)e.querySelector('span').textContent=t(k)}syncMrun()}
+function shopDot(){const d=$('mv-shop')&&$('mv-shop').querySelector('.dot');if(!d)return;const can=C.SHOP.some(it=>{const c=C.costOf(it);return c&&nodeState(it)!=='lock'&&C.afford(c)&&C.sizeOk(it,G.s)});d.hidden=!can||mview==='shop';d.classList.toggle('ok',can)}
 function startRun(stepFirst){
   delete G.s.leftRun;runBtn.classList.remove('nudge');C.warned.clear();errLine=0;
   let prog;
@@ -4217,10 +4269,11 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{if(run){G.s.leftRun=1;stopRun('')}save()});
 
-function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal()}
+function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderInfo();renderSave();lastGoal=-2;checkGoal();shopDot()}
 function applyLang(){
   document.documentElement.lang=I.lang;
   for(const d of cons.children)if(d._re)try{d.textContent=d._re()}catch(e){}
+  {const ll=$('lastlog');if(ll&&ll._d)ll.textContent=ll._d.textContent}mvLabels();
   {const mac=/Mac|iPhone|iPad/.test(navigator.platform||''),k=mac?'⌘+Enter':'Ctrl+Enter',kb=$('kbhint');if(kb)kb.innerHTML=esc(t('kbRun','\u0000')).replace('\u0000',`<kbd>${k}</kbd>`);runBtn.title=k}
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
   set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');set('tab-ach','tabAch');renderAch();
@@ -4341,6 +4394,10 @@ function start(){
   coBtn.onclick=()=>{G.s.showCo=!(G.s.showCo!==false);coTxt();save()};
   if(!/[?&#]2d\b/.test(location.href))R3=window.makeRenderer3D&&window.makeRenderer3D({cv:$('cv3'),overlay:$('fl'),G,C,anim,floats,isRunning:()=>!!run,bots:()=>run?run.bots.filter(b=>!b.main&&!b.done):[],weather:()=>C.lv(G.s,'weather')&&G.s.wx?G.s.wx.k:'',showCoords:()=>G.s.showCo!==false,onTile:showTileTip});
   if(R3){$('cv3').hidden=false;$('cv').hidden=true}else use2D();
+  for(const b of document.querySelectorAll('#mtabs [data-v]'))b.onclick=()=>setView(b.dataset.v);
+  $('mrun').onclick=()=>{const was=!!run;toggleRun();if(!was&&run&&phone()&&mview==='code')setView('farm')};
+  $('lastlog').onclick=()=>setView('code');
+  setView(mview);
   applyLang();
   checkGoal();booted=true;
   if(G.s.leftRunShown||G.s.leftRun){const shown=G.s.leftRunShown;delete G.s.leftRunShown;delete G.s.leftRun;if(!shown)logMsg(tk('leftRun'),'info');runBtn.classList.add('nudge');setTimeout(()=>runBtn.classList.remove('nudge'),4000);save()}
