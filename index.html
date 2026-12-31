@@ -2339,10 +2339,15 @@ window.makeRenderer3D=function(opts){
   const vmesh=(geo,mat,shadow=true)=>{const o=new T.Mesh(geo,mat||VM);o.castShadow=shadow;o.receiveShadow=false;return o};
 
   /* small pixel textures for soil, the farm base and the grass */
+  /* textures are painted straight into a pixel buffer, not a 2D canvas: some phone browsers darken
+     canvas drawings in their night or dark mode, which turned the ground black */
   function pixTex(size,paint,rep){
-    const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
-    if(!x)return null;paint(x,size);
-    const tx=new T.CanvasTexture(c);tx.magFilter=T.NearestFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=rd.capabilities&&rd.capabilities.getMaxAnisotropy?Math.min(8,rd.capabilities.getMaxAnisotropy()):1;
+    const data=new Uint8Array(size*size*4);let col=[0,0,0];
+    const x={set fillStyle(v){const n=parseInt(String(v).slice(1),16);col=[(n>>16)&255,(n>>8)&255,n&255]},
+      fillRect(x0,y0,w,h){for(let yy=Math.max(0,y0|0);yy<Math.min(size,(y0+h)|0);yy++)for(let xx=Math.max(0,x0|0);xx<Math.min(size,(x0+w)|0);xx++){const i=((size-1-yy)*size+xx)*4;data[i]=col[0];data[i+1]=col[1];data[i+2]=col[2];data[i+3]=255}}};
+    paint(x,size);
+    const tx=new T.DataTexture(data,size,size,T.RGBAFormat);tx.magFilter=T.NearestFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.needsUpdate=true;
+    tx.anisotropy=rd.capabilities&&rd.capabilities.getMaxAnisotropy?Math.min(8,rd.capabilities.getMaxAnisotropy()):1;
     if(rep){tx.wrapS=tx.wrapT=T.RepeatWrapping}
     return tx;
   }
