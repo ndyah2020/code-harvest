@@ -3871,7 +3871,7 @@ let run=null;
 const runBtn=$('run');
 function setStatus(t){$('status').textContent=t;syncMrun()}
 /* phone views: Farm, Code and Shop tabs at the bottom, with Run always in reach */
-const phone=()=>matchMedia('(max-width:900px)').matches;
+const phone=()=>!!(window.matchMedia&&matchMedia('(max-width:900px)').matches);
 let mview=(()=>{try{return sessionStorage.getItem('ch-mv')||'farm'}catch(e){return 'farm'}})();
 function setView(v){
   mview=v;try{sessionStorage.setItem('ch-mv',v)}catch(e){}
