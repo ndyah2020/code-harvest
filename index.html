@@ -433,6 +433,14 @@ main>#panel{grid-column:1/-1}
   body.mv-code main .ed .code{height:auto;flex:1 1 auto;min-height:150px}
   body.mv-code main .ed .cons{flex:0 0 96px;height:96px}
 }
+.errbox{position:absolute;left:44px;right:10px;z-index:4;background:#3a1a12;color:#ffe0d2;border:2px solid #c8452c;box-shadow:3px 3px 0 rgba(0,0,0,.45);padding:7px 10px;font:13px/1.45 "JetBrains Mono",monospace;display:flex;flex-direction:column;gap:5px}
+.errbox:before{content:"";position:absolute;left:14px;top:-8px;border:7px solid transparent;border-top:0;border-bottom-color:#c8452c}
+.errbox.up:before{top:auto;bottom:-8px;border-bottom:0;border-top:7px solid #c8452c}
+.errbox b{color:#ffb39a;font-weight:600}.errbox .eh{color:#f2e3c0}
+.errbox .er{display:flex;gap:6px;flex-wrap:wrap}
+.errbox button{min-height:32px;padding:0 10px;border:2px solid #120a04;background:#f0c94a;color:#2a1a0c;font:15px VT323,monospace}
+.errbox button.ex{background:none;color:#ffd0c0;border-color:#7a3a2a}
+@media(max-width:600px){.errbox{left:8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -483,6 +491,7 @@ main>#panel{grid-column:1/-1}
         <div class="area">
           <pre id="hl" aria-hidden="true"></pre>
           <div class="ac" id="ac" hidden role="listbox"></div>
+          <div class="errbox" id="errbox" role="alert" hidden></div>
           <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Robot's code"></textarea>
         </div>
       </div>
@@ -607,6 +616,13 @@ const UI={
   tabSave:['Save','Lưu'],waterShort:['water','nước'],pestCaught:['Pest caught','Bắt được sâu'],tabAch:['Badges','Thành tựu'],achOpen:['The Badges tab is open. You already have {0} badges.','Tab Thành tựu đã mở. Bạn đã có {0} huy hiệu.'],achGot:['Badge earned: {0}','Đạt thành tựu: {0}'],achCount:['{0} of {1} badges','{0} trên {1} thành tựu'],wxSunny:['sunny','nắng'],wxCloudy:['cloudy','mây'],wxRain:['rain','mưa'],
   hideCo:['Hide plot coordinates','Ẩn tọa độ ô'],facing:['facing {0}','hướng {0}'],dirShortNorth:['N','N'],dirShortSouth:['S','S'],dirShortEast:['E','E'],dirShortWest:['W','W'],pillTitle:['Robot at x {0}, y {1}, facing {2}. Farm {3}×{4}.','Robot ở x {0}, y {1}, hướng {2}. Rẫy {3}×{4}.'],zoomFit:['Fit the whole tree','Xem cả cây'],selfGrow:['None, it grows by itself on plain soil','Không cần, tự mọc trên đất thường'],invHide:['Hide your items','Thu gọn kho nông sản'],invShow:['Show your items','Mở kho nông sản'],showCo:['Show plot coordinates','Hiện tọa độ ô'],
   mvFarm:['Farm','Rẫy'],mvCode:['Code','Code'],mvShop:['Shop','Cửa hàng'],mvRun:['Run','Chạy'],mvStop:['Stop','Dừng'],
+  ehParen:['Each ( [ or { needs a matching ) ] or } to close it.','Mỗi dấu ( [ hoặc { cần một dấu ) ] hoặc } để đóng lại.'],
+  ehIndent:['Lines in the same block must start at the same place: 4 spaces for each level. ⇥ indents, ⇤ moves back.','Các dòng trong cùng một khối phải thẳng hàng: mỗi bậc thụt vào 4 dấu cách. Nút ⇥ thụt vào, ⇤ lùi ra.'],
+  ehString:['A text that starts with " must end with " too.','Chuỗi mở bằng dấu " thì phải đóng bằng dấu ".'],
+  ehSyntax:['Check the : at the end of while, if, for and def lines, and the ( ) after each command.','Kiểm tra dấu : cuối dòng while, if, for, def và dấu ( ) sau mỗi lệnh.'],
+  ehLoop:['Give the robot something to do inside the loop, like harvest() or move(East).','Cho robot làm gì đó trong vòng lặp, ví dụ harvest() hoặc move(East).'],
+  ehName:['Commands and names are in English and case matters: East, not east.','Lệnh và tên viết bằng tiếng Anh, chữ hoa chữ thường phải đúng: East, không phải east.'],
+  ehFix:['Change to {0}','Đổi thành {0}'],ehShop:['Open "{0}"','Xem "{0}"'],ehClose:['Close','Đóng'],ehTitle:['Line {0}','Dòng {0}'],
   qMore:['Details','Chi tiết'],
   kbRun:['{0} runs or stops','{0} để chạy hoặc dừng'],
   leftRun:['The robot stopped when you left the page. Crops kept growing. Press Run to start it again.','Robot đã dừng khi bạn rời trang, cây vẫn lớn tiếp. Bấm Chạy để chạy lại.'],
@@ -3491,12 +3507,12 @@ function renderGutter(){
   let h='';for(let i=1;i<=nLines;i++)h+=`<span data-ln="${i}" class="${i===errLine?'err':i===curLine?(run&&run.paused?'cur ps':'cur'):''}${bp.has(i)?' bp':''}">${i}</span>`;
   gut.innerHTML=h;
 }
-function syncScroll(){hlEl.scrollTop=ta.scrollTop;hlEl.scrollLeft=ta.scrollLeft;gut.parentNode.scrollTop=ta.scrollTop}
+function syncScroll(){hlEl.scrollTop=ta.scrollTop;hlEl.scrollLeft=ta.scrollLeft;gut.parentNode.scrollTop=ta.scrollTop;placeErr()}
 let saveT=0;
 function onEdit(){
   if(files&&files[cur])files[cur].code=ta.value;
   hlEl.innerHTML=hl(ta.value);
-  nLines=ta.value.split('\n').length;errLine=0;
+  nLines=ta.value.split('\n').length;errLine=0;hideErr();
   renderGutter();syncScroll();
   clearTimeout(saveT);saveT=setTimeout(save,600);
 }
@@ -3884,13 +3900,13 @@ function setView(v){
 }
 /* on a phone the Code view fills the screen between the goal bar and the tabs */
 function fitCode(){const ed=document.querySelector('main .ed');if(!ed)return;if(!phone()||mview!=='code'){ed.style.height='';return}
-  const top=ed.getBoundingClientRect().top+window.scrollY,nav=$('mtabs').offsetHeight||70;ed.style.height=Math.max(360,innerHeight-top-nav-10)+'px'}
+  const top=ed.getBoundingClientRect().top+window.scrollY,nav=$('mtabs').offsetHeight||70;ed.style.height=Math.max(360,innerHeight-top-nav-10)+'px';placeErr()}
 addEventListener('resize',()=>{fitCode()});
 function syncMrun(){const m=$('mrun');if(!m)return;m.classList.toggle('stop',!!run);m.querySelector('b').textContent=run?'■':'▶';m.querySelector('span').textContent=t(run?'mvStop':'mvRun')}
 function mvLabels(){for(const [id,k] of [['mv-farm','mvFarm'],['mv-code','mvCode'],['mv-shop','mvShop']]){const e=$(id);if(e)e.querySelector('span').textContent=t(k)}syncMrun()}
 function shopDot(){const d=$('mv-shop')&&$('mv-shop').querySelector('.dot');if(!d)return;const can=C.SHOP.some(it=>{const c=C.costOf(it);return c&&nodeState(it)!=='lock'&&C.afford(c)&&C.sizeOk(it,G.s)});d.hidden=!can||mview==='shop';d.classList.toggle('ok',can)}
 function startRun(stepFirst){
-  delete G.s.leftRun;runBtn.classList.remove('nudge');C.warned.clear();errLine=0;
+  delete G.s.leftRun;runBtn.classList.remove('nudge');C.warned.clear();errLine=0;hideErr();
   let prog;
   try{prog=C.compile(files[0].code)}
   catch(e){e.file=e.file||'main';showError(e);return}
@@ -3962,8 +3978,52 @@ function showError(e){
   errLine=e.line||0;renderGutter();
   {const pre=files.length>1?file+'.ch · ':'',raw=e.raw,msg=e.message,ln=e.line;const o=new String(pre+t('line',ln,msg));o.re=()=>pre+t('line',ln,raw?I.tr(raw):msg);logMsg(o,'err')}
   setStatus(t('errAt',e.line));
+  if(phone()&&mview!=='code')setView('code');showErr(e);requestAnimationFrame(placeErr);
   if(errLine){const lh=parseFloat(getComputedStyle(ta).lineHeight)||23;const top=(errLine-1)*lh;if(top<ta.scrollTop||top>ta.scrollTop+ta.clientHeight-lh*2)ta.scrollTop=Math.max(0,top-lh*3)}
 }
+/* the error box sits right under the line that went wrong, with a hint and, for a locked command, a way to the Shop */
+let errInfo=null;
+function errHint(raw){
+  raw=raw||'';
+  if(/Thiếu dấu đóng ngoặc/.test(raw))return 'ehParen';
+  if(/Thụt lề|thụt lề/.test(raw))return 'ehIndent';
+  if(/Chuỗi chưa có dấu nháy/.test(raw))return 'ehString';
+  if(/Biểu thức lạ|Lệnh lạ|Ký tự lạ/.test(raw))return 'ehSyntax';
+  if(/lặp vô hạn/.test(raw))return 'ehLoop';
+  if(/^Không biết "/.test(raw)&&!/Có phải ý bạn là/.test(raw))return 'ehName';
+  return '';
+}
+function errNode(raw){const m=/Mua "([^"]+)"/.exec(raw||'');if(!m)return null;return C.SHOP.find(n=>n.name===m[1])||null}
+function showErr(e){
+  const ln=e.line||0;if(!ln){hideErr();return}
+  errInfo={line:ln,raw:e.raw||'',msg:e.message};renderErr();
+}
+function renderErr(){
+  const el=$('errbox');if(!el||!errInfo)return;const {line,raw,msg}=errInfo,h=errHint(raw),nd=errNode(raw);
+  const text=raw?I.tr(raw):msg;
+  const dm=/Không biết "(\w+)" là gì\. Có phải ý bạn là (\w+)\?/.exec(raw);
+  el.innerHTML=`<div><b>${esc(t('ehTitle',line))}:</b> ${esc(text)}</div>${h?`<div class="eh">${esc(t(h))}</div>`:''}<div class="er">${dm?`<button type="button" data-fixw="${esc(dm[1])}" data-fixto="${esc(dm[2])}">${esc(t('ehFix',dm[2]))}</button>`:''}${nd?`<button type="button" data-goshop="${nd.id}">${esc(t('ehShop',I.shopName(nd)))}</button>`:''}<button type="button" class="ex" data-errx="1">${esc(t('ehClose'))}</button></div>`;
+  el.hidden=false;placeErr();
+}
+function placeErr(){
+  const el=$('errbox');if(!el||el.hidden||!errInfo)return;
+  const cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight)||22,pt=parseFloat(cs.paddingTop)||10,area=ta.parentElement.clientHeight;
+  let top=pt+errInfo.line*lh-ta.scrollTop+2;const hgt=el.offsetHeight;
+  const up=top+hgt>area-4&&top-lh-hgt-8>0;el.classList.toggle('up',up);
+  el.style.top=(up?top-lh-hgt-12:Math.min(top+6,Math.max(4,area-hgt-4)))+'px';
+}
+function hideErr(){errInfo=null;const el=$('errbox');if(el)el.hidden=true}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-goshop]');if(g){const id=g.dataset.goshop;if(phone())setView('shop');else{$('tab-shop').click();$('panel').scrollIntoView({block:'start',behavior:'smooth'})}selectNode(id,true);return}
+  if(e.target.closest('[data-errx]'))hideErr();
+  const f=e.target.closest('[data-fixw]');if(f&&errInfo){
+    const from=f.dataset.fixw,to=f.dataset.fixto,lines=ta.value.split('\n'),li=errInfo.line-1;if(li<0||li>=lines.length)return;
+    const m=new RegExp('\\b'+from+'\\b').exec(lines[li]);if(!m)return;
+    const start=lines.slice(0,li).reduce((a,l)=>a+l.length+1,0)+m.index;
+    ta.focus();ta.setSelectionRange(start,start+from.length);
+    if(!(document.execCommand&&document.execCommand('insertText',false,to))){ta.setRangeText(to,start,start+from.length,'end');onEdit()}
+  }
+});
 function toggleRun(){if(run)stopRun(tk('stopped'));else startRun()}
 runBtn.onclick=toggleRun;
 function botAct(b,v){
@@ -4273,7 +4333,7 @@ function renderAll(){renderKeys();renderRes();renderShop();renderGuide();renderI
 function applyLang(){
   document.documentElement.lang=I.lang;
   for(const d of cons.children)if(d._re)try{d.textContent=d._re()}catch(e){}
-  {const ll=$('lastlog');if(ll&&ll._d)ll.textContent=ll._d.textContent}mvLabels();
+  {const ll=$('lastlog');if(ll&&ll._d)ll.textContent=ll._d.textContent}mvLabels();if(errInfo)renderErr();
   {const mac=/Mac|iPhone|iPad/.test(navigator.platform||''),k=mac?'⌘+Enter':'Ctrl+Enter',kb=$('kbhint');if(kb)kb.innerHTML=esc(t('kbRun','\u0000')).replace('\u0000',`<kbd>${k}</kbd>`);runBtn.title=k}
   const set=(id,k)=>{const e=$(id);if(e)e.textContent=t(k)};
   set('tab-shop','tabShop');set('tab-guide','tabGuide');set('tab-save','tabSave');set('tab-ach','tabAch');renderAch();
