@@ -476,6 +476,9 @@ main>#panel{grid-column:1/-1}
   .pill,.finvbtn{font-size:18px}
   .fl .cmp{height:28px;font-size:20px}.fl .cmp small{font-size:17px}
 }
+.fl .say{font:400 26px/1 VT323,monospace;letter-spacing:1px;color:#fff3c4;white-space:pre;padding:0;transform-origin:50% 100%;
+  text-shadow:-2px 0 0 #2a1a0c,2px 0 0 #2a1a0c,0 -2px 0 #2a1a0c,0 2px 0 #2a1a0c,2px 2px 0 #c9961a,3px 3px 0 #a8701a,4px 4px 0 #7a4a1e,5px 5px 0 #2a1a0c,6px 6px 0 rgba(20,10,4,.35);z-index:3;pointer-events:none;will-change:transform,opacity}
+@media(max-width:600px){.fl .say{font-size:22px}}
 </style>
 </head>
 <body>
@@ -1959,7 +1962,7 @@ function makeBuiltins(){
   fn('get_weather',(a,l)=>{n0('get_weather',a,l);return GAME.s.wx?GAME.s.wx.k:'Sunny'},'weather');
   fn('get_tank',(a,l)=>{n0('get_tank',a,l);return Math.floor(GAME.s.tank)},'water');
   fn('num_items',(a,l)=>{const k=EN_ITEM[a[0]];if(a.length!==1||!k)throw E('num_items() cần một loại: Spinach, Grain, Chili, Melon, Pumpkin, Power, Honey, Carrot, Cactus, Corn, Gold, Fertilizer, Fuel, Treasure_Map hoặc Fine_Seed',l);return GAME.s.res[k]||0},'sense');
-  fn('print',(a,l)=>{GAME.log(a.map(x=>repr(x,true)).join(' '),'out');return null});
+  fn('print',(a,l)=>{const t=a.map(x=>repr(x,true)).join(' ');if(GAME.say)GAME.say(t);else GAME.log(t,'out');return null});
   fn('range',(a,l)=>{
     if(!a.length||a.length>3||!a.every(x=>typeof x==='number'&&Number.isInteger(x)))throw E('range() cần 1 đến 3 số nguyên',l);
     let [st,en,sp]=a.length===1?[0,a[0],1]:[a[0],a[1],a[2]===undefined?1:a[2]];
@@ -2875,7 +2878,7 @@ window.makeRenderer3D=function(opts){
     }
     ringM.opacity=0.28+0.16*Math.sin(now/900);haloM.opacity=0.3+0.12*Math.sin(now/700);
     buildMaze();if(G.s.maze)chestM.rotation.y=Math.sin(now/1500)*0.15;
-    ambient(now);lightFx(now);twinkleFx(now);weatherFx(now);drawHelpers(opts.bots?opts.bots():[]);
+    ambient(now);lightFx(now);twinkleFx(now);drawSay(now);weatherFx(now);drawHelpers(opts.bots?opts.bots():[]);
     /* robot */
     const gold=C.lv(s,'gold')>0;
     if(gold!==golden){golden=gold;bodyM.geometry=gold?goldGeo():model('robot',()=>MD.robot(false))}
@@ -2953,7 +2956,56 @@ window.makeRenderer3D=function(opts){
   function setQuality(q){q=q==='low'?'low':'high';if(q===Q)return;Q=q;
     if(rd.shadowMap){rd.shadowMap.enabled=Q==='high';scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}
     resize()}
-  return {draw,scene,cam,setQuality,get quality(){return Q},get pxScale(){return pxScale},setView(a,e,z){az=a;if(e!=null)el=Math.min(1.3,Math.max(0.62,e));if(z)zoom=z}};
+  /* print(): the text is built from voxels, pops out of the robot's head and floats up */
+  const sayList=[],sayGeo=new Map();
+  const SAY_F=0xfff3c4,SAY_M=0xe0b040,SAY_B=0x8a5a24,SAY_O=0x2a1a0c;
+  function textGeo(text){
+    let g=sayGeo.get(text);if(g){sayGeo.delete(text);sayGeo.set(text,g);return g}
+    let c=null,x=null;try{c=document.createElement('canvas');x=c.getContext('2d')}catch(e){}
+    if(!x||!x.getImageData)return null;
+    const pix=!!(document.fonts&&document.fonts.check&&document.fonts.check('8px "Press Start 2P"'));
+    const font=pix?'8px "Press Start 2P"':'12px VT323, monospace',FH=pix?9:13;
+    x.font=font;const w=Math.max(1,Math.ceil(x.measureText(text).width)+4),h=FH+4;c.width=w;c.height=h;
+    x.font=font;x.textBaseline='top';x.fillStyle='#fff';x.fillText(text,2,2);
+    const d=x.getImageData(0,0,w,h).data,on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>110;
+    const m=new Map();
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      if(on(i,j)){m.set(i+','+(h-j)+',1',SAY_F);m.set(i+','+(h-j)+',0',SAY_M);m.set(i+','+(h-j)+',-1',SAY_B)}
+      else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)){m.set(i+','+(h-j)+',-1',SAY_O);m.set(i+','+(h-j)+',-2',SAY_O)}
+    }
+    if(!m.size)return null;
+    g=voxGeo(m,1/40,false);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,0);
+    sayGeo.set(text,g);
+    while(sayGeo.size>40){const k=sayGeo.keys().next().value,o=sayGeo.get(k);if(sayList.some(s=>s.m.geometry===o))break;o.dispose();sayGeo.delete(k)}
+    return g;
+  }
+  function say(text,main,x,y){
+    const g=textGeo(text);if(!g)return false;
+    const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,fog:false,depthWrite:true});mat.color.setRGB(1.22,1.22,1.22);
+    const m=new T.Mesh(g,mat);m.renderOrder=5;scene.add(m);
+    sayList.push({m,t0:performance.now(),main,x,y});
+    while(sayList.length>4){const o=sayList.shift();scene.remove(o.m);o.m.material.dispose()}
+    return true;
+  }
+  const sv=new T.Vector3();
+  function drawSay(now){
+    const S=Math.max(1,fit/2.6);
+    for(let i=sayList.length-1;i>=0;i--){const o=sayList[i],k=(now-o.t0)/2600;
+      if(k>=1){scene.remove(o.m);o.m.material.dispose();sayList.splice(i,1);continue}
+      if(o.main)sv.set(robot.position.x,robot.position.y+0.78*robot.scale.y/0.64+(hatKey?0.12:0),robot.position.z);else sv.set(wx(o.x),0.72,wz(o.y));
+      const pop=Math.min(1,k/0.07),e=pop<1?1-Math.pow(1-pop,3)*Math.cos(pop*5):1,above=sayList.length-1-i;
+      o.m.position.set(sv.x,sv.y+(k*0.3+above*0.42)*S,sv.z);o.m.quaternion.copy(cam.quaternion);
+      o.m.scale.setScalar(Math.max(0.01,(calm?1:0.35+0.65*e))*S);
+      o.m.material.opacity=k<0.78?1:(1-k)/0.22;
+    }
+  }
+  /* screen point just above a robot's head, for the print() letters */
+  const apv=new T.Vector3();
+  function anchor(main,x,y){
+    if(!cw)return null;
+    if(main)apv.set(robot.position.x,robot.position.y+0.78*robot.scale.y/0.64+(hatKey?0.12:0),robot.position.z);else apv.set(wx(x),0.7,wz(y));
+    apv.project(cam);if(apv.z>1)return null;return [(apv.x+1)/2*cw,(1-apv.y)/2*ch]}
+  return {draw,scene,cam,setQuality,anchor,say,get quality(){return Q},get pxScale(){return pxScale},setView(a,e,z){az=a;if(e!=null)el=Math.min(1.3,Math.max(0.62,e));if(z)zoom=z}};
 };
 
 </script>
@@ -3576,7 +3628,7 @@ const CMDS=[
   ['do_a_flip()',['Makes the robot do a flip. It is just for fun and changes nothing on the farm.','Robot nhào lộn một vòng. Chỉ để vui, không đổi gì trên rẫy.'],null,'do_a_flip()',['the robot flips once','robot nhào lộn một vòng']],
   ['change_hat(hat)',['Puts a hat on the robot. hat is No_Hat, Straw_Hat, Cap, Top_Hat or Flower_Crown. The Hat shop adds more.','Đội nón cho robot. hat là No_Hat, Straw_Hat, Cap, Top_Hat hoặc Flower_Crown. Tiệm nón có thêm nón khác.'],null,'change_hat(Straw_Hat)',['the robot wears a straw hat','robot đội nón lá']],
   ['wait()',['Does nothing for one beat (0.4 seconds). Returns None.','Đứng yên một nhịp (0,4 giây). Trả về None.'],null,'wait()',['the robot stands still for a moment','robot đứng yên một chút']],
-  ['print(value, ...)',['Writes one or more values in the console under the editor, separated by spaces.','Viết một hoặc nhiều giá trị ra bảng điều khiển dưới khung code, cách nhau bằng dấu cách.'],null,['print("x is", get_x())','print("x là", get_x())'],['shows: x is 2','hiện: x is 2']],
+  ['print(value, ...)',['Shows one or more values, separated by spaces, as block letters that float up from the robot\'s head.','Hiện một hoặc nhiều giá trị, cách nhau bằng dấu cách, thành chữ khối bay lên từ đầu robot.'],null,['print("x is", get_x())','print("x là", get_x())'],['shows: x is 2','hiện: x is 2']],
   ['North, South, East, West',['The four directions for move() and look(). North and South change y, East and West change x.','Bốn hướng dùng cho move() và look(). North, South đổi y; East, West đổi x.'],null,'move(North)',['the robot steps 1 plot North, y grows by 1','robot đi 1 ô về North, y tăng thêm 1']],
   ['Spinach',['The starter crop and item. It grows by itself on plain soil, so you only harvest it.','Cây và nông sản đầu tiên. Rau tự mọc trên đất thường nên bạn chỉ cần gặt.'],null,'get_crop() == Spinach',['True when spinach grows here','True khi ô này đang có rau']],
   ['None',['Means "nothing". get_crop(), look() and crop_at() give None on an empty plot.','Nghĩa là "không có gì". get_crop(), look() và crop_at() trả về None khi ô trống.'],null,'get_crop() == None',['True on an empty plot','True khi ô trống']],
@@ -3773,7 +3825,7 @@ const AC_DOC={
   Crown:['A gold crown, from the Hat shop.','Vương miện, mua ở Tiệm nón.'],Wizard_Hat:['A wizard hat, from the Hat shop.','Mũ phù thủy, mua ở Tiệm nón.'],Pirate_Hat:['A pirate hat, from the Hat shop.','Mũ cướp biển, mua ở Tiệm nón.'],
   No_Hat:['No hat.','Không đội nón.'],Straw_Hat:['A straw hat.','Nón lá.'],Cap:['A cap.','Mũ lưỡi trai.'],Top_Hat:['A tall top hat.','Mũ chóp cao.'],Flower_Crown:['A crown of flowers.','Vòng hoa đội đầu.'],
   move:['Step 1 plot in a direction.','Đi 1 ô theo một hướng.'],harvest:['Harvest the crop on this plot.','Gặt cây ở ô này.'],plant:['Plant a seed on this plot.','Gieo hạt vào ô này.'],
-  can_harvest:['True if the crop here is ripe.','True nếu cây ở đây đã chín.'],wait:['Stand still for one beat.','Đứng yên một nhịp.'],print:['Write values in the console.','Viết giá trị ra bảng điều khiển.'],
+  can_harvest:['True if the crop here is ripe.','True nếu cây ở đây đã chín.'],wait:['Stand still for one beat.','Đứng yên một nhịp.'],print:['Show values above the robot\'s head.','Hiện giá trị trên đầu robot.'],
   till:['Turn plain soil into tilled soil, or back.','Cày đất thành ruộng, hoặc lấp ngược lại.'],water:['Water this plot (1 water from the tank).','Tưới ô này (tốn 1 lượt nước).'],
   get_water:['How wet this plot is, 0 to 1.','Độ ẩm của ô, từ 0 đến 1.'],get_tank:['Waterings left in the tank.','Số lượt nước còn trong bồn.'],
   get_x:['The robot\'s x, 0 on the West edge.','Tọa độ x của robot, 0 ở mép West.'],get_y:['The robot\'s y, 0 on the South edge.','Tọa độ y của robot, 0 ở mép South.'],
@@ -4319,6 +4371,24 @@ G.fx=f=>{
 };
 let dirty=true;
 G.onChange=()=>{dirty=true};
+/* print(): block letters that pop out of the robot's head and float up, in place of a console line */
+const says=[];let say2D=null;
+G.say=text=>{const b=G.curBot,s=G.s;text=String(text).replace(/\s+/g,' ');if(text.length>32)text=text.slice(0,31)+'…';
+  if(R3&&R3.say&&farmVisible){try{if(R3.say(text,!b||!!b.main,s.rx,s.ry))return}catch(e){}}
+  says.push({text,t0:performance.now(),main:!b||!!b.main,x:s.rx,y:s.ry});
+  while(says.length>4){const o=says.shift();if(o.el)o.el.remove()}
+};
+function drawSays(a2d){
+  const fl=$('fl');if(!fl||!says.length)return;const now=performance.now(),n=says.length;
+  for(let i=n-1;i>=0;i--){const o=says[i],k=(now-o.t0)/2600;
+    if(k>=1){if(o.el)o.el.remove();says.splice(i,1);continue}
+    if(!o.el){o.el=document.createElement('span');o.el.className='say';o.el.textContent=o.text;fl.appendChild(o.el)}
+    const p=R3&&R3.anchor?R3.anchor(o.main,o.x,o.y):a2d?a2d(o.x,o.y):null;if(!p){o.el.style.opacity='0';continue}
+    const pop=Math.min(1,k/0.06),e=1-Math.pow(1-pop,3),up=k*34+(says.length-1-says.indexOf(o))*30;
+    o.el.style.transform=`translate(${Math.round(p[0])}px,${Math.round(p[1]-up)}px) translate(-50%,-100%) scale(${(0.4+0.6*e+(pop<1?0:0)).toFixed(3)})`;
+    o.el.style.opacity=String(k<0.78?1:(1-k)/0.22);
+  }
+}
 function hash(x,y,k){let h=(x*374761393+y*668265263+k*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967295}
 function ell(x,y,rx,ry,rot,fill){ctx.beginPath();ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
 function mix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
@@ -4506,6 +4576,7 @@ function draw(){
     else anim.move=null;
   }
   const cell=u,ox=gap/2+u/2,toPx=(X,Y)=>[offX+ox+X*cell,offY+ox+(h-1-Y)*cell];
+  say2D=(X,Y)=>{const [a,b]=toPx(X,Y),r=cv.getBoundingClientRect(),k=r.width/(cv.width||r.width);return [a*k,(b-u*0.55)*k]};
   for(const [dx,dy] of [[0,0],[w,0],[-w,0],[0,h],[0,-h]]){
     const X=px+dx,Y=py+dy;if(X<=-1||X>=w||Y<=-1||Y>=h)continue;
     const [a,b]=toPx(X,Y);drawRobot(a,b,u*0.95,!!run);
@@ -4545,7 +4616,7 @@ function frame(now){
   if(run)stepRun(dt);
   /* Rẫy khuất khỏi màn hình thì không vẽ; đang kéo cây thì vẽ thưa lại (game vẫn chạy bình thường) */
   fN++;const busy=window.__treeBusy&&window.__treeBusy();
-  if(farmVisible&&!(busy&&fN%4)){if(R3){try{R3.draw()}catch(e){console.error(e);R3=null;use2D()}}else draw()}
+  if(farmVisible&&!(busy&&fN%4)){if(R3){try{R3.draw()}catch(e){console.error(e);R3=null;use2D()}}else draw();drawSays(say2D)}
   hudT+=dtr;saveT2+=dtr;
   if(hudT>0.25){hudT=0;renderInfo();if(dirty){dirty=false;renderRes();renderShop();checkGoal();updSampBtn()}}
   if(saveT2>5){saveT2=0;save()}
